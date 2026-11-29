@@ -757,6 +757,17 @@ mark.fm.cur{background:#ff9f1c;color:#1b1b1b;box-shadow:0 0 0 2px #ff9f1c}
 .tiv-lb{width:118px}.tiv-cv{width:118px;height:166px;padding:10px 8px 26px 16px}.tiv-cv .srh-md{width:38px;height:38px;margin:8px 0 4px}.tiv-cv .srh-md .srh-lg{width:30px;height:30px}
 .tiv-ti{font:800 .8rem/1.22 Nunito,sans-serif;text-align:center;background:linear-gradient(180deg,#fff6d0,#e9bf5a 60%,#c4932f);-webkit-background-clip:text;background-clip:text;color:transparent;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.tiv-ti.ar{font:700 1rem/1.25 Amiri,serif}
 .tiv-lb .srh-fav{top:-172px}
+.pm-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;scrollbar-width:none}.pm-row::-webkit-scrollbar{display:none}
+.pm{position:relative;flex:none;width:214px;scroll-snap-align:start}
+.pm-in{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-height:172px;padding:14px 14px 10px;border-radius:18px;cursor:pointer;color:#2a1d0c;font:inherit;text-align:center;
+background:radial-gradient(circle at 50% 0,#fffaf0,#f6ecd2);border:1.5px solid #e0bd63;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px rgba(224,189,99,.55),0 6px 16px rgba(0,0,0,.12);border-top:5px solid var(--pc);transition:transform .2s}
+.pm-in:active{transform:scale(.97)}
+.pm-orn{font-style:normal;color:#c4932f;font-size:.9rem;line-height:1}
+.pm-ar{font:700 1.25rem/1.35 Amiri,serif;color:var(--pc);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pm-la{font-weight:800;font-size:.82rem;line-height:1.3;color:#3a2a10;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pm-v{display:block;margin-top:4px;padding-top:6px;border-top:1px dashed rgba(196,147,47,.5);font:.88rem/1.6 Amiri,serif;color:#5a4520;width:100%}.pm-v span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-ft{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:auto;padding-top:6px}.pm-ft em{font-style:normal;font-size:.68rem;font-weight:800;border-radius:10px;padding:1px 8px;background:rgba(224,189,99,.25);color:#6a4c12}
+.pm-fav{position:absolute;top:10px;inset-inline-end:10px;width:28px;height:28px;border-radius:50%;border:1px solid #e0bd63;background:#fffaf0;color:#b8892a;font-size:.95rem;line-height:1;cursor:pointer}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
 #pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
@@ -1348,13 +1359,19 @@ function tivShelves(set){var l=$('list');l.innerHTML='';var gs=tivGuides(set),A=
   var hd=document.createElement('div');hd.className='tiv-ah';hd.id='tivg-'+gd.id;hd.innerHTML='<img alt="" width="46" height="46" loading="lazy" decoding="async"><span><b></b><small class="ar" lang="ar" dir="rtl"></small></span><em></em>';hd.querySelector('img').src=gd.img;hd.querySelector('b').textContent=gd.fr||gd.name;hd.querySelector('small').textContent=gd.ar||'';hd.querySelector('em').textContent=bs.length;
   hd.onclick=function(){openCat(gd.id)};hd.style.cursor='pointer';l.appendChild(hd);
   var cp=document.createElement('button');cp.type='button';cp.innerHTML='<img alt="" width="26" height="26" loading="lazy" decoding="async"><span></span>';cp.querySelector('img').src=gd.img;cp.querySelector('span').textContent=(gd.fr||gd.name).replace(/^(Seydi El Hadji|El Hadj|Serigne|Cheikh|Imâm|Thierno)\s+/,'');cp.onclick=function(){var r=hd.getBoundingClientRect();window.scrollTo({top:r.top+scrollY-80,behavior:'smooth'})};ch.appendChild(cp);
-  var row=document.createElement('div');row.className='srh-shelf';row.dir=lang==='ar'?'rtl':'ltr';
-  bs.forEach(function(b,i){var k=document.createElement('div');k.className='srh-lb tiv-lb';var bt=document.createElement('button');bt.type='button';bt.className='srh-lbb';bt.setAttribute('aria-label',nm(b));bt.appendChild(tivCover(b,gd,i));bt.onclick=function(){openBook(b)};k.appendChild(bt);
-   var mt=document.createElement('div');mt.className='srh-meta';mt.dir=lang==='ar'?'rtl':'ltr';var t1=document.createElement('b');t1.textContent=nm(b).split(' · ')[0];mt.appendChild(t1);
-   if(ITEMS&&ITEMS.views[b.id]){var t2=document.createElement('small');t2.textContent='👁️ '+fmtN(ITEMS.views[b.id]);mt.appendChild(t2)}
-   var hb2=document.createElement('button');hb2.type='button';hb2.className='srh-fav';var on=favs.indexOf(b.id)>-1;hb2.textContent=on?'♥':'♡';hb2.setAttribute('aria-pressed',on);hb2.setAttribute('aria-label',t('favs')+' : '+nm(b));hb2.onclick=function(){tog(b.id);var o=favs.indexOf(b.id)>-1;hb2.textContent=o?'♥':'♡';hb2.setAttribute('aria-pressed',o)};mt.appendChild(hb2);
-   k.appendChild(mt);row.appendChild(k)});
-  l.appendChild(row);var bd=document.createElement('div');bd.className='srh-board';l.appendChild(bd)})}
+  var row=document.createElement('div');row.className='pm-row';row.dir=lang==='ar'?'rtl':'ltr';row.style.setProperty('--pc',gd.c1);
+  bs.forEach(function(b){var k=document.createElement('div');k.className='pm';
+   var bt=document.createElement('button');bt.type='button';bt.className='pm-in';bt.setAttribute('aria-label',nm(b));
+   var ttl=nm(b).split(' · ')[0],arT=(b.ar&&/[؀-ۿ]/.test(b.ar))?b.ar:(/[؀-ۿ]/.test(ttl)?ttl:''),v1=b.bayts&&b.bayts[0]?b.bayts[0]:null;
+   var kd=b.pdf&&!b.bayts?'📄 PDF':(b.bayts?b.bayts.length+' '+T('vers','verses','بيتا'):(b.yt?'🎧':T('Texte','Text','نص')));
+   bt.innerHTML='<i class="pm-orn">❁</i>'+(arT?'<b class="pm-ar ar" lang="ar" dir="rtl"></b>':'')+'<span class="pm-la"></span>'+(v1?'<span class="pm-v ar" lang="ar" dir="rtl"><span></span><span></span></span>':'')+'<span class="pm-ft"><em class="pm-k"></em><em class="pm-vw"></em></span>';
+   if(arT)bt.querySelector('.pm-ar').textContent=arT;var la=bt.querySelector('.pm-la');if(arT===ttl)la.remove();else la.textContent=ttl;
+   if(v1){var vs=bt.querySelectorAll('.pm-v span');vs[0].textContent=v1[0];vs[1].textContent=v1[1]||''}
+   bt.querySelector('.pm-k').textContent=kd;var vw=bt.querySelector('.pm-vw');if(ITEMS&&ITEMS.views[b.id])vw.textContent='👁️ '+fmtN(ITEMS.views[b.id]);else vw.remove();
+   bt.onclick=function(){openBook(b)};k.appendChild(bt);
+   var hb2=document.createElement('button');hb2.type='button';hb2.className='pm-fav';var on=favs.indexOf(b.id)>-1;hb2.textContent=on?'♥':'♡';hb2.setAttribute('aria-pressed',on);hb2.setAttribute('aria-label',t('favs')+' : '+nm(b));hb2.onclick=function(){tog(b.id);var o=favs.indexOf(b.id)>-1;hb2.textContent=o?'♥':'♡';hb2.setAttribute('aria-pressed',o)};k.appendChild(hb2);
+   row.appendChild(k)});
+  l.appendChild(row)})}
 function openCat(id,items,title){
  if(id==='guides'&&!items){guidesPage();return}
  if(id==='cours'&&!items){coursesPage();return}
