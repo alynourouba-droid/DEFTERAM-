@@ -738,6 +738,18 @@ mark.fm.cur{background:#ff9f1c;color:#1b1b1b;box-shadow:0 0 0 2px #ff9f1c}
 .srh-dots{display:flex;justify-content:center;gap:7px;padding:2px 0 16px}.srh-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer;transition:.3s}.srh-dots i.on{width:20px;border-radius:4px;background:#e0bd63}
 .srh-sp{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff3c4;box-shadow:0 0 10px 3px #e0b44c;pointer-events:none;animation:srhTw 2.2s ease-in-out infinite;z-index:20}@keyframes srhTw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.srh-sp,.srh-shine,.srh-gold{animation:none!important}.srh-bk{transition:none}}
+.srh-spine{position:absolute;left:0;top:0;bottom:0;width:11px;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.08));pointer-events:none}
+.srh-cv .srh-fr{inset:7px 7px 27px 14px}
+.srh-md{width:46px;height:46px;margin:10px 0 4px;border-radius:13px;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(0,0,0,.25));border:1.5px solid #e0bd63;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.35)}.srh-md .srh-lg{width:36px;height:36px}
+.srh-band{position:absolute;left:11px;right:0;bottom:0;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);border-top:1px solid #e0b44c;font:800 .55rem/1 Nunito,sans-serif;letter-spacing:.24em;color:#f3d27a;direction:ltr}
+.srh-cv{padding-bottom:26px}.srh-k{color:#fff!important;background:#0a5c43;border:1px solid #e0bd63}
+.srh-sec{display:flex;align-items:center;gap:10px;margin:18px 2px 8px;direction:rtl}.srh-sec b{font:700 1.35rem Amiri,serif;color:var(--accent)}.srh-sec:after{content:'';flex:1;height:1px;background:var(--gold2)}.srh-sec span{order:2;font-size:.75rem;font-weight:800;background:var(--gold2);color:#1a1a1a;border-radius:10px;padding:1px 9px}
+.srh-shelf{display:flex;gap:16px;overflow-x:auto;padding:6px 6px 0;direction:rtl;scrollbar-width:none}.srh-shelf::-webkit-scrollbar{display:none}
+.srh-lb{flex:none;width:136px;direction:rtl}.srh-lbb{display:block;background:none;border:0;padding:0;cursor:pointer;transition:transform .25s}.srh-lbb:active{transform:scale(.96)}
+.srh-lb .srh-shine{animation:srhSh 4s ease-in-out infinite}
+.srh-meta{position:relative;text-align:center;margin:8px 0 10px;padding:0 4px}.srh-meta b{display:block;font-weight:800;font-size:.85rem;line-height:1.3;color:var(--ink)}.srh-meta small{display:block;color:var(--mute);font-size:.72rem;margin-top:2px}
+.srh-fav{position:absolute;top:-196px;right:2px;width:30px;height:30px;border-radius:50%;border:1px solid #e0bd63;background:rgba(0,0,0,.35);color:#f3d27a;font-size:1rem;line-height:1;cursor:pointer;z-index:3}
+.srh-board{height:14px;margin:0 0 6px;border-radius:4px;background:linear-gradient(#b8844a,#6e4520);box-shadow:0 7px 12px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.25)}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
 #pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
@@ -1242,6 +1254,12 @@ function home(){
 var SRH_M={iz1:['المقدمة العزية','للجماعة الأزهرية','فقه','#2a4f8f','#0f2147'],as1:['أسهل المسالك','في مذهب الإمام مالك','نظم','#9b2635','#4a0d16'],mq1:['مقامات الحريري','خمسون مقامة','أدب','#167a5c','#06362a'],k1:['مختصر الأخضري','في العبادات','فقه','#8a5d1a','#3d2606'],mh1:['دروس المقامات','صوتي · ٦٦ درسا','صوتي','#5a3d87','#24143d']};
 var SRH_X=[['#245c5c','#0a2a2a'],['#7a4a1a','#2e1a06'],['#3b5a1f','#16240a']];
 var SRH_ROS='<svg class="ros" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="srhG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#e0b44c"/><stop offset="1" stop-color="#8a5f12"/></linearGradient></defs><g fill="none" stroke="url(#srhG)" stroke-width="2.2"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="18"/><circle cx="50" cy="50" r="9"/></g><g fill="url(#srhG)"><circle cx="50" cy="8" r="3"/><circle cx="50" cy="8" r="3" transform="rotate(45 50 50)"/><circle cx="50" cy="8" r="3" transform="rotate(90 50 50)"/><circle cx="50" cy="8" r="3" transform="rotate(135 50 50)"/><circle cx="50" cy="8" r="3" transform="rotate(180 50 50)"/><circle cx="50" cy="8" r="3" transform="rotate(225 50 50)"/><circle cx="50" cy="8" r="3" transform="rotate(270 50 50)"/><circle cx="50" cy="8" r="3" transform="rotate(315 50 50)"/></g></svg>';
+var SRH_LOGO='<svg viewBox="0 0 64 64" class="srh-lg" aria-hidden="true"><path d="M44 10a9 9 0 1 0 6 15 11 11 0 1 1-6-15z" fill="#e8a24a"/><path d="M52 8l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="#e8a24a"/><path d="M8 26c8-3 16-2 23 2v26c-7-4-15-5-23-2z" fill="#fbefd0"/><path d="M56 26c-8-3-16-2-23 2v26c7-4 15-5 23-2z" fill="#f3e2b4"/><path d="M31 28h2v26h-2z" fill="#c98a2e"/><path d="M13 33h13M13 38h13M38 33h13M38 38h13" stroke="#3a8f78" stroke-width="2"/></svg>';
+var SRH_KC={'فقه':'#2a4f8f','نظم':'#9b2635','أدب':'#167a5c','صوتي':'#5a3d87'};
+function srhMeta(b,i){return SRH_M[b.id]||[b.ar||b.title,'','',SRH_X[i%3][0],SRH_X[i%3][1]]}
+function srhCover(b,i){var m=srhMeta(b,i),cv=document.createElement('span');cv.className='srh-cv';cv.style.setProperty('--c1',m[3]);cv.style.setProperty('--c2',m[4]);
+ cv.innerHTML='<i class="srh-spine"></i><i class="srh-fr"></i>'+(m[2]?'<span class="srh-k"></span>':'')+'<span class="srh-md">'+SRH_LOGO+'</span><b class="srh-ti ar" lang="ar" dir="rtl"></b><span class="srh-su ar" lang="ar" dir="rtl"></span><span class="srh-band">DEFTERAM</span><i class="srh-shine"></i>';
+ if(m[2]){var k=cv.querySelector('.srh-k');k.textContent=m[2];k.style.background=SRH_KC[m[2]]||'#0a5c43'}cv.querySelector('.srh-ti').textContent=m[0];cv.querySelector('.srh-su').textContent=m[1];return cv}
 var SRH_T=null;
 function sarihaSec(g){var bs=all().filter(function(b){return b.cat==='sariha'});if(SRH_T){clearInterval(SRH_T);SRH_T=null}
  var h=document.createElement('h2');h.className='gh';h.textContent=T('Livres Sariha','Sariha books','الكتب الصريحة');g.appendChild(h);
@@ -1253,12 +1271,9 @@ function sarihaSec(g){var bs=all().filter(function(b){return b.cat==='sariha'});
  c.querySelector('.srh-top').onclick=function(){openCat('sariha')};
  [[8,34],[86,12],[14,70],[92,58],[50,6],[70,88],[28,92]].forEach(function(q,i){var sp=document.createElement('i');sp.className='srh-sp';sp.style.left=q[0]+'%';sp.style.top=q[1]+'%';sp.style.animationDelay=(i*.45)+'s';c.appendChild(sp)});
  var st=c.querySelector('.srh-stage'),dots=c.querySelector('.srh-dots'),ks=[],cur0=0,n=bs.length;
- bs.forEach(function(b,i){var m=SRH_M[b.id]||[b.ar||b.title,'','',SRH_X[i%3][0],SRH_X[i%3][1]];
+ bs.forEach(function(b,i){
   var k=document.createElement('button');k.type='button';k.className='srh-bk';
-  k.innerHTML='<span class="srh-cv"><i class="srh-fr"></i>'+(m[2]?'<span class="srh-k"></span>':'')+SRH_ROS+'<b class="srh-ti ar" lang="ar" dir="rtl"></b><span class="srh-su ar" lang="ar" dir="rtl"></span><span class="srh-au ar" lang="ar" dir="rtl"></span><i class="srh-shine"></i></span><span class="srh-nm"></span>';
-  var cv=k.querySelector('.srh-cv');cv.style.setProperty('--c1',m[3]);cv.style.setProperty('--c2',m[4]);
-  if(m[2])k.querySelector('.srh-k').textContent=m[2];k.querySelector('.srh-ti').textContent=m[0];k.querySelector('.srh-su').textContent=m[1];
-  k.querySelector('.srh-au').textContent=(b.au||'').split(' · ')[0].replace(/^(الشيخ|سيدي)\s+/,'');k.querySelector('.srh-nm').textContent=nm(b);k.setAttribute('aria-label',nm(b));
+  k.appendChild(srhCover(b,i));var nmE=document.createElement('span');nmE.className='srh-nm';nmE.textContent=nm(b);k.appendChild(nmE);k.setAttribute('aria-label',nm(b));
   k.onclick=function(){if(ks.indexOf(k)===cur0)openBook(b);else{cur0=ks.indexOf(k);lay();pause()}};st.appendChild(k);ks.push(k);
   var d=document.createElement('i');d.onclick=function(){cur0=i;lay();pause()};dots.appendChild(d)});
  function lay(){ks.forEach(function(k,i){var d=((i-cur0)%n+n)%n;if(d>n/2)d-=n;var a=Math.abs(d);k.classList.toggle('on',d===0);k.style.zIndex=10-a;k.style.opacity=a>2?0:1;k.style.pointerEvents=a>2?'none':'';
@@ -1276,6 +1291,19 @@ function libHead(id){var h=$('cHead');if(!h){h=document.createElement('div');h.i
  var d=document.createElement('div');d.className='mhead';d.innerHTML='<div class="mph"><img src="'+L0.img+'" alt="" width="'+L0.w+'" height="'+L0.h+'" decoding="async"></div><div class="mtx"><b class="ar" lang="ar" dir="rtl"></b><span></span><small></small></div>';
  d.querySelector('img').alt=L0.name;d.querySelector('img').style.objectPosition=L0.pos;d.querySelector('b').textContent=L0.ar;d.querySelector('span').textContent=L0.name;var bi=L0.bio();d.querySelector('small').textContent=bi;if(!bi)d.querySelector('small').remove();
  h.appendChild(d)}
+/* ===== Bibliothèque Sariha : rayons par type, couvertures DEFTERAM ===== */
+function srhInfo(b){var t=SRH_M[b.id];if(b.yt)return '🎧 '+b.yt.length+' '+T('maqâmât en audio','maqamat in audio','مقامة صوتية');
+ return {iz1:T('6 chapitres · 53 sections','6 chapters · 53 sections','٦ أبواب · ٥٣ فصلا'),as1:T('1147 vers · 90 chapitres','1147 verses · 90 chapters','١١٤٧ بيتا · ٩٠ بابا'),mq1:T('49 maqâmât','49 maqamas','٤٩ مقامة'),k1:T('Livre en images','Book in images','متن مصوّر')}[b.id]||''}
+function sarihaShelves(items){var l=$('list');l.innerHTML='';var R=[['فقه','Fiqh','Fiqh'],['نظم','Poèmes','Poems'],['أدب','Adab','Adab'],['صوتي','Audio','Audio'],['','Autres','Others']];
+ var byK={};items.forEach(function(b,i){var k=srhMeta(b,i)[2];if(!SRH_KC[k])k='';(byK[k]=byK[k]||[]).push([b,i])});
+ R.forEach(function(r){var L=byK[r[0]];if(!L||!L.length)return;
+  var h=document.createElement('div');h.className='srh-sec';var hb=document.createElement('b');hb.className='ar';hb.lang='ar';hb.textContent=r[0]||T('Autres','Others','أخرى');var hs=document.createElement('span');hs.textContent=T(r[1],r[2],r[0]||'أخرى')+' · '+L.length;h.appendChild(hb);h.appendChild(hs);l.appendChild(h);
+  var row=document.createElement('div');row.className='srh-shelf';
+  L.forEach(function(x){var b=x[0],k=document.createElement('div');k.className='srh-lb';var bt=document.createElement('button');bt.type='button';bt.className='srh-lbb';bt.setAttribute('aria-label',nm(b));bt.appendChild(srhCover(b,x[1]));bt.onclick=function(){openBook(b)};k.appendChild(bt);
+   var mt=document.createElement('div');mt.className='srh-meta';mt.dir=lang==='ar'?'rtl':'ltr';var t1=document.createElement('b');t1.textContent=nm(b);var t2=document.createElement('small');t2.textContent=srhInfo(b)+(ITEMS&&ITEMS.views[b.id]?' · 👁️ '+fmtN(ITEMS.views[b.id]):'');mt.appendChild(t1);mt.appendChild(t2);
+   var hb2=document.createElement('button');hb2.type='button';hb2.className='srh-fav';var on=favs.indexOf(b.id)>-1;hb2.textContent=on?'♥':'♡';hb2.setAttribute('aria-pressed',on);hb2.setAttribute('aria-label',t('favs')+' : '+nm(b));hb2.onclick=function(){tog(b.id);var o=favs.indexOf(b.id)>-1;hb2.textContent=o?'♥':'♡';hb2.setAttribute('aria-pressed',o)};mt.appendChild(hb2);
+   k.appendChild(mt);row.appendChild(k)});
+  l.appendChild(row);var bd=document.createElement('div');bd.className='srh-board';l.appendChild(bd)})}
 function openCat(id,items,title){
  if(id==='guides'&&!items){guidesPage();return}
  if(id==='cours'&&!items){coursesPage();return}
@@ -1286,6 +1314,7 @@ function openCat(id,items,title){
  var l=$('list');l.innerHTML='';
  LI=items;LT=title;items=items||all().filter(function(b){return isFav?favs.indexOf(b.id)>-1:LIBS[id]?LIBS[id].has(b):b.cat===id});libHead(items?id:'');
  var hasAu=items.some(function(x){return x.au});$('gBtn').classList.toggle('hide',!hasAu);$('gBtn').textContent=grp?T('Par poèmes','By poem','حسب القصائد'):T('Par auteurs','By author','حسب الشعراء');
+ if(id==='sariha'&&!LI&&items.length){$('gBtn').classList.add('hide');sarihaShelves(items);show('cat');return}
  var last=null,gr=grp&&hasAu;if(gr)items=items.slice().sort(function(a,b){return (a.au||'~').localeCompare(b.au||'~')});
  if(!items.length){var p=document.createElement('p');p.className='empty';p.textContent=isFav?t('emptyF'):t('emptyC');l.appendChild(p)}
  if(id==='quran'&&!title){var lp=+(load('defteram_page')||0);if(lp>1){var rb=document.createElement('button');rb.className='btn fill wide';rb.style.marginBottom='12px';rb.textContent='📍 '+T('Reprendre le Mushaf · page ','Resume the Mushaf · page ','متابعة المصحف · صفحة ')+adig(lp);rb.onclick=function(){openMushaf(lp)};l.appendChild(rb)}var qi=document.createElement('p');qi.className='note qinfo';qi.textContent=T('Touchez une sourate : texte arabe, traduction française verset par verset et récitation par 18 récitateurs.','Tap a surah: Arabic text, verse-by-verse French translation and recitation by 18 reciters.','اضغط على سورة: النص العربي والترجمة والاستماع إلى ١٨ قارئاً.');l.appendChild(qi)}
