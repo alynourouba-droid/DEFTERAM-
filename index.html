@@ -721,6 +721,21 @@ mark.fm.cur{background:#ff9f1c;color:#1b1b1b;box-shadow:0 0 0 2px #ff9f1c}
 .gsoc{display:flex;gap:8px;margin:0 0 16px}.gsoc .btn{flex:1;padding:10px 4px;min-height:44px;font-weight:700;white-space:nowrap;font-size:.88rem}
 .gcom h3,.gst h3{margin:0 0 8px;color:var(--accent)}.gqui{margin:0 0 10px;color:var(--accent);font-size:1.15rem}.gcom input,.gcom textarea,.gst input,.gst textarea{display:block;width:100%;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .gst,.gcom{margin-top:16px}.gc{padding:10px 0;border-top:1px solid var(--line)}.gc b{color:var(--accent)}.gc small{margin-left:8px;color:var(--mute)}.gc p{margin:4px 0 0;white-space:pre-line}
+
+/* Lecture des livres : modèle « Royal vert et or » clair */
+#pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
+#pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
+#pg .mqt .txl{color:#0a6b4d;font-weight:700}#pg .mqt .txl:before{content:'◆ ';color:#d4a83a;font-size:.65em;vertical-align:.15em}
+#pg .mqt .txh1{display:block;margin:1.3em -6px 1em;padding:14px 10px 16px;text-align:center;background:linear-gradient(180deg,#f1f9f4,#dff0e6);border:2px solid #e0bd63;border-radius:22px 22px 8px 8px;color:#0a5c43;font-size:1.42em;line-height:1.5;box-shadow:0 4px 14px rgba(10,92,67,.1)}
+#pg .mqt .txh1:first-child{margin-top:0}
+#pg .mqt .txh1 small{display:block;font-size:.55em;letter-spacing:.12em;color:#b8892a;font-family:'Reem Kufi',Amiri,serif}
+#pg .mqt .txh2{display:table;margin:1.4em auto .8em;padding:4px 20px;background:#fbf1d4;border:1px solid #e0bd63;border-radius:999px;color:#0a5c43;font-size:1.05em;line-height:1.8;text-align:center}
+#pg .mqt .txh2:before,#pg .mqt .txh2:after{content:none}
+#pg .mqt .mqv{color:#1f2a25;border-bottom:1px solid #f1e6c6;padding:6px 0 8px;margin:0}
+#pg .mqt .mqv p:last-child{color:#0a6b4d}
+#pg .mqt .txn{top:.6em;width:1.9em;height:1.9em;line-height:1.9em;border-radius:50%;background:#fbf1d4;border:1px solid #e0bd63;color:#8a6a1c;font-size:.62em}
+#pg .mqt .txv{padding-right:2.6em}
+#pg .mqau{color:#b8892a}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f6b57">
@@ -1644,7 +1659,7 @@ function ytDur(n){var h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=n%60;return
 function openTxt(b){cur=b;page(nm(b),'<p class="ar mqau" lang="ar" dir="rtl"></p><details class="txc" id="txc"><summary>☰ '+T('Sommaire','Contents','الفهرس')+'</summary><div class="ar" lang="ar" dir="rtl" id="txl"></div></details><div class="mqt ar" lang="ar" dir="rtl" id="mqt"><p class="mqload">…</p></div>');
  $('pg').dataset.k='txt';$('pgB').onclick=bk(function(){openCat(b.cat)});$('pg').querySelector('.mqau').textContent=b.au||'';show('pg');nav('');
  fetch(b.txt).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var box=$('mqt'),l=$('txl');if(!box||cur!==b)return;box.innerHTML='';box.style.fontSize=size+'rem';var k=0;
-  d.t.forEach(function(x){var e;if(x[0]==='h1'||x[0]==='h2'){e=document.createElement(x[0]==='h1'?'h3':'h4');e.className=x[0]==='h1'?'txh1':'txh2';e.textContent=x[1];e.id='tx'+(k++);
+  d.t.forEach(function(x){var e;if(x[0]==='h1'||x[0]==='h2'){e=document.createElement(x[0]==='h1'?'h3':'h4');e.className=x[0]==='h1'?'txh1':'txh2';var hm=x[0]==='h1'&&/^(الباب\s+\S+)\s+(.+)$/.exec(x[1]);if(hm){var sm=document.createElement('small');sm.textContent=hm[1];e.appendChild(sm);e.appendChild(document.createTextNode(hm[2]))}else e.textContent=x[1];e.id='tx'+(k++);
     var a=document.createElement('button');a.className=x[0]==='h1'?'txa1':'txa2';a.textContent=x[1];a.onclick=(function(t){return function(){$('txc').open=false;var r=t.getBoundingClientRect();window.scrollTo({top:r.top+scrollY-70,behavior:'smooth'})}})(e);l.appendChild(a)}
    else if(x[0]==='v'){e=document.createElement('div');e.className='mqv txv';var nn=document.createElement('span');nn.className='txn';nn.textContent=adig(x[3]);var a1=document.createElement('p');a1.textContent=x[1];var a2=document.createElement('p');a2.textContent=x[2];e.appendChild(nn);e.appendChild(a1);e.appendChild(a2)}
    else{e=document.createElement('p');e.className='mqp';if(x[1]){var bb=document.createElement('b');bb.className='txl';bb.textContent=x[1];e.appendChild(bb);e.appendChild(document.createTextNode(' '))}e.appendChild(document.createTextNode(x[2]||''))}
