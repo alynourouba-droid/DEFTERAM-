@@ -388,8 +388,8 @@ function mockSupabase(state){
   console.log('\n7d. Bibliothèque Seydi El Hadji Malick Sy');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'malick'});
     await p.goto(BASE); await p.waitForTimeout(500);
-    ok(await p.isVisible('.tile .e.ph img[src="img/malick-sy-face.jpg"]'), 'accueil : case de la bibliothèque avec la photo');
-    await p.click('.tile >> text=Malick Sy'); await p.waitForTimeout(500);
+    ok(await p.isVisible('.tiv-pp img[src="img/malick-sy-face.jpg"]'), 'accueil : portrait dans la bibliothèque de Tivaouane');
+    await p.click('.tiv-pp >> text=Malick Sy'); await p.waitForTimeout(500);
     ok(await p.isVisible('#cHead .mhead img') && /Tivaouane/.test(await p.textContent('#cHead')), 'bibliothèque : photo et présentation');
     const t=await p.textContent('#list'); ok(/Khilass Zahab/.test(t) && /Riyy az-Zam/.test(t) && /Taïssir/.test(t), 'bibliothèque : Khilass Zahab, la Nûniyya et le Taïssir');
     await p.goto(BASE+'#/t/ts1'); await p.waitForTimeout(800); ok((await p.$$('#rText .bayt')).length===85 && /الْفَاتِحِ لِمَا أُغْلِقَ/.test(await p.textContent('#rText')), 'Taïssir : 69 vers + 2e partie + Salât al-Fâtih');
@@ -522,7 +522,7 @@ function mockSupabase(state){
   console.log('\n7i. Bibliothèques de Tivaouane (PDF SOP NABY)');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'tivaouane'});
     await p.goto(BASE); await p.waitForTimeout(600);
-    ok(/Bibliothèques de Tivaouane/.test(await p.textContent('#groups')) && /Serigne Babacar Sy/.test(await p.textContent('#groups')), 'accueil : bibliothèques de Tivaouane');
+    ok(/Bibliothèque de Tivaouane/.test(await p.textContent('#groups')) && /Serigne Babacar Sy/.test(await p.textContent('#groups')), 'accueil : bibliothèques de Tivaouane');
     await p.goto(BASE+'#/c/babacar'); await p.waitForTimeout(600);
     ok((await p.$$('#list .book')).length===12 && /Ya Qutbu Ya Ghawth/.test(await p.textContent('#list')) && await p.isVisible('#cHead img'), 'Serigne Babacar Sy : photo et 12 PDF');
     await p.goto(BASE+'#/t/spbabacar8'); await p.waitForTimeout(500);

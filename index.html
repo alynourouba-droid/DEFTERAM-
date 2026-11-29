@@ -744,12 +744,19 @@ mark.fm.cur{background:#ff9f1c;color:#1b1b1b;box-shadow:0 0 0 2px #ff9f1c}
 .srh-band{position:absolute;left:11px;right:0;bottom:0;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);border-top:1px solid #e0b44c;font:800 .55rem/1 Nunito,sans-serif;letter-spacing:.24em;color:#f3d27a;direction:ltr}
 .srh-cv{padding-bottom:26px}.srh-k{color:#fff!important;background:#0a5c43;border:1px solid #e0bd63}
 .srh-sec{display:flex;align-items:center;gap:10px;margin:18px 2px 8px;direction:rtl}.srh-sec b{font:700 1.35rem Amiri,serif;color:var(--accent)}.srh-sec:after{content:'';flex:1;height:1px;background:var(--gold2)}.srh-sec span{order:2;font-size:.75rem;font-weight:800;background:var(--gold2);color:#1a1a1a;border-radius:10px;padding:1px 9px}
-.srh-shelf{display:flex;gap:16px;overflow-x:auto;padding:6px 6px 0;direction:rtl;scrollbar-width:none}.srh-shelf::-webkit-scrollbar{display:none}
+.srh-shelf{display:flex;gap:16px;overflow-x:auto;padding:6px 6px 0;scrollbar-width:none}.srh-shelf::-webkit-scrollbar{display:none}
 .srh-lb{flex:none;width:136px;direction:rtl}.srh-lbb{display:block;background:none;border:0;padding:0;cursor:pointer;transition:transform .25s}.srh-lbb:active{transform:scale(.96)}
 .srh-lb .srh-shine{animation:srhSh 4s ease-in-out infinite}
 .srh-meta{position:relative;text-align:center;margin:8px 0 10px;padding:0 4px}.srh-meta b{display:block;font-weight:800;font-size:.85rem;line-height:1.3;color:var(--ink)}.srh-meta small{display:block;color:var(--mute);font-size:.72rem;margin-top:2px}
 .srh-fav{position:absolute;top:-196px;right:2px;width:30px;height:30px;border-radius:50%;border:1px solid #e0bd63;background:rgba(0,0,0,.35);color:#f3d27a;font-size:1rem;line-height:1;cursor:pointer;z-index:3}
 .srh-board{height:14px;margin:0 0 6px;border-radius:4px;background:linear-gradient(#b8844a,#6e4520);box-shadow:0 7px 12px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.25)}
+.tiv-row{display:flex;gap:12px;overflow-x:auto;padding:0 16px 18px;scrollbar-width:none}.tiv-row::-webkit-scrollbar{display:none}
+.tiv-pp{flex:none;width:96px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:center;cursor:pointer}.tiv-pp i{display:block;width:84px;height:108px;margin:0 auto;border-radius:42px 42px 10px 10px;overflow:hidden;border:2.5px solid #e0bd63;box-shadow:0 6px 14px rgba(0,0,0,.4);background:#1b2433}.tiv-pp img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}.tiv-pp b{display:block;font-size:.7rem;line-height:1.25;margin-top:6px}.tiv-pp small{display:block;font-size:.66rem;color:#f3d27a}
+.tiv-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.tiv-chips::-webkit-scrollbar{display:none}.tiv-chips button{flex:none;display:flex;align-items:center;gap:6px;border:1.5px solid var(--gold2);border-radius:999px;padding:3px 12px 3px 3px;background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:.78rem;cursor:pointer}.tiv-chips img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 15%}
+.tiv-ah{display:flex;align-items:center;gap:10px;margin:18px 2px 8px}.tiv-ah img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 15%;border:2px solid var(--gold2);flex:none}.tiv-ah b{display:block;font-weight:800;color:var(--ink)}.tiv-ah small{display:block;color:var(--accent);font:700 1rem Amiri,serif}.tiv-ah em{margin-inline-start:auto;font-style:normal;font-size:.75rem;font-weight:800;background:var(--gold2);color:#1a1a1a;border-radius:10px;padding:1px 9px}
+.tiv-lb{width:118px}.tiv-cv{width:118px;height:166px;padding:10px 8px 26px 16px}.tiv-cv .srh-md{width:38px;height:38px;margin:8px 0 4px}.tiv-cv .srh-md .srh-lg{width:30px;height:30px}
+.tiv-ti{font:800 .8rem/1.22 Nunito,sans-serif;text-align:center;background:linear-gradient(180deg,#fff6d0,#e9bf5a 60%,#c4932f);-webkit-background-clip:text;background-clip:text;color:transparent;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.tiv-ti.ar{font:700 1rem/1.25 Amiri,serif}
+.tiv-lb .srh-fav{top:-172px}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
 #pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
@@ -1113,9 +1120,10 @@ var G=[
   ['quran','📖',{ar:'القرآن الكريم',fr:'Al Quran',en:'Al Quran',ff:'Alkur\u2019aana',wo:'Alxuraan'}],
   ['doua','🤲',{ar:'الأدعية',fr:'Douao',en:'Duas',ff:'Du\u2019aaji',wo:'Ñaan'}],
   ['hadith','🌿',{ar:'الأحاديث النبوية',fr:'Hadiths du Prophète ﷺ',en:'Hadiths of the Prophet ﷺ',ff:'Hadiisaaji Nelaaɗo ﷺ',wo:'Hadiis yu Yonent bi ﷺ'}]]},
+ {hide:1,t:{ar:'تيواون',fr:'Tivaouane'},i:[
+  ['malick','img:img/malick-sy-face.jpg',{ar:'مكتبة السيد الحاج مالك سي',fr:'Bibliothèque Seydi El Hadji Malick Sy',en:'Seydi El Hadji Malick Sy library',ff:'Defterdu Seydi El Hadji Malick Sy',wo:'Bibliotek Seydi El Hadji Malick Sy'}]]},
  {hide:1,t:{ar:'الصريحة',fr:'Sariha'},i:[['sariha','🕋',{ar:'الكتب الصريحة',fr:'Livres Sariha',en:'Sariha books',ff:'Deftere Sariha',wo:'Téere Sariha'}]]},
  {t:{ar:'القصائد والأناشيد',fr:'Poèmes et Anashid',en:'Poems and Anashid',ff:'Jimɗi e Anashid',wo:'Woy ak Anashid'},i:[
-  ['malick','img:img/malick-sy-face.jpg',{ar:'مكتبة السيد الحاج مالك سي',fr:'Bibliothèque Seydi El Hadji Malick Sy',en:'Seydi El Hadji Malick Sy library',ff:'Defterdu Seydi El Hadji Malick Sy',wo:'Bibliotek Seydi El Hadji Malick Sy'}],
   ['ahmad','img:img/ahmad-ba-face.jpg',{ar:'قصائد الشيخ أحمد التجاني با · فاس رضي الله عنه',fr:'Poèmes de Thierno Ahmadou Tidiane Ba · Fass (RTA)',en:'Poems of Thierno Ahmadou Tidiane Ba · Fass (RTA)',ff:'Jimɗi Ceerno Ahmadou Tidiane Ba · Fass (RTA)',wo:'Woy yu Ceerno Ahmadou Tidiane Ba · Fass (RTA)'}],
   ['niass','img:img/niass-portrait-face.jpg',{ar:'قصائد الشيخ إبراهيم انياس',fr:'Cheikh Ibrahima Niass',en:'Shaykh Ibrahim Niasse',ff:'Ceerno Ibrahima Ñaas',wo:'Baay Ñaas'}],
   ['dudal','img:img/dental-mosquee-face.jpg',{ar:'جمدي دنتال غناس',fr:'Jimɗi Dental Gounass',en:'Jimɗi Dental Gounass',ff:'Jimɗi Dental Gounass',wo:'Jimɗi Dental Gounass'}],
@@ -1127,7 +1135,7 @@ var G=[
   ['guides','🧭',{ar:'مشايخنا',fr:'Nos guides',en:'Our guides',ff:'Ceerno’en amen',wo:'Sunu Sëriñ yi'}],
   ['jimdi','🪶',{ar:'قصائد بولارية (جِمدي)',fr:'Poèmes en Pulaar · Djimdi',en:'Pulaar poems · Djimdi',ff:'Jimɗi Pulaar',wo:'Woy yu Pulaar'}],
   ['wolofal','✒️',{ar:'وولوفال',fr:'Wolofal',en:'Wolofal',ff:'Wolofal',wo:'Wolofal'}]]},
- {t:{ar:'مكتبات تيواون · قصائد بصيغة PDF',fr:'Bibliothèques de Tivaouane · PDF',en:'Tivaouane libraries · PDF',ff:'Defte Tivaouane · PDF',wo:'Bibliotek yu Tivaouane · PDF'},i:[
+ {hide:1,tiv:1,t:{ar:'مكتبات تيواون · قصائد بصيغة PDF',fr:'Bibliothèques de Tivaouane · PDF',en:'Tivaouane libraries · PDF',ff:'Defte Tivaouane · PDF',wo:'Bibliotek yu Tivaouane · PDF'},i:[
   ['babacar','img:img/sop-babacar-face.jpg',{ar:"مكتبة السيد أبو بكر سي",fr:"Serigne Babacar Sy",en:"Serigne Babacar Sy",ff:"Serigne Babacar Sy",wo:"Serigne Babacar Sy"}],
   ['mansour','img:img/sop-mansour-face.jpg',{ar:"مكتبة الحاج منصور سي",fr:"El Hadj Mansour Sy",en:"El Hadj Mansour Sy",ff:"El Hadj Mansour Sy",wo:"El Hadj Mansour Sy"}],
   ['dabakh','img:img/sop-dabakh-face.jpg',{ar:"مكتبة الحاج عبد العزيز سي الدباغ",fr:"El Hadj Abdoul Aziz Sy Dabakh",en:"El Hadj Abdoul Aziz Sy Dabakh",ff:"El Hadj Abdoul Aziz Sy Dabakh",wo:"El Hadj Abdoul Aziz Sy Dabakh"}],
@@ -1164,7 +1172,7 @@ TT.hb1={fr:'Amin tahayyuji ashwâqin · Thierno M. Habibou Ba',en:'Amin tahayyuj
 TT.ts1={fr:'Taïssir · Wasîlat al-Munâ · El Hadji Malick Sy',en:'Taïssir · Wasîlat al-Munâ · El Hadji Malick Sy'};
 TT.rz1={fr:'Riyy az-Zam\'ân (Nûniyya) · El Hadji Malick Sy',en:'Riyy az-Zam\'ân (Nûniyya) · El Hadji Malick Sy'};
 TT.lw={fr:'Woudou · les ablutions',en:'Wudu · ablutions',ff:'Wuduu',wo:'Woudou'};TT.lg={fr:'Ghusl · bain rituel (janaaba)',en:'Ghusl · ritual bath (janaba)',ff:'Ghusl · janaaba',wo:'Ghusl · janaaba'};TT.ls={fr:'Salaat · la prière',en:'Salat · the prayer',ff:'Juulde',wo:'Julli'};TT.lj={fr:'Salaatul Janaazah · prière mortuaire',en:'Salat al-Janazah · funeral prayer',ff:'Juulde janaasa',wo:'Julli néew'};
-var NAME={fav:null};G.forEach(function(g){g.i.forEach(function(c){NAME[c[0]]=c[2]})});
+var NAME={fav:null,tivaouane:{ar:'مكتبة تيواون',fr:'Bibliothèque de Tivaouane',en:'Tivaouane library',ff:'Defterdu Tivaouane',wo:'Bibliotek Tivaouane'}};G.forEach(function(g){g.i.forEach(function(c){NAME[c[0]]=c[2]})});
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNCK.indexOf(k)>-1&&window.syncSoon)syncSoon()}
 function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 var SYNCK=['defteram_custom','defteram_fav','defteram_prof','defteram_page','defteram_lang','defteram_tash'];
@@ -1200,6 +1208,7 @@ var LIBS={
   bio:function(){return T('Cheikh El Hadji Ahmadou Tidiane, fils d’Aboubakr, de Fass (qu’Allah l’agrée), père de Thierno Mouhammad Habibou Ba. Ses poèmes à la gloire du Prophète ﷺ et ses prières de tawassul.','Cheikh El Hadji Ahmadou Tidiane, son of Abubakr, of Fass (may Allah be pleased with him), father of Thierno Mouhammad Habibou Ba. His poems praising the Prophet ﷺ and his tawassul prayers.','الشيخ الحاج أحمد التجاني ابن أبي بكر الفاسي رضي الله عنه، والد الشيخ محمد الحبيب باه. قصائده في مدح النبي ﷺ وتوسلاته.')}},
  habib:{has:function(b){return b.cat==='habib'||/محمد الحبيب/.test(b.au||'')},img:'img/habib-ba.jpg',w:548,h:605,pos:'50% 20%',ar:'الشَّيْخُ مُحَمَّدُ الْحَبِيبِ بَاه',name:'Thierno Mouhammad Habibou Ba',
   bio:function(){return T('Khalife de Fass Gounass, fils de Cheikh Ahmed Tidiane Ba. Ses poèmes à la gloire du Prophète ﷺ.','Khalif of Fass Gounass, son of Cheikh Ahmed Tidiane Ba. His poems praising the Prophet ﷺ.','خليفة فاس غناس، ابن الشيخ أحمد التجان باه. قصائده في مدح النبي ﷺ.')}},
+ tivaouane:{has:function(b){return tivGuides().some(function(x){return x.has(b)})},img:'img/malick-sy.jpg',w:600,h:901,pos:'50% 15%',ar:'مَكْتَبَةُ تِيوَاوَنْ',name:'Bibliothèque de Tivaouane',bio:function(){return T('Tous les poèmes de Seydi El Hadji Malick Sy et des guides de Tivaouane, en un seul endroit.','All the poems of Seydi El Hadji Malick Sy and the guides of Tivaouane, in one place.','جميع قصائد السيد الحاج مالك سي ومشايخ تيواون في مكان واحد.')}},
  sariha:{has:function(b){return b.cat==='sariha'},img:'img/livres-sariha.jpg',w:679,h:1000,pos:'50% 20%',ar:'الْكُتُبُ الصَّرِيحَةُ',name:'Livres Sariha',bio:function(){return T('Les livres de fiqh malikite, de adab et de sciences islamiques, en texte arabe complet : Al-Akhdari, Al-ʿIzziyya, Ashal al-Masâlik, les Maqâmât…','Maliki fiqh, adab and Islamic science books, in full Arabic text: Al-Akhdari, Al-Izziyya, Ashal al-Masalik, the Maqamat…','كتب الفقه المالكي والأدب والعلوم الشرعية بنصها العربي الكامل: الأخضري، العزية، أسهل المسالك، المقامات…')}},
  dudal:{has:function(b){return b.cat==='dudal'},img:'img/dental-mosquee.jpg',w:600,h:528,pos:'45% 40%',ar:'جِمْدِي دَنْتَالْ غُنَاسْ',name:'Jimɗi Dental Gounass',bio:function(){return ''}},
  niass:{has:function(b){return b.cat==='niass'},img:'img/niass-portrait.jpg',w:400,h:600,pos:'40% 35%',ar:'الشَّيْخُ إِبْرَاهِيمُ انْيَاسْ',name:'Cheikh Ibrahima Niass',bio:function(){return T('Cheikh Al-Islam Ibrahima Niass de Kaolack (1900 – 1975), grand guide de la Tijaniyya. Ses poèmes à la gloire du Prophète ﷺ et de Cheikh Ahmed Tidiane.','Shaykh al-Islam Ibrahim Niasse of Kaolack (1900 – 1975), great guide of the Tijaniyya. His poems praising the Prophet ﷺ and Shaykh Ahmad al-Tijani.','شيخ الإسلام إبراهيم انياس الكولخي (1900 – 1975)، من كبار مشايخ الطريقة التجانية. قصائده في مدح النبي ﷺ والشيخ التجاني.')}},
@@ -1241,7 +1250,7 @@ function home(){
  qi.forEach(function(x){
   var b=document.createElement('button');b.className='qk';b.innerHTML='<i>'+x[0]+'</i>'+x[1];b.onclick=x[2];q.appendChild(b)});
  bookHero();showStats();schoolCard();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
- sarihaSec(g);
+ sarihaSec(g);tivSec(g);
  G.forEach(function(grp){if(grp.hide)return;
   var h=document.createElement('h2');h.className='gh';h.textContent=L(grp.t);g.appendChild(h);
   var d=document.createElement('div');d.className='grid';
@@ -1298,9 +1307,43 @@ function sarihaShelves(items){var l=$('list');l.innerHTML='';var R=[['فقه','F
  var byK={};items.forEach(function(b,i){var k=srhMeta(b,i)[2];if(!SRH_KC[k])k='';(byK[k]=byK[k]||[]).push([b,i])});
  R.forEach(function(r){var L=byK[r[0]];if(!L||!L.length)return;
   var h=document.createElement('div');h.className='srh-sec';var hb=document.createElement('b');hb.className='ar';hb.lang='ar';hb.textContent=r[0]||T('Autres','Others','أخرى');var hs=document.createElement('span');hs.textContent=T(r[1],r[2],r[0]||'أخرى')+' · '+L.length;h.appendChild(hb);h.appendChild(hs);l.appendChild(h);
-  var row=document.createElement('div');row.className='srh-shelf';
+  var row=document.createElement('div');row.className='srh-shelf';row.dir=lang==='ar'?'rtl':'ltr';
   L.forEach(function(x){var b=x[0],k=document.createElement('div');k.className='srh-lb';var bt=document.createElement('button');bt.type='button';bt.className='srh-lbb';bt.setAttribute('aria-label',nm(b));bt.appendChild(srhCover(b,x[1]));bt.onclick=function(){openBook(b)};k.appendChild(bt);
    var mt=document.createElement('div');mt.className='srh-meta';mt.dir=lang==='ar'?'rtl':'ltr';var t1=document.createElement('b');t1.textContent=nm(b);var t2=document.createElement('small');t2.textContent=srhInfo(b)+(ITEMS&&ITEMS.views[b.id]?' · 👁️ '+fmtN(ITEMS.views[b.id]):'');mt.appendChild(t1);mt.appendChild(t2);
+   var hb2=document.createElement('button');hb2.type='button';hb2.className='srh-fav';var on=favs.indexOf(b.id)>-1;hb2.textContent=on?'♥':'♡';hb2.setAttribute('aria-pressed',on);hb2.setAttribute('aria-label',t('favs')+' : '+nm(b));hb2.onclick=function(){tog(b.id);var o=favs.indexOf(b.id)>-1;hb2.textContent=o?'♥':'♡';hb2.setAttribute('aria-pressed',o)};mt.appendChild(hb2);
+   k.appendChild(mt);row.appendChild(k)});
+  l.appendChild(row);var bd=document.createElement('div');bd.className='srh-board';l.appendChild(bd)})}
+/* ===== Bibliothèque de Tivaouane : tous les poèmes de Seydi El Hadji Malick Sy et des guides de Tivaouane ===== */
+var TIV_C=[['#0f5b47','#06362a'],['#2a4f8f','#0f2147'],['#9b2635','#4a0d16'],['#8a5d1a','#3d2606'],['#5a3d87','#24143d'],['#245c5c','#0a2a2a'],['#3b5a1f','#16240a'],['#7a4a1a','#2e1a06']];
+function tivGuides(){var o=[];G.forEach(function(g){g.i.forEach(function(c){if(c[0]==='malick'||g.tiv)o.push(c)})});return o.map(function(c,i){var col=TIV_C[i%TIV_C.length];
+ var cl=function(x){return String(x||'').replace(/^(Bibliothèque|Bibliotek|Defterdu)\s+/,'').replace(/^مكتبة\s+/,'')};return {id:c[0],img:c[1].slice(4),name:cl(L(c[2])),fr:cl(c[2].fr),ar:cl(c[2].ar),c1:col[0],c2:col[1],has:LIBS[c[0]]?LIBS[c[0]].has:function(b){return b.cat===c[0]}}})}
+function tivBooks(gd){return all().filter(gd.has)}
+function tivSec(g){var gs=tivGuides(),tot=0;gs.forEach(function(x){x.n=tivBooks(x).length;tot+=x.n});
+ var h=document.createElement('h2');h.className='gh';h.textContent=T('Bibliothèque de Tivaouane','Tivaouane library','مكتبة تيواون');g.appendChild(h);
+ var c=document.createElement('div');c.className='srh tiv';
+ c.innerHTML='<button class="srh-top" type="button"><span class="srh-ph"><img src="img/malick-sy.jpg" alt="" width="600" height="901" loading="lazy" decoding="async"></span><span class="srh-tx"><b class="ar srh-gold" lang="ar" dir="rtl">مَكْتَبَةُ تِيوَاوَنْ</b><span class="srh-t"></span><small></small><i class="srh-go"></i></span></button><div class="tiv-row"></div>';
+ c.querySelector('.srh-t').textContent=T('Bibliothèque de Tivaouane','Tivaouane library','مكتبة تيواون');
+ c.querySelector('small').textContent=gs.length+' '+T('guides','guides','شيخا')+' · '+tot+' '+T('poèmes','poems','قصيدة');
+ c.querySelector('.srh-go').textContent=T('Ouvrir la bibliothèque →','Open the library →','افتح المكتبة ←');
+ c.querySelector('.srh-top').onclick=function(){openCat('tivaouane')};
+ [[6,30],[88,14],[16,78],[94,62],[54,8]].forEach(function(q,i){var sp=document.createElement('i');sp.className='srh-sp';sp.style.left=q[0]+'%';sp.style.top=q[1]+'%';sp.style.animationDelay=(i*.5)+'s';c.appendChild(sp)});
+ var r=c.querySelector('.tiv-row');r.dir=lang==='ar'?'rtl':'ltr';
+ gs.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='tiv-pp';b.innerHTML='<i><img alt="" width="84" height="108" loading="lazy" decoding="async"></i><b></b><small></small>';b.querySelector('img').src=x.img;b.querySelector('b').textContent=x.name;b.querySelector('small').textContent=x.n+' '+T('poèmes','poems','قصيدة');b.onclick=function(){openCat(x.id)};r.appendChild(b)});
+ g.appendChild(c)}
+function tivCover(b,gd,i){var cv=document.createElement('span');cv.className='srh-cv tiv-cv';cv.style.setProperty('--c1',gd.c1);cv.style.setProperty('--c2',gd.c2);
+ var ar=lang==='ar'&&b.ar,ti=ar?b.ar:nm(b),kd=b.pdf&&!b.bayts?'PDF':(b.yt?'🎧':T('Texte','Text','نص'));
+ cv.innerHTML='<i class="srh-spine"></i><i class="srh-fr"></i><span class="srh-k"></span><span class="srh-md">'+SRH_LOGO+'</span><b class="tiv-ti"></b><span class="srh-band">DEFTERAM</span><i class="srh-shine"></i>';
+ cv.querySelector('.srh-k').textContent=kd;var tt=cv.querySelector('.tiv-ti');tt.textContent=ti;if(ar||/[؀-ۿ]/.test(ti)){tt.classList.add('ar');tt.lang='ar';tt.dir='rtl'}return cv}
+function tivShelves(){var l=$('list');l.innerHTML='';var gs=tivGuides();
+ var ch=document.createElement('div');ch.className='tiv-chips';l.appendChild(ch);
+ gs.forEach(function(gd,gi){var bs=tivBooks(gd);if(!bs.length)return;
+  var hd=document.createElement('div');hd.className='tiv-ah';hd.id='tivg-'+gd.id;hd.innerHTML='<img alt="" width="46" height="46" loading="lazy" decoding="async"><span><b></b><small class="ar" lang="ar" dir="rtl"></small></span><em></em>';hd.querySelector('img').src=gd.img;hd.querySelector('b').textContent=gd.fr||gd.name;hd.querySelector('small').textContent=gd.ar||'';hd.querySelector('em').textContent=bs.length;
+  hd.onclick=function(){openCat(gd.id)};hd.style.cursor='pointer';l.appendChild(hd);
+  var cp=document.createElement('button');cp.type='button';cp.innerHTML='<img alt="" width="26" height="26" loading="lazy" decoding="async"><span></span>';cp.querySelector('img').src=gd.img;cp.querySelector('span').textContent=(gd.fr||gd.name).replace(/^(Seydi El Hadji|El Hadj|Serigne|Cheikh|Imâm)\s+/,'');cp.onclick=function(){var r=hd.getBoundingClientRect();window.scrollTo({top:r.top+scrollY-80,behavior:'smooth'})};ch.appendChild(cp);
+  var row=document.createElement('div');row.className='srh-shelf';row.dir=lang==='ar'?'rtl':'ltr';
+  bs.forEach(function(b,i){var k=document.createElement('div');k.className='srh-lb tiv-lb';var bt=document.createElement('button');bt.type='button';bt.className='srh-lbb';bt.setAttribute('aria-label',nm(b));bt.appendChild(tivCover(b,gd,i));bt.onclick=function(){openBook(b)};k.appendChild(bt);
+   var mt=document.createElement('div');mt.className='srh-meta';mt.dir=lang==='ar'?'rtl':'ltr';var t1=document.createElement('b');t1.textContent=nm(b);mt.appendChild(t1);
+   if(ITEMS&&ITEMS.views[b.id]){var t2=document.createElement('small');t2.textContent='👁️ '+fmtN(ITEMS.views[b.id]);mt.appendChild(t2)}
    var hb2=document.createElement('button');hb2.type='button';hb2.className='srh-fav';var on=favs.indexOf(b.id)>-1;hb2.textContent=on?'♥':'♡';hb2.setAttribute('aria-pressed',on);hb2.setAttribute('aria-label',t('favs')+' : '+nm(b));hb2.onclick=function(){tog(b.id);var o=favs.indexOf(b.id)>-1;hb2.textContent=o?'♥':'♡';hb2.setAttribute('aria-pressed',o)};mt.appendChild(hb2);
    k.appendChild(mt);row.appendChild(k)});
   l.appendChild(row);var bd=document.createElement('div');bd.className='srh-board';l.appendChild(bd)})}
@@ -1314,6 +1357,7 @@ function openCat(id,items,title){
  var l=$('list');l.innerHTML='';
  LI=items;LT=title;items=items||all().filter(function(b){return isFav?favs.indexOf(b.id)>-1:LIBS[id]?LIBS[id].has(b):b.cat===id});libHead(items?id:'');
  var hasAu=items.some(function(x){return x.au});$('gBtn').classList.toggle('hide',!hasAu);$('gBtn').textContent=grp?T('Par poèmes','By poem','حسب القصائد'):T('Par auteurs','By author','حسب الشعراء');
+ if(id==='tivaouane'&&!LI){$('gBtn').classList.add('hide');$('addBtn').classList.add('hide');tivShelves();show('cat');return}
  if(id==='sariha'&&!LI&&items.length){$('gBtn').classList.add('hide');sarihaShelves(items);show('cat');return}
  var last=null,gr=grp&&hasAu;if(gr)items=items.slice().sort(function(a,b){return (a.au||'~').localeCompare(b.au||'~')});
  if(!items.length){var p=document.createElement('p');p.className='empty';p.textContent=isFav?t('emptyF'):t('emptyC');l.appendChild(p)}
