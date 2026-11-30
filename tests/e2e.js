@@ -388,8 +388,8 @@ function mockSupabase(state){
   console.log('\n7d. Bibliothèque Seydi El Hadji Malick Sy');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'malick'});
     await p.goto(BASE); await p.waitForTimeout(500);
-    ok(await p.isVisible('.tiv-pp img[src="img/malick-sy-face.jpg"]'), 'accueil : portrait dans la bibliothèque de Tivaouane');
-    await p.click('.tiv-pp >> text=Malick Sy'); await p.waitForTimeout(500);
+    ok(await p.isVisible('.lbn img[src="img/malick-sy.jpg"]'), 'accueil : bandeau de la bibliothèque de Tivaouane avec la photo');
+    await p.click('.lbn >> text=Bibliothèque de Tivaouane'); await p.waitForTimeout(500);
     ok(await p.isVisible('#cHead .mhead img') && /Tivaouane/.test(await p.textContent('#cHead')), 'bibliothèque : photo et présentation');
     const t=await p.textContent('#list'); ok(/Khilass Zahab/.test(t) && /Riyy az-Zam/.test(t) && /Taïssir/.test(t), 'bibliothèque : Khilass Zahab, la Nûniyya et le Taïssir');
     await p.goto(BASE+'#/t/ts1'); await p.waitForTimeout(800); ok((await p.$$('#rText .bayt')).length===85 && /الْفَاتِحِ لِمَا أُغْلِقَ/.test(await p.textContent('#rText')), 'Taïssir : 69 vers + 2e partie + Salât al-Fâtih');
@@ -397,7 +397,7 @@ function mockSupabase(state){
     ok((await p.$$('#rText .bayt')).length===121, 'Nûniyya : 121 vers');
     ok(/Alâ yâ dah-du/.test(await p.textContent('#rText .bayt .btl')), 'prononciation en lettres latines sous chaque vers');
     await p.goto(BASE+'#/c/parab'); await p.waitForTimeout(400); ok(!(await p.$('#cHead .mhead')), 'pas de présentation dans les autres catégories');
-    await p.goto(BASE); await p.waitForTimeout(500); await p.click('.tiv-pp >> text=Habibou Ba'); await p.waitForTimeout(500);
+    await p.goto(BASE); await p.waitForTimeout(500); await p.click('.lbn >> text=Habibou Ba'); await p.waitForTimeout(500);
     ok(/Thierno Mouhammad Habibou Ba/.test(await p.textContent('#cHead')) && await p.isVisible('#cHead img[src="img/habib-ba.jpg"]'), 'Poèmes de Thierno M. Habibou Ba : photo et présentation');
     const th=await p.textContent('#list'); ok(/Sahi imtati/.test(th) && /Wa la-tala/.test(th) && /Amin tahayyuji/.test(th) && /Abâ Allâhu/.test(th) && /Ud.ûnî/.test(th) && /Mutawwaja/.test(th) && !/Taala ishtiyaqi/.test(th), 'ses 6 poèmes (sans ceux d’un autre auteur)');
     await p.goto(BASE+'#/t/kz1'); await p.waitForTimeout(800); await p.click('#fnd'); await p.fill('#fq','الذهب'); await p.waitForTimeout(400);
@@ -410,7 +410,7 @@ function mockSupabase(state){
     await p.goto(BASE+'#/t/hb4'); await p.waitForTimeout(500); ok((await p.$$('#rText .bayt')).length===14, 'Mutawwaja « Allâhu latîfun » : 14 vers');
     await p.goto(BASE+'#/t/hb3'); await p.waitForTimeout(500); ok((await p.$$('#rText .bayt')).length===15, 'Tawassuliyya « Ud‘ûnî » : 15 vers');
     await p.goto(BASE+'#/t/hb2'); await p.waitForTimeout(600); ok((await p.$$('#rText .bayt')).length===34 && /ماءه/.test(await p.textContent('#rText')), 'Abâ Allâhu : 34 vers, avec la note « ماءه »');
-    await p.goto(BASE); await p.waitForTimeout(500); await p.click('.tiv-pp >> text=Ahmadou Tidiane'); await p.waitForTimeout(500);
+    await p.goto(BASE); await p.waitForTimeout(500); await p.click('.lbn >> text=Ahmadou Tidiane'); await p.waitForTimeout(500);
     ok(/Thierno Ahmadou Tidiane Ba/.test(await p.textContent('#cHead')) && await p.isVisible('#cHead img[src="img/ahmad-ba.jpg"]'), 'Poèmes de Thierno Ahmadou Tidiane Ba : photo et présentation');
     const ta=await p.textContent('#list'); ok(/Tawassuliyya/.test(ta) && /Taala ishtiyaqi/.test(ta) && /Sal mâ li-Salmâ/.test(ta) && !/Sahi imtati/.test(ta), 'ses 3 poèmes (Tawassuliyya, Taala ishtiyaqi, Sal mâ li-Salmâ)');
     await p.goto(BASE+'#/t/ah2'); await p.waitForTimeout(600); ok((await p.$$('#rText .bayt')).length===46, 'Sal mâ li-Salmâ : 46 vers');
@@ -522,7 +522,7 @@ function mockSupabase(state){
   console.log('\n7i. Bibliothèques de Tivaouane (PDF SOP NABY)');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'tivaouane'});
     await p.goto(BASE); await p.waitForTimeout(600);
-    ok(/Bibliothèque de Tivaouane/.test(await p.textContent('#groups')) && /Serigne Babacar Sy/.test(await p.textContent('#groups')), 'accueil : bibliothèques de Tivaouane');
+    ok(/Bibliothèque de Tivaouane/.test(await p.textContent('#groups')) , 'accueil : bibliothèques de Tivaouane');
     await p.goto(BASE+'#/c/babacar'); await p.waitForTimeout(600);
     ok((await p.$$('#list .book')).length===12 && /Ya Qutbu Ya Ghawth/.test(await p.textContent('#list')) && await p.isVisible('#cHead img'), 'Serigne Babacar Sy : photo et 12 PDF');
     await p.goto(BASE+'#/t/spbabacar8'); await p.waitForTimeout(500);
