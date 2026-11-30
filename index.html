@@ -904,6 +904,7 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .pt-p b{display:block;font:700 .92rem/1.1 Amiri,serif;color:var(--gold2)}.pt-p span{display:block;font-size:.58rem;opacity:.85;line-height:1.2}.pt-p em{display:block;font-style:normal;font-weight:800;font-size:.82rem;font-variant-numeric:tabular-nums;margin-top:2px}
 .pt-p.on{background:linear-gradient(#f3d27a,#c4932f);color:#1a1a1a;border-color:#fff3c4;box-shadow:0 0 14px rgba(224,180,76,.5)}.pt-p.on b{color:#4a2e05}.pt-p.on span{opacity:1}
 .pt-note{font-size:.85rem;color:var(--mute);line-height:1.5}.pt-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pt-ar{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.pt-ar>b{font:700 1.2rem Amiri,serif;color:var(--accent)}.pt-ar>span{font-size:.8rem;color:var(--mute);align-self:center}.pt-ar label{display:flex;flex-direction:column;gap:3px;font-size:.72rem;color:var(--mute)}.pt-ar .in{margin:0;padding:8px}.pt-ar small{grid-column:1/3;font-size:.8rem}.pt-ar em{font-style:normal;font-weight:800;color:var(--accent)}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
 #pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
@@ -1541,6 +1542,11 @@ function ptCalc(date,lat,lng){var R=Math.PI/180,sin=function(d){return Math.sin(
  for(var x2 in t){var h=t[x2]-lng/15+(x2==='dhuhr'?1/60:0)+(x2==='maghrib'?2/60:0);o[x2]=new Date(base+Math.round(h*3600)*1000)}return o}
 function ptFmt(d,tz,sec){try{return d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:sec?'2-digit':undefined,timeZone:tz})}catch(e){return d.toTimeString().slice(0,sec?8:5)}}
 function ptDay(now,tz){try{var p=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(now).split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12))}catch(e){return new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate(),12))}}
+/* Réglages de l'administrateur : + ou − minutes, ou heure fixe, pour chaque prière */
+function ptOff(d,tz){try{var p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(d),g={};p.forEach(function(x){g[x.type]=x.value});return Date.UTC(+g.year,+g.month-1,+g.day,+g.hour%24,+g.minute,+g.second)-d.getTime()}catch(e){return 0}}
+function ptAdj(o,day,tz){var a=(GTH&&GTH.pt)||{},of=a.o||{},fx=a.x||{};PT_NAMES.forEach(function(n){var k=n[0];
+ if(fx[k]){var hm=fx[k].split(':'),guess=Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate(),+hm[0],+hm[1]);o[k]=new Date(guess-ptOff(new Date(guess),tz))}
+ else if(of[k])o[k]=new Date(o[k].getTime()+of[k]*6e4)});return o}
 function ptRender(){var box=$('ptime');if(!box)return;var c=ptLoc();PT.c=c;
  box.innerHTML='<div class="pt-top"><div class="pt-clk"><b id="ptClk"></b><small id="ptDate"></small><small class="ar" lang="ar" dir="rtl" id="ptHij"></small></div><div class="pt-nx"><small></small><b id="ptNx"></b><button type="button" class="pt-city" id="ptCity"></button></div></div><div class="pt-row" id="ptRow"></div>';
  $('ptCity').textContent='📍 '+c.name+' ▾';$('ptCity').onclick=ptPick;
@@ -1549,8 +1555,8 @@ function ptRender(){var box=$('ptime');if(!box)return;var c=ptLoc();PT.c=c;
  PT.day=null;ptTick();if(PT.t)clearInterval(PT.t);PT.t=setInterval(ptTick,1000)}
 function ptTick(){var box=$('ptime');if(!box||!box.isConnected){clearInterval(PT.t);PT.t=null;return}if(document.hidden||view!=='home')return;var c=PT.c,now=new Date(),day=ptDay(now,c.tz);
  $('ptClk').textContent=ptFmt(now,c.tz,1);
- var key=day.toISOString().slice(0,10)+c.id;
- if(PT.day!==key){PT.day=key;PT.today=ptCalc(day,c.lat,c.lng);PT.tom=ptCalc(new Date(day.getTime()+864e5),c.lat,c.lng);
+ var key=day.toISOString().slice(0,10)+c.id+JSON.stringify((GTH&&GTH.pt)||0);
+ if(PT.day!==key){PT.day=key;PT.today=ptAdj(ptCalc(day,c.lat,c.lng),day,c.tz);PT.tom=ptAdj(ptCalc(new Date(day.getTime()+864e5),c.lat,c.lng),new Date(day.getTime()+864e5),c.tz);
   try{$('ptDate').textContent=now.toLocaleDateString(lang==='ar'?'ar':lang==='en'?'en-GB':'fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:c.tz})}catch(e){}
   try{$('ptHij').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab',{day:'numeric',month:'long',year:'numeric',timeZone:c.tz}).format(now)}catch(e){$('ptHij').textContent=''}
   PT_NAMES.forEach(function(n){$('pt-'+n[0]).querySelector('em').textContent=ptFmt(PT.today[n[0]],c.tz)})}
@@ -3153,6 +3159,20 @@ function adminTheme(box){var cur=JSON.parse(JSON.stringify(GTH||{}));cur.c=cur.c
   var fi=gel('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.setAttribute('aria-label','Ajouter des photos');var ab=gel('button','btn fill wide','➕ Ajouter des photos');ab.style.marginTop='8px';ab.onclick=function(){fi.click()};fi.style.display='none';
   fi.onchange=function(){[].forEach.call(fi.files,function(f){toast('Envoi de la photo…');upFile(f).then(function(u){cur.ph.push({u:u,t:'',a:''});drawPh();draw();toast('Photo ajoutée ✓ (n’oublie pas d’enregistrer)')},function(){toast('Envoi impossible (stockage Vercel Blob).')})});fi.value=''};phb.appendChild(ab);phb.appendChild(fi)}
  drawPh();
+ sec('🕌 Heures de prière');cur.pt=cur.pt||{o:{},x:{}};cur.pt.o=cur.pt.o||{};cur.pt.x=cur.pt.x||{};var ptb=gel('div','card');d.appendChild(ptb);
+ ptb.appendChild(gel('p','note','L’app calcule les heures (début de chaque prière). Pour suivre les heures de votre mosquée au Sénégal : ajoutez des minutes (ex. +60), ou écrivez une heure fixe (elle remplace le calcul). Le réglage vaut pour toutes les villes.'));
+ var ptt=gel('div','pt-adm');ptb.appendChild(ptt);
+ function drawPt(){ptt.innerHTML='';var c=ptLoc(),day=ptDay(new Date(),c.tz),raw=ptCalc(day,c.lat,c.lng),adj=ptAdj(ptCalc(day,c.lat,c.lng),day,c.tz);
+  ptt.appendChild(gel('p','note','Aujourd’hui à '+c.name+' :'));
+  PT_NAMES.forEach(function(n){var k=n[0],r=gel('div','pt-ar');r.appendChild(gel('b','ar',n[1]));r.appendChild(gel('span','',n[3]+' · calcul '+ptFmt(raw[k],c.tz)));
+   var mi=gel('input');mi.type='number';mi.className='in';mi.step='1';mi.min='-240';mi.max='240';mi.placeholder='± min';mi.value=cur.pt.o[k]||'';mi.setAttribute('aria-label','Minutes en plus ou en moins pour '+n[2]);
+   var fx=gel('input');fx.type='time';fx.className='in';fx.value=cur.pt.x[k]||'';fx.setAttribute('aria-label','Heure fixe pour '+n[2]);
+   var res=gel('em','',ptFmt(adj[k],c.tz));
+   mi.oninput=function(){var v=parseInt(mi.value,10);if(v)cur.pt.o[k]=v;else delete cur.pt.o[k];GTH=cur;res.textContent=ptFmt(ptAdj(ptCalc(day,c.lat,c.lng),day,c.tz)[k],c.tz)};
+   fx.oninput=function(){if(fx.value)cur.pt.x[k]=fx.value;else delete cur.pt.x[k];GTH=cur;res.textContent=ptFmt(ptAdj(ptCalc(day,c.lat,c.lng),day,c.tz)[k],c.tz)};
+   var l1=gel('label','','+/− min');l1.appendChild(mi);var l2=gel('label','','ou heure fixe');l2.appendChild(fx);r.appendChild(l1);r.appendChild(l2);r.appendChild(gel('small','','➜ affiché : '));r.lastChild.appendChild(res);ptt.appendChild(r)});
+  var z=gel('button','btn wide','↩ Revenir au calcul (tout effacer)');z.type='button';z.onclick=function(){cur.pt={o:{},x:{}};GTH=cur;drawPt()};ptt.appendChild(z)}
+ drawPt();
  sec('🌓 Fond');var fg=gel('div','bar');d.appendChild(fg);
  [['auto','Au choix de chacun'],['light','Toujours clair'],['dark','Toujours foncé']].forEach(function(x){var b=gel('button','btn'+(cur.f===x[0]?' fill':''),x[1]);b.type='button';b.dataset.f=x[0];b.onclick=function(){cur.f=x[0];draw()};fg.appendChild(b)});
  var sv=gel('button','btn fill wide','💾 Enregistrer pour tout le monde');sv.id='thSave';sv.style.marginTop='16px';d.appendChild(sv);
@@ -3162,7 +3182,7 @@ function adminTheme(box){var cur=JSON.parse(JSON.stringify(GTH||{}));cur.c=cur.c
  var pv=gel('button','btn wide','👀 Voir l’accueil avec ce choix');pv.style.marginTop='8px';pv.onclick=function(){home();show('home');window.scrollTo(0,0);toast('Aperçu : reviens dans Administration → 🎨 pour enregistrer')};d.insertBefore(pv,sv);
  function draw(){GTH=cur;gThemeApply(cur);[].forEach.call(cg.children,function(b){b.classList.toggle('on',+b.dataset.c===cur.c)});[].forEach.call(sg.children,function(b){b.classList.toggle('on',b.dataset.s===cur.s)});OPTS.forEach(function(g){[].forEach.call(g.children,function(b){b.classList.toggle('on',b.dataset.v===cur[g.dataset.k])})});[].forEach.call(fg.children,function(b){b.classList.toggle('fill',b.dataset.f===cur.f)});msg.textContent='Aperçu seulement : pas encore enregistré.'}
  sv.onclick=function(){sv.disabled=true;apiAdmin('theme_save',{body:{theme:cur}}).then(function(o){GTH=o.theme;save('defteram_gtheme',GTH);gThemeApply(GTH);msg.textContent='✅ Enregistré : tout le monde a maintenant ces couleurs.';toast('Couleurs enregistrées ✓')},function(e){msg.textContent='Erreur : '+(e&&e.code||'')}).then(function(){sv.disabled=false})};
- rs.onclick=function(){cur={c:1,s:'classique',f:'auto',p:'nunito',n:'flottant',h:'tuiles',v:'normal',e:'normal'};draw()};
+ rs.onclick=function(){cur={c:1,s:'classique',f:'auto',p:'nunito',n:'flottant',h:'tuiles',v:'normal',e:'normal',pt:cur.pt};draw()};
  box.innerHTML='';box.appendChild(d)}
 function adminGuides(box){
  var d=gel('div');

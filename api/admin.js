@@ -138,6 +138,9 @@ module.exports = async (req, res) => {
         h: ['tuiles', 'liste', 'grandes', 'compact', 'defile', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10'].includes(t.h) ? t.h : 'tuiles',
         v: ['normal', 'papier'].includes(t.v) ? t.v : 'normal', e: ['normal', 'livre'].includes(t.e) ? t.e : 'normal',
         ph: (Array.isArray(t.ph) ? t.ph : []).filter(x => x && (/^img\/[A-Za-z0-9._-]{1,80}$/.test(x.u) || /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\/[^\s"'<>]{1,300}$/.test(x.u))).slice(0, 12).map(x => ({ u: x.u, t: String(x.t || '').slice(0, 80), a: String(x.a || '').slice(0, 80) })),
+        pt: (() => { const q = t.pt || {}, o = {}, x = {}; ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => {
+          const n = parseInt((q.o || {})[k], 10); if (n && Math.abs(n) <= 240) o[k] = n;
+          const f = String((q.x || {})[k] || ''); if (/^([01]\d|2[0-3]):[0-5]\d$/.test(f)) x[k] = f; }); return { o, x }; })(),
         u: Date.now(),
       };
       await redis(c, [['SET', P + 'theme', JSON.stringify(th)]]);
