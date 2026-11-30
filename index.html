@@ -781,14 +781,18 @@ background:linear-gradient(270deg,#06362a,var(--pc) 85%);border:1px solid rgba(2
 .rb3-in .ros{flex:none;width:20px;height:20px}
 .rb3-fav{position:absolute;left:10px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(224,189,99,.7);background:rgba(0,0,0,.25);color:#f3d27a;font-size:.95rem;line-height:1;cursor:pointer;z-index:2}
 .lbns{display:flex;flex-direction:column;gap:10px}
-.lbn{position:relative;display:block;width:100%;height:122px;padding:0;border-radius:20px;overflow:hidden;border:2px solid #e0bd63;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:pointer;background:var(--c);color:#fff;font:inherit;text-align:left;direction:ltr}
-.lbn-ph{position:absolute;right:0;top:0;height:100%;width:56%;object-fit:cover;display:block}
-.lbn:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--c) 42%,rgba(0,0,0,0) 82%);pointer-events:none}
-.lbn-in{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:2px;height:100%;padding:10px 14px;max-width:72%}
+.lbn{position:relative;display:block;width:100%;height:132px;padding:0;border-radius:20px;overflow:hidden;border:2px solid #e0bd63;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:pointer;background:var(--c);color:#fff;font:inherit;text-align:left;direction:ltr}
+.lbn-ph{position:absolute;right:0;top:0;height:100%;width:64%;object-fit:cover;display:block}
+.lbn:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--c) 34%,rgba(0,0,0,0) 58%);pointer-events:none}
+.lbn-in{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:2px;height:100%;padding:10px 14px;max-width:60%;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .lbn-ar{font:700 1.18rem/1.3 Amiri,serif;text-align:left;background:linear-gradient(90deg,#b8862a,#fff3c4,#e0b44c,#fff3c4,#b8862a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:srhGold 4s linear infinite;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbn-fr{font-weight:800;font-size:.92rem;line-height:1.25}.lbn-in small{font-size:.72rem;opacity:.9}
 .lbn-stk{display:flex;align-items:center;margin-top:4px}.lbn-stk img{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 15%;border:2px solid #e0bd63;margin-right:-7px;background:#123}.lbn-stk em{margin-left:12px;font-style:normal;font-size:.7rem;font-weight:800;color:#f3d27a}
 .lbn:active{transform:scale(.985)}
+.lbn-sm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbs{display:flex;align-items:center;gap:8px;height:70px;padding:8px 10px;border-radius:16px;border:1.5px solid #e0bd63;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.14),transparent 60%),linear-gradient(160deg,var(--c),#0b1f19);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 5px 12px rgba(0,0,0,.25)}
+.lbs-ic{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.25rem;background:rgba(0,0,0,.25);border:1.5px solid #e0bd63}
+.lbs-tx{min-width:0}.lbs-tx b{display:block;font:700 .95rem/1.2 Amiri,serif;color:#f3d27a;text-align:left}.lbs-tx span{display:block;font-weight:800;font-size:.74rem;line-height:1.2}.lbs-tx small{display:block;font-size:.64rem;opacity:.85}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
 #pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
@@ -1152,6 +1156,9 @@ var G=[
   ['quran','📖',{ar:'القرآن الكريم',fr:'Al Quran',en:'Al Quran',ff:'Alkur\u2019aana',wo:'Alxuraan'}],
   ['doua','🤲',{ar:'الأدعية',fr:'Douao',en:'Duas',ff:'Du\u2019aaji',wo:'Ñaan'}],
   ['hadith','🌿',{ar:'الأحاديث النبوية',fr:'Hadiths du Prophète ﷺ',en:'Hadiths of the Prophet ﷺ',ff:'Hadiisaaji Nelaaɗo ﷺ',wo:'Hadiis yu Yonent bi ﷺ'}]]},
+ {hide:1,t:{ar:'قصائد',fr:'Poèmes'},i:[
+  ['parab','🖋️',{ar:'قصائد عربية',fr:'Poèmes arabes',en:'Arabic poems',ff:'Jimɗi Arabiya',wo:'Woy yu Araab'}],
+  ['jimdi','🪶',{ar:'قصائد بولارية (جِمدي)',fr:'Poèmes en Pulaar · Djimdi',en:'Pulaar poems · Djimdi',ff:'Jimɗi Pulaar',wo:'Woy yu Pulaar'}]]},
  {hide:1,t:{ar:'فاس غناس',fr:'Fass Gounass'},i:[
   ['ahmad','img:img/ahmad-ba-face.jpg',{ar:'قصائد الشيخ أحمد التجاني با · فاس رضي الله عنه',fr:'Thierno Ahmadou Tidiane · Fass',en:'Thierno Ahmadou Tidiane · Fass',ff:'Ceerno Ahmadou Tidiane · Fass',wo:'Ceerno Ahmadou Tidiane · Fass'}],
   ['dudal','img:img/dental-mosquee-face.jpg',{ar:'جمدي دنتال غناس',fr:'Jimɗi Dental Gounass',en:'Jimɗi Dental Gounass',ff:'Jimɗi Dental Gounass',wo:'Jimɗi Dental Gounass'}],
@@ -1164,9 +1171,7 @@ var G=[
   ['niass','img:img/niass-portrait-face.jpg',{ar:'قصائد الشيخ إبراهيم انياس',fr:'Cheikh Ibrahima Niass',en:'Shaykh Ibrahim Niasse',ff:'Ceerno Ibrahima Ñaas',wo:'Baay Ñaas'}],
   ['pop','🎶',{ar:'قصائد شعبية',fr:'Poèmes populaires',en:'Popular poems',ff:'Jimɗi leydi',wo:'Woy yu bari'}],
   ['wird','🌙',{ar:'التجانية · الورد اللازم',fr:'At-Tijaniyya · Wird Lawol',en:'At-Tijaniyya · Wird Lazim',ff:'Tijaaniyya · Wird Lawol',wo:'Tijaan · Wird Lawol'}],
-  ['parab','🖋️',{ar:'قصائد عربية',fr:'Poèmes arabes',en:'Arabic poems',ff:'Jimɗi Arabiya',wo:'Woy yu Araab'}],
   ['guides','🧭',{ar:'مشايخنا',fr:'Nos guides',en:'Our guides',ff:'Ceerno’en amen',wo:'Sunu Sëriñ yi'}],
-  ['jimdi','🪶',{ar:'قصائد بولارية (جِمدي)',fr:'Poèmes en Pulaar · Djimdi',en:'Pulaar poems · Djimdi',ff:'Jimɗi Pulaar',wo:'Woy yu Pulaar'}],
   ['wolofal','✒️',{ar:'وولوفال',fr:'Wolofal',en:'Wolofal',ff:'Wolofal',wo:'Wolofal'}]]},
  {hide:1,tiv:1,t:{ar:'مكتبات تيواون · قصائد بصيغة PDF',fr:'Bibliothèques de Tivaouane · PDF',en:'Tivaouane libraries · PDF',ff:'Defte Tivaouane · PDF',wo:'Bibliotek yu Tivaouane · PDF'},i:[
   ['babacar','img:img/sop-babacar-face.jpg',{ar:"مكتبة السيد أبو بكر سي",fr:"Serigne Babacar Sy",en:"Serigne Babacar Sy",ff:"Serigne Babacar Sy",wo:"Serigne Babacar Sy"}],
@@ -1394,8 +1399,8 @@ function tivShelves(set){var l=$('list');l.innerHTML='';var gs=tivGuides(set),A=
   l.appendChild(row)})}
 /* ===== Accueil : « Bibliothèques des guides » en bandeaux photo ===== */
 function libBanners(g){var B=[
- {id:'tivaouane',img:'img/malick-sy.jpg',pos:'50% 15%',ar:'مَكْتَبَةُ تِيوَاوَنْ',fr:T('Bibliothèque de Tivaouane','Tivaouane library','مكتبة تيواون'),c:'#0f5b47',tiv:1},
- {id:'ahmad',img:'img/ahmad-ba.jpg',pos:'50% 18%',ar:'الشَّيْخُ أَحْمَدُ التِّجَانِي · فَاسْ',fr:'Thierno Ahmadou Tidiane · Fass',c:'#1d3f73'},
+ {id:'tivaouane',img:'img/malick-sy.jpg',pos:'50% 20%',ar:'مَكْتَبَةُ تِيوَاوَنْ',fr:T('Bibliothèque de Tivaouane','Tivaouane library','مكتبة تيواون'),c:'#0f5b47',tiv:1},
+ {id:'ahmad',img:'img/ahmad-ba.jpg',pos:'50% 34%',ar:'الشَّيْخُ أَحْمَدُ التِّجَانِي · فَاسْ',fr:'Thierno Ahmadou Tidiane · Fass',c:'#1d3f73'},
  {id:'habib',img:'img/habib-ba.jpg',pos:'50% 20%',ar:'الشَّيْخُ مُحَمَّدُ الْحَبِيبِ بَاه',fr:'Thierno Mouhamadoul Habibou Ba',c:'#6b1f2b'},
  {id:'dudal',img:'img/dental-mosquee.jpg',pos:'45% 40%',ar:'جِمْدِي دَنْتَالْ غُنَاسْ',fr:'Jimɗi Dental Gounass',c:'#3d2a5c'}];
  var h=document.createElement('h2');h.className='gh';h.textContent=T('Bibliothèques des guides','Guides’ libraries','مكتبات المشايخ');g.appendChild(h);
@@ -1406,6 +1411,13 @@ function libBanners(g){var B=[
   var im=b.querySelector('.lbn-ph');im.src=x.img;im.style.objectPosition=x.pos;b.querySelector('.lbn-ar').textContent=x.ar;b.querySelector('.lbn-fr').textContent=x.fr;b.querySelector('small').textContent=sub;
   var st=b.querySelector('.lbn-stk');if(faces.length){faces.slice(0,6).forEach(function(u){var i=document.createElement('img');i.src=u;i.alt='';i.loading='lazy';st.appendChild(i)});if(faces.length>6){var e=document.createElement('em');e.textContent='+'+(faces.length-6);st.appendChild(e)}}else st.remove();
   b.onclick=function(){openCat(x.id)};w.appendChild(b)});
+ var sm=document.createElement('div');sm.className='lbn-sm';
+ [['parab','🖋️','قَصَائِدُ عَرَبِيَّةٌ',T('Poèmes arabes','Arabic poems','قصائد عربية'),'#7a4a1a'],['jimdi','🪶','جِمْدِي بُولَارْ',T('Jimɗi Pulaar','Pulaar poems','جمدي بولار'),'#245c5c']].forEach(function(x){
+  var b=document.createElement('button');b.type='button';b.className='lbs';b.style.setProperty('--c',x[4]);
+  b.innerHTML='<i class="lbs-ic"></i><span class="lbs-tx"><b class="ar" lang="ar" dir="rtl"></b><span></span><small></small></span>';
+  b.querySelector('.lbs-ic').textContent=x[1];b.querySelector('b').textContent=x[2];b.querySelector('.lbs-tx span').textContent=x[3];var n=cnt(x[0]);b.querySelector('small').textContent=n?n+' '+T('poèmes','poems','قصيدة'):T('Bientôt','Soon','قريبا');
+  b.onclick=function(){openCat(x[0])};sm.appendChild(b)});
+ w.appendChild(sm);
  g.appendChild(w)}
 function openCat(id,items,title){
  if(id==='guides'&&!items){guidesPage();return}

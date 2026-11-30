@@ -178,7 +178,7 @@ function mockSupabase(state){
       ok(await p.evaluate(()=>view)===v, 'lien direct '+h+' → '+v, await p.evaluate(()=>view));
     }
     await p.goto(BASE); await p.waitForTimeout(300);
-    await p.click('.tile >> text=Poèmes arabes'); await p.waitForTimeout(200);
+    await p.click('.lbs >> text=Poèmes arabes'); await p.waitForTimeout(200);
     await p.click('#list .book .main'); await p.waitForTimeout(200);
     ok(/#\/t\//.test(p.url()), 'URL du texte ouverte', p.url());
     await p.goBack(); await p.waitForTimeout(200); ok(await p.evaluate(()=>view+'|'+cat)==='cat|parab', 'Retour du navigateur → liste');
@@ -635,7 +635,7 @@ function mockSupabase(state){
     await p.goto(BASE); await p.evaluate(()=>navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(600);
     await p.goto(BASE+'privacy.html'); await p.waitForTimeout(300); await p.goto(BASE+'#/m/5'); await p.waitForTimeout(800);
     await ctx.setOffline(true); await p.goto(BASE); await p.waitForTimeout(600);
-    ok((await p.$$('.tile')).length>10, 'l’app s’ouvre hors connexion (et pas la page de confidentialité)');
+    ok((await p.$$('.tile, .lbn, .lbs')).length>10, 'l’app s’ouvre hors connexion (et pas la page de confidentialité)');
     await p.goto(BASE+'#/m/5'); await p.waitForTimeout(600); ok(await p.evaluate(()=>$('mImg').naturalWidth)===440, 'page du Mushaf déjà vue lisible hors connexion');
     await p.goto(BASE+'privacy.html'); ok(/confidentialit/i.test(await p.title()), 'confidentialité lisible hors connexion');
     await ctx.close(); }
