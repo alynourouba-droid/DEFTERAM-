@@ -893,6 +893,17 @@ html[data-home=m10] #groups .grid{grid-template-columns:1fr 1fr;gap:8px}
 html[data-home=m10] #groups .tile{flex-direction:row;min-height:0;height:62px;padding:8px 10px;gap:10px;border-radius:16px;text-align:start;font-size:.76rem;line-height:1.2}
 html[data-home=m10] #groups .tile .e{width:40px;height:40px;font-size:1.2rem;flex:none;border-radius:12px;overflow:hidden;transform:none}html[data-home=m10] #groups .tile .e::before{display:none}
 html[data-home=m10] #groups .tile small{font-size:.6rem}
+.pt{margin:12px 0 2px;padding:12px 12px 10px;border-radius:20px;color:var(--onhero);background:radial-gradient(circle at 90% 0,rgba(255,255,255,.14),transparent 55%),linear-gradient(160deg,var(--hero),var(--hero2));border:1.5px solid var(--gold2);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.pt-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pt-clk b{display:block;font:700 2rem/1 'Nunito',sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff6d0,#e9bf5a 60%,#c4932f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pt-clk small{display:block;font-size:.72rem;opacity:.9;margin-top:3px;text-transform:capitalize}.pt-clk small.ar{font:700 .9rem Amiri,serif;color:var(--gold2);text-transform:none;margin-top:0}
+.pt-nx{text-align:right;min-width:0}.pt-nx small{display:block;font-size:.64rem;opacity:.85;text-transform:uppercase;letter-spacing:.08em}.pt-nx b{display:block;font-weight:800;font-size:.95rem;color:#f3d27a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-city{margin-top:5px;border:1px solid rgba(224,189,99,.6);background:rgba(0,0,0,.2);color:inherit;border-radius:999px;padding:2px 10px;font:inherit;font-size:.68rem;font-weight:700;cursor:pointer}
+.pt-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
+.pt-p{text-align:center;padding:6px 2px 5px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid rgba(224,189,99,.3)}
+.pt-p b{display:block;font:700 .92rem/1.1 Amiri,serif;color:var(--gold2)}.pt-p span{display:block;font-size:.58rem;opacity:.85;line-height:1.2}.pt-p em{display:block;font-style:normal;font-weight:800;font-size:.82rem;font-variant-numeric:tabular-nums;margin-top:2px}
+.pt-p.on{background:linear-gradient(#f3d27a,#c4932f);color:#1a1a1a;border-color:#fff3c4;box-shadow:0 0 14px rgba(224,180,76,.5)}.pt-p.on b{color:#4a2e05}.pt-p.on span{opacity:1}
+.pt-note{font-size:.85rem;color:var(--mute);line-height:1.5}.pt-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
 #pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
@@ -958,6 +969,7 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 <div class="bsm ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div id="logoH" style="margin-bottom:6px"></div><h1>DEFTERAM</h1><p id="tag"></p>
 <button class="sb" id="sb">🔍 <span id="sbt"></span></button>
 <div id="school"></div></div>
+<div id="ptime" class="pt"></div>
 <button type="button" class="dudal" id="dudal" aria-label="Dudal Faas Gunaas — Poèmes de Fass Gounass"><span class="dph"><img src="img/dudal-fass.jpg" alt="" width="1090" height="645" decoding="async" fetchpriority="high"></span><span class="dglow"></span><span class="dsp"><i style="--x:38%;--d:0.0s;--t:3.2s"></i><i style="--x:44%;--d:0.6s;--t:2.6s"></i><i style="--x:41%;--d:1.2s;--t:3.6s"></i><i style="--x:47%;--d:1.8s;--t:2.9s"></i><i style="--x:36%;--d:2.3s;--t:3.4s"></i><i style="--x:43%;--d:0.3s;--t:3.0s"></i><i style="--x:40%;--d:2.7s;--t:2.4s"></i><i style="--x:46%;--d:1.5s;--t:3.8s"></i><i style="--x:39%;--d:3.1s;--t:2.8s"></i><i style="--x:45%;--d:0.9s;--t:3.3s"></i></span><span class="dvig"></span><span class="dtx"><b>Dudal Faas Gunaas</b><span>Woni bulirde gannde ahmadiyankooje</span><small class="dtv"><img src="icons/icon-192.png" alt="" width="26" height="26"><b>DEFTERAM</b><em>Fass Gounass TV</em></small></span></button>
 <div class="quick" id="quick"></div>
 <div class="stats hide" id="hstats" aria-label="Statistiques"></div>
@@ -1388,7 +1400,7 @@ function home(){
  var lr=lastRead();qi.push(lr?['📍',T('Reprendre','Resume','متابعة'),lr]:['🧼',T('Apprendre','Learn','تعلّم'),function(){openCat('pratique')}]);
  qi.forEach(function(x){
   var b=document.createElement('button');b.className='qk';b.innerHTML='<i>'+x[0]+'</i>'+x[1];b.onclick=x[2];q.appendChild(b)});
- bookHero();showStats();schoolCard();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
+ bookHero();showStats();schoolCard();ptRender();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
  sarihaSec(g);libBanners(g);
  G.forEach(function(grp){if(grp.hide)return;
   var h=document.createElement('h2');h.className='gh';h.textContent=L(grp.t);g.appendChild(h);
@@ -1509,6 +1521,48 @@ function homeTabs(){var g=$('groups');var old=document.querySelector('.htabs');i
   secs.forEach(function(sc,si){var on=T3[k][1].indexOf(si)>-1||(si>3&&k===1);sc.forEach(function(e){e.classList.add('hsec');e.classList.toggle('hoff',!on)})})}
  T3.forEach(function(x,k){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=x[0];b.onclick=function(){sel(k)};tb.appendChild(b)});
  g.insertBefore(tb,g.firstChild);sel(HTAB>2?0:HTAB)}
+/* ===== Heure et heures de prière (calcul dans l'app, sans connexion) =====
+   Méthode : Fajr 18°, Icha 17° (Ligue islamique mondiale), Asr ombre = 1 (malikite). */
+var PT_CITIES=[['dakar','Dakar',14.6928,-17.4467,'Africa/Dakar'],['thies','Thiès',14.791,-16.926,'Africa/Dakar'],['tivaouane','Tivaouane',14.95,-16.82,'Africa/Dakar'],['kaolack','Kaolack',14.146,-16.072,'Africa/Dakar'],['touba','Touba',14.85,-15.883,'Africa/Dakar'],['stlouis','Saint-Louis',16.018,-16.489,'Africa/Dakar'],['podor','Podor',16.652,-14.958,'Africa/Dakar'],['matam','Matam',15.656,-13.255,'Africa/Dakar'],['kolda','Kolda',12.894,-14.941,'Africa/Dakar'],['ziguinchor','Ziguinchor',12.583,-16.272,'Africa/Dakar'],['tamba','Tambacounda',13.77,-13.668,'Africa/Dakar'],['kedougou','Kédougou',12.557,-12.174,'Africa/Dakar'],['nouakchott','Nouakchott',18.079,-15.965,'Africa/Nouakchott'],['bamako','Bamako',12.639,-8.003,'Africa/Bamako'],['conakry','Conakry',9.641,-13.578,'Africa/Conakry'],['banjul','Banjul',13.454,-16.579,'Africa/Banjul'],['abidjan','Abidjan',5.36,-4.008,'Africa/Abidjan'],['paris','Paris',48.857,2.352,'Europe/Paris'],['madrid','Madrid',40.417,-3.704,'Europe/Madrid'],['rome','Rome',41.903,12.496,'Europe/Rome'],['newyork','New York',40.713,-74.006,'America/New_York'],['makka','Makka · مكة',21.389,39.858,'Asia/Riyadh'],['madina','Madina · المدينة',24.467,39.611,'Asia/Riyadh']];
+var PT_NAMES=[['fajr','الفجر','Fajr','Fajar'],['dhuhr','الظهر','Dhuhr','Tisbar'],['asr','العصر','Asr','Takusaan'],['maghrib','المغرب','Maghrib','Timis'],['isha','العشاء','Icha','Guéwé']];
+var PT={c:null,t:null};
+function ptLoc(){var c=load('defteram_ptc');if(c&&c.lat!=null)return c;var d=PT_CITIES[0];return {id:d[0],name:d[1],lat:d[2],lng:d[3],tz:d[4]}}
+function ptCalc(date,lat,lng){var R=Math.PI/180,sin=function(d){return Math.sin(d*R)},cos=function(d){return Math.cos(d*R)},tan=function(d){return Math.tan(d*R)},asin=function(x){return Math.asin(x)/R},acos=function(x){return Math.acos(Math.max(-1,Math.min(1,x)))/R},atan2=function(y,x){return Math.atan2(y,x)/R},fix=function(a,b){a=a-b*Math.floor(a/b);return a<0?a+b:a};
+ var y=date.getUTCFullYear(),m=date.getUTCMonth()+1,d=date.getUTCDate();if(m<=2){y--;m+=12}var A=Math.floor(y/100),B=2-A+Math.floor(A/4),jd0=Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5-lng/360;
+ function sun(jd){var D=jd-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),L=fix(q+1.915*sin(g)+.02*sin(2*g),360),e=23.439-.00000036*D,RA=atan2(cos(e)*sin(L),cos(L))/15;return {dec:asin(sin(e)*sin(L)),eq:q/15-fix(RA,24)}}
+ function mid(t){var s=sun(jd0+t);return fix(12-s.eq,24)}
+ function ang(a,t,ccw){var s=sun(jd0+t),n=mid(t),T=acos((-sin(a)-sin(s.dec)*sin(lat))/(cos(s.dec)*cos(lat)))/15;return n+(ccw?-T:T)}
+ function asr(f,t){var s=sun(jd0+t),a=-Math.atan(1/(f+tan(Math.abs(lat-s.dec))))/R;return ang(a,t)}
+ var t={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};
+ for(var k=0;k<2;k++){var p={};for(var x in t)p[x]=t[x]/24;t={fajr:ang(18,p.fajr,1),sunrise:ang(.833,p.sunrise,1),dhuhr:mid(p.dhuhr),asr:asr(1,p.asr),maghrib:ang(.833,p.maghrib),isha:ang(17,p.isha)}}
+ var base=Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()),o={};
+ for(var x2 in t){var h=t[x2]-lng/15+(x2==='dhuhr'?1/60:0)+(x2==='maghrib'?2/60:0);o[x2]=new Date(base+Math.round(h*3600)*1000)}return o}
+function ptFmt(d,tz,sec){try{return d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:sec?'2-digit':undefined,timeZone:tz})}catch(e){return d.toTimeString().slice(0,sec?8:5)}}
+function ptDay(now,tz){try{var p=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(now).split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12))}catch(e){return new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate(),12))}}
+function ptRender(){var box=$('ptime');if(!box)return;var c=ptLoc();PT.c=c;
+ box.innerHTML='<div class="pt-top"><div class="pt-clk"><b id="ptClk"></b><small id="ptDate"></small><small class="ar" lang="ar" dir="rtl" id="ptHij"></small></div><div class="pt-nx"><small></small><b id="ptNx"></b><button type="button" class="pt-city" id="ptCity"></button></div></div><div class="pt-row" id="ptRow"></div>';
+ $('ptCity').textContent='📍 '+c.name+' ▾';$('ptCity').onclick=ptPick;
+ box.querySelector('.pt-nx small').textContent=T('Prochaine prière','Next prayer','الصلاة القادمة');
+ var r=$('ptRow');PT_NAMES.forEach(function(n){var e=document.createElement('div');e.className='pt-p';e.id='pt-'+n[0];e.innerHTML='<b class="ar" lang="ar" dir="rtl"></b><span></span><em></em>';e.querySelector('b').textContent=n[1];e.querySelector('span').textContent=lang==='wo'?n[3]:n[2];r.appendChild(e)});
+ PT.day=null;ptTick();if(PT.t)clearInterval(PT.t);PT.t=setInterval(ptTick,1000)}
+function ptTick(){var box=$('ptime');if(!box||!box.isConnected){clearInterval(PT.t);PT.t=null;return}if(document.hidden||view!=='home')return;var c=PT.c,now=new Date(),day=ptDay(now,c.tz);
+ $('ptClk').textContent=ptFmt(now,c.tz,1);
+ var key=day.toISOString().slice(0,10)+c.id;
+ if(PT.day!==key){PT.day=key;PT.today=ptCalc(day,c.lat,c.lng);PT.tom=ptCalc(new Date(day.getTime()+864e5),c.lat,c.lng);
+  try{$('ptDate').textContent=now.toLocaleDateString(lang==='ar'?'ar':lang==='en'?'en-GB':'fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:c.tz})}catch(e){}
+  try{$('ptHij').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab',{day:'numeric',month:'long',year:'numeric',timeZone:c.tz}).format(now)}catch(e){$('ptHij').textContent=''}
+  PT_NAMES.forEach(function(n){$('pt-'+n[0]).querySelector('em').textContent=ptFmt(PT.today[n[0]],c.tz)})}
+ var nx=null;PT_NAMES.forEach(function(n){if(!nx&&PT.today[n[0]]>now)nx=[n,PT.today[n[0]]]});if(!nx)nx=[PT_NAMES[0],PT.tom.fajr];
+ PT_NAMES.forEach(function(n){$('pt-'+n[0]).classList.toggle('on',n===nx[0])});
+ var ms=nx[1]-now,h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4),se=Math.floor(ms%6e4/1e3);
+ $('ptNx').textContent=(lang==='ar'?nx[0][1]:(lang==='wo'?nx[0][3]:nx[0][2]))+' · '+(h?h+' h '+('0'+mi).slice(-2):mi+' min '+('0'+se).slice(-2))}
+function ptPick(){var opts='<button type="button" class="btn fill wide" id="ptGeo">📍 '+T('Ma position (GPS)','My location (GPS)','موقعي')+'</button><div class="pt-list">';
+ PT_CITIES.forEach(function(x){opts+='<button type="button" class="btn" data-c="'+x[0]+'">'+x[1]+'</button>'});opts+='</div>';
+ page(T('Ville des heures de prière','City for prayer times','مدينة مواقيت الصلاة'),'<p class="pt-note">'+T('Heures calculées dans l’app (Fajr 18°, Icha 17°, Asr malikite). Elles peuvent varier de 1 à 3 minutes selon votre mosquée.','Times calculated in the app (Fajr 18°, Isha 17°, Maliki Asr). They may differ by 1–3 minutes from your mosque.','المواقيت محسوبة في التطبيق، وقد تختلف دقيقة إلى ثلاث دقائق عن مسجدك.')+'</p>'+opts);
+ $('pgB').onclick=bk(function(){home();show('home')});
+ [].forEach.call(document.querySelectorAll('.pt-list button'),function(b){b.onclick=function(){var x=PT_CITIES.filter(function(y){return y[0]===b.dataset.c})[0];save('defteram_ptc',{id:x[0],name:x[1],lat:x[2],lng:x[3],tz:x[4]});home();show('home')}});
+ $('ptGeo').onclick=function(){if(!navigator.geolocation){toast(T('GPS non disponible','GPS unavailable','غير متاح'));return}
+  navigator.geolocation.getCurrentPosition(function(p){var tz='Africa/Dakar';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}save('defteram_ptc',{id:'gps',name:T('Ma position','My location','موقعي'),lat:+p.coords.latitude.toFixed(3),lng:+p.coords.longitude.toFixed(3),tz:tz});home();show('home')},function(){toast(T('Position refusée','Location refused','تم رفض الموقع'))},{timeout:15000,maximumAge:36e5})}}
 function libBanners(g){var B=[
  {id:'tivaouane',img:'img/malick-sy.jpg',pos:'50% 20%',ar:'مَكْتَبَةُ تِيوَاوَنْ',fr:T('Bibliothèque de Tivaouane','Tivaouane library','مكتبة تيواون'),c:'#0f5b47',tiv:1},
  {id:'ahmad',img:'img/ahmad-ba.jpg',pos:'50% 34%',ar:'الشَّيْخُ أَحْمَدُ التِّجَانِي · فَاسْ',fr:'Thierno Ahmadou Tidiane · Fass',c:'#1d3f73'},
