@@ -62,6 +62,7 @@ const ecoleFn = require(path.join(ROOT, 'api', 'ecole.js'));
 const aiFn = require(path.join(ROOT, 'api', 'ai.js'));
 const audioFn = require(path.join(ROOT, 'api', 'audio.js'));
 const editsFn = require(path.join(ROOT, 'api', 'edits.js'));
+const pushFn = require(path.join(ROOT, 'api', 'push.js'));
 
 function serve(){
   return new Promise(res=>{
@@ -69,6 +70,10 @@ function serve(){
       if(q.url.startsWith('/api/guides')||q.url.startsWith('/api/upload')){
         if(STATS_ON){ process.env.KV_REST_API_URL='https://fake-redis.test'; process.env.KV_REST_API_TOKEN='t'; }
         q.query = Object.fromEntries(new URL(q.url,'http://x').searchParams); return (q.url.startsWith('/api/guides')?guidesFn:uploadFn)(q, r);
+      }
+      if(q.url.startsWith('/api/push')){
+        if(STATS_ON){ process.env.KV_REST_API_URL='https://fake-redis.test'; process.env.KV_REST_API_TOKEN='t'; }
+        q.query = Object.fromEntries(new URL(q.url,'http://x').searchParams); return pushFn(q, r);
       }
       if(q.url.startsWith('/api/edits')){
         if(STATS_ON){ process.env.KV_REST_API_URL='https://fake-redis.test'; process.env.KV_REST_API_TOKEN='t'; }
@@ -661,6 +666,13 @@ function mockSupabase(state){
     ok(REDIS['defteram:views'].p2===1, 'revoir le même texte dans la session ne recompte pas');
     await q.goto(BASE+'#/c/fass'); await q.waitForTimeout(700);
     ok(/👁️ 1/.test(await q.textContent('#list')), 'nombre de vues dans la liste');
+    { const k=await q.evaluate(()=>fetch('api/push?a=key').then(r=>r.json())); ok(k.key&&k.key.length>60, 'notifications : clé publique créée');
+      const k2=await q.evaluate(()=>fetch('api/push?a=key').then(r=>r.json())); ok(k2.key===k.key, 'notifications : même clé à chaque fois');
+      const s=await q.evaluate(()=>fetch('api/push?a=sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:{endpoint:'https://push.example.test/abc',keys:{p256dh:'BAAA',auth:'xyz'}},lang:'fr'})}).then(r=>r.status));
+      ok(s===200 && Object.keys(REDIS['defteram:push:subs']||{}).length===1, 'notifications : abonnement enregistré');
+      const bad=await fetch(BASE+'api/push?a=sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:{endpoint:'javascript:x'}})}).then(r=>r.status); ok(bad===400, 'notifications : abonnement invalide refusé');
+      const ns=await fetch(BASE+'api/push?a=send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'x'})}).then(r=>r.status); ok(ns===401, 'notifications : envoi réservé à l’administrateur');
+      await q.evaluate(()=>fetch('api/push?a=unsub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:'https://push.example.test/abc'})})); ok(Object.keys(REDIS['defteram:push:subs']||{}).length===0, 'notifications : désabonnement'); }
     await q.goto(BASE+'#/p/apropos'); await q.waitForTimeout(600); ok(/2/.test(await q.textContent('#astats')), 'chiffres dans « À propos »', await q.textContent('#astats'));
     STATS_ON=false; const c3=await b.newContext({serviceWorkers:'block'}), r=await newPage(c3,{name:'stats-off',allow404:true,allowErr:true}); await r.goto(BASE); await r.waitForTimeout(1200);
     await r.evaluate(()=>drawer(true)); await r.waitForTimeout(300); ok(!(await r.isVisible('#dstats')), 'sans base reliée : aucun faux chiffre affiché'); STATS_ON=true;
