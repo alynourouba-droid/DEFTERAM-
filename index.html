@@ -935,6 +935,19 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .alC .op.ok{background:#06d6a0;color:#fff}.alC .op.no{background:#ef476f;color:#fff}.alC .op:disabled{opacity:.9}
 .alC .end .big{font-size:3rem}.alC .end .sc{font-size:1.5rem;font-weight:700;color:#ffd166;margin:6px 0}.alC .go{background:#ffd166;color:#3a1c71}
 .lbs.lbs-al{grid-column:1/-1}
+.alp{text-align:center;color:var(--mute);font-size:.85rem;margin:0 0 10px}
+.all{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.alL{position:relative;border:1.5px solid #e0bd63;border-radius:18px;padding:12px 8px 10px;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.16),transparent 60%),linear-gradient(160deg,var(--c),#0b1f19);color:#fff;font:inherit;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 5px 12px rgba(0,0,0,.25)}
+.alL em{position:absolute;top:7px;left:9px;font-style:normal;font-size:.7rem;font-weight:700;background:#e9c46a;color:#0a3327;border-radius:10px;min-width:20px;padding:1px 5px}
+.alL .ic{font-size:2.1rem;line-height:1.2}.alL b{font-family:Amiri,serif;font-size:1.1rem;line-height:1.7;color:#f4d58d}.alL .fr{font-weight:700;font-size:.82rem;line-height:1.2}.alL small{opacity:.85;font-size:.68rem;margin-top:3px}
+.alg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px}
+.alt{aspect-ratio:1;border:2px solid transparent;border-radius:16px;background:rgba(255,255,255,.13);font-size:1.9rem;display:grid;place-items:center;cursor:pointer;color:inherit;font-weight:700;transition:transform .25s,background .25s;padding:0;font-family:inherit}
+.alg.ab .alt{font-size:.95rem}.alt i{width:62%;height:62%;border-radius:50%;border:2px solid rgba(0,0,0,.2);display:block}
+.alt.on{background:var(--k);border-color:#fff;transform:scale(1.08);box-shadow:0 0 0 3px var(--k)}
+.alB .alt{background:rgba(0,0,0,.05)}
+.alB .it i.e{width:auto;height:auto;background:none;font-size:1.4rem;font-style:normal;border-radius:0}
+.alA .crd .w.lg{font-size:1.7rem;line-height:1.9}
+.alC .go.nxl{background:transparent;color:#fff;border:1.5px solid #ffd166;margin-top:8px}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
 #pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
@@ -1664,15 +1677,12 @@ function libBanners(g){var B=[
   b.onclick=function(){openCat(x[0])};sm.appendChild(b)});
  var ab=document.createElement('button');ab.type='button';ab.className='lbs lbs-al';ab.style.setProperty('--c','#1e2a78');
  ab.innerHTML='<i class="lbs-ic">🖐️</i><span class="lbs-tx"><b class="ar" lang="ar" dir="rtl">تَعَلَّمِ الْعَرَبِيَّةَ</b><span></span><small></small></span>';
- ab.querySelector('.lbs-tx span').textContent=T('Apprendre l’arabe','Learn Arabic','تعلم العربية');ab.querySelector('small').textContent=T('Leçon 1 : les doigts de la main','Lesson 1: the fingers','الدرس 1: أصابع اليد');
+ ab.querySelector('.lbs-tx span').textContent=T('Apprendre l’arabe','Learn Arabic','تعلم العربية');ab.querySelector('small').textContent=ALS.length+' '+T('leçons : doigts, visage, couleurs, nombres…','lessons: fingers, face, colours, numbers…','دروس: الأصابع، الوجه، الألوان، الأعداد…');
  ab.onclick=arabPage;sm.appendChild(ab);
  w.appendChild(sm);
  g.appendChild(w)}
-/* ===== Apprendre l'arabe : leçon « les doigts de la main » (A apprendre · B récap · C quiz) ===== */
-var ALF=[['thumb','الْإِبْهَامُ','al-ibhâm','Le pouce','The thumb','#f4a261'],['index','السَّبَّابَةُ','as-sabbâba','L’index','The index finger','#00b4d8'],['mid','الْوُسْطَى','al-wusṭâ','Le majeur','The middle finger','#06d6a0'],['ring','الْبِنْصِرُ','al-binṣir','L’annulaire','The ring finger','#9b5de5'],['small','الْخِنْصِرُ','al-khinṣir','L’auriculaire','The little finger','#ef476f'],['palm','رَاحَةُ الْيَدِ','râḥat al-yad','La paume','The palm','#4361ee']];
-var AL={tab:0,i:0};
-function alFr(f){return T(f[3],f[4],f[1])}
-function alHand(on){var sk='#f3cfb0',c=function(k){return on.indexOf(k)>-1?ALF.filter(function(f){return f[0]===k})[0][5]:sk};
+/* ===== Apprendre l'arabe : leçons illustrées (A apprendre · B récap · C quiz) ===== */
+function alHand(on,col){var sk='#f3cfb0',c=function(k){return col[k]||sk};
  return '<svg viewBox="-12 25 205 225" width="230" height="252" role="img" aria-label="'+T('Main','Hand','اليد')+'"><g stroke="#c98d68" stroke-width="2.5">'+
  '<rect data-f="index" x="42" y="62" width="30" height="100" rx="15" fill="'+c('index')+'"/>'+
  '<rect data-f="mid" x="78" y="38" width="31" height="120" rx="15.5" fill="'+c('mid')+'"/>'+
@@ -1680,44 +1690,100 @@ function alHand(on){var sk='#f3cfb0',c=function(k){return on.indexOf(k)>-1?ALF.f
  '<rect data-f="small" x="150" y="82" width="26" height="86" rx="13" fill="'+c('small')+'"/>'+
  '<rect data-f="thumb" x="0" y="0" width="30" height="95" rx="15" fill="'+c('thumb')+'" transform="translate(58 200) rotate(-35) translate(-15 -85)"/>'+
  '<path data-f="palm" d="M44 140 Q40 120 60 118 L165 125 Q182 128 178 150 L172 205 Q165 240 120 242 L85 242 Q50 238 46 200 Z" fill="'+c('palm')+'"/></g>'+
- (on.indexOf('palm')>-1?'':'<g pointer-events="none" stroke="#d9a27f" stroke-width="2" fill="none"><path d="M62 175 Q100 160 150 168"/><path d="M70 200 Q105 188 140 192"/></g>')+'</svg>'}
+ (col.palm?'':'<g pointer-events="none" stroke="#d9a27f" stroke-width="2" fill="none"><path d="M62 175 Q100 160 150 168"/><path d="M70 200 Q105 188 140 192"/></g>')+'</svg>'}
+function alFace(on,col){var c=function(k,d){return col[k]||d},sk='#f3cfb0';
+ return '<svg viewBox="0 0 200 235" width="215" height="252" role="img" aria-label="'+T('Visage','Face','الوجه')+'">'+
+ '<rect x="80" y="180" width="40" height="45" fill="'+sk+'" stroke="#c98d68" stroke-width="2.5" pointer-events="none"/>'+
+ '<g stroke="#c98d68" stroke-width="2.5"><ellipse data-f="ear" cx="40" cy="122" rx="13" ry="22" fill="'+c('ear',sk)+'"/><ellipse data-f="ear" cx="160" cy="122" rx="13" ry="22" fill="'+c('ear',sk)+'"/>'+
+ '<ellipse cx="100" cy="118" rx="62" ry="78" fill="'+sk+'" pointer-events="none"/></g>'+
+ '<path data-f="forehead" d="M62 92 Q64 66 100 64 Q136 66 138 92 Z" fill="'+c('forehead',sk)+'"/>'+
+ '<path data-f="hair" d="M36 112 Q30 34 100 32 Q170 34 164 112 Q156 72 132 64 Q100 54 68 64 Q44 72 36 112 Z" fill="'+c('hair','#3b2a20')+'" stroke="#2a1d16" stroke-width="2"/>'+
+ '<g fill="'+c('brow','#3b2a20')+'"><rect data-f="brow" x="60" y="94" width="30" height="8" rx="4" transform="rotate(-6 75 98)"/><rect data-f="brow" x="110" y="94" width="30" height="8" rx="4" transform="rotate(6 125 98)"/></g>'+
+ '<g stroke="#8a6a55" stroke-width="2"><ellipse data-f="eye" cx="76" cy="114" rx="13" ry="8" fill="'+c('eye','#fff')+'"/><ellipse data-f="eye" cx="124" cy="114" rx="13" ry="8" fill="'+c('eye','#fff')+'"/></g>'+
+ '<g pointer-events="none" fill="#3b2a20"><circle cx="76" cy="114" r="4.5"/><circle cx="124" cy="114" r="4.5"/></g>'+
+ '<path data-f="nose" d="M100 112 Q93 140 88 147 Q100 155 112 147 Q107 140 100 112 Z" fill="'+c('nose','#e8b994')+'" stroke="#c98d68" stroke-width="2"/>'+
+ '<circle data-f="cheek" cx="62" cy="150" r="14" fill="'+c('cheek','#f6b8a8')+'"/><circle data-f="cheek" cx="138" cy="150" r="14" fill="'+c('cheek','#f6b8a8')+'"/>'+
+ '<path data-f="mouth" d="M76 166 Q100 196 124 166 Q100 174 76 166 Z" fill="'+c('mouth','#c0504d')+'" stroke="#8f3532" stroke-width="2"/></svg>'}
+var ALS=[
+{id:'doigts',ic:'🖐️',c:'#0f4d3a',ar:'أَسْمَاءُ أَصَابِعِ الْيَدِ',fr:'Les doigts de la main',en:'The fingers',tap:1,svg:alHand,it:[
+ ['thumb','الْإِبْهَامُ','al-ibhâm','Le pouce','The thumb','#f4a261'],['index','السَّبَّابَةُ','as-sabbâba','L’index','The index finger','#00b4d8'],['mid','الْوُسْطَى','al-wusṭâ','Le majeur','The middle finger','#06d6a0'],['ring','الْبِنْصِرُ','al-binṣir','L’annulaire','The ring finger','#9b5de5'],['small','الْخِنْصِرُ','al-khinṣir','L’auriculaire','The little finger','#ef476f'],['palm','رَاحَةُ الْيَدِ','râḥat al-yad','La paume','The palm','#4361ee']]},
+{id:'visage',ic:'🙂',c:'#8a3b12',ar:'أَعْضَاءُ الْوَجْهِ',fr:'Le visage',en:'The face',tap:1,svg:alFace,it:[
+ ['hair','الشَّعْرُ','ash-shaʿr','Les cheveux','Hair','#8338ec'],['forehead','الْجَبْهَةُ','al-jabha','Le front','Forehead','#ffbe0b'],['brow','الْحَاجِبُ','al-ḥâjib','Le sourcil','Eyebrow','#fb5607'],['eye','الْعَيْنُ','al-ʿayn','L’œil','Eye','#00b4d8'],['ear','الْأُذُنُ','al-udhun','L’oreille','Ear','#9b5de5'],['nose','الْأَنْفُ','al-anf','Le nez','Nose','#06d6a0'],['cheek','الْخَدُّ','al-khadd','La joue','Cheek','#ff006e'],['mouth','الْفَمُ','al-fam','La bouche','Mouth','#3a86ff']]},
+{id:'couleurs',ic:'🎨',c:'#6a1b9a',ar:'الْأَلْوَانُ',fr:'Les couleurs',en:'Colours',sw:1,it:[
+ ['red','أَحْمَرُ','aḥmar','Rouge','Red','#e63946'],['blue','أَزْرَقُ','azraq','Bleu','Blue','#1d4ed8'],['green','أَخْضَرُ','akhḍar','Vert','Green','#16a34a'],['yellow','أَصْفَرُ','aṣfar','Jaune','Yellow','#facc15'],['white','أَبْيَضُ','abyaḍ','Blanc','White','#ffffff'],['black','أَسْوَدُ','aswad','Noir','Black','#111111'],['brown','بُنِّيٌّ','bunniyy','Marron','Brown','#7c4a24'],['orange','بُرْتُقَالِيٌّ','burtuqâliyy','Orange','Orange','#f97316']]},
+{id:'nombres',ic:'🔢',c:'#1d4ed8',ar:'الْأَعْدَادُ',fr:'Les nombres 1 à 10',en:'Numbers 1 to 10',it:[
+ ['1','وَاحِدٌ','wâḥid','Un (1)','One (1)','#e63946','١'],['2','اثْنَانِ','ithnân','Deux (2)','Two (2)','#f97316','٢'],['3','ثَلَاثَةٌ','thalâtha','Trois (3)','Three (3)','#eab308','٣'],['4','أَرْبَعَةٌ','arbaʿa','Quatre (4)','Four (4)','#16a34a','٤'],['5','خَمْسَةٌ','khamsa','Cinq (5)','Five (5)','#0891b2','٥'],['6','سِتَّةٌ','sitta','Six (6)','Six (6)','#2563eb','٦'],['7','سَبْعَةٌ','sabʿa','Sept (7)','Seven (7)','#7c3aed','٧'],['8','ثَمَانِيَةٌ','thamâniya','Huit (8)','Eight (8)','#db2777','٨'],['9','تِسْعَةٌ','tisʿa','Neuf (9)','Nine (9)','#0f766e','٩'],['10','عَشَرَةٌ','ʿashara','Dix (10)','Ten (10)','#9a3412','١٠']]},
+{id:'famille',ic:'👨‍👩‍👧',c:'#b45309',ar:'الْأُسْرَةُ',fr:'La famille',en:'The family',it:[
+ ['f','الْأَبُ','al-ab','Le père','Father','#2563eb','👨'],['m','الْأُمُّ','al-umm','La mère','Mother','#db2777','👩'],['b','الْأَخُ','al-akh','Le frère','Brother','#0891b2','👦'],['s','الْأُخْتُ','al-ukht','La sœur','Sister','#c026d3','👧'],['gf','الْجَدُّ','al-jadd','Le grand-père','Grandfather','#16a34a','👴'],['gm','الْجَدَّةُ','al-jadda','La grand-mère','Grandmother','#ea580c','👵'],['baby','الطِّفْلُ','aṭ-ṭifl','L’enfant','The child','#eab308','👶']]},
+{id:'jours',ic:'📅',c:'#0e7490',ar:'أَيَّامُ الْأُسْبُوعِ',fr:'Les jours de la semaine',en:'Days of the week',ab:1,it:[
+ ['1','الْأَحَدُ','al-aḥad','Dimanche','Sunday','#e63946'],['2','الِاثْنَيْنِ','al-ithnayn','Lundi','Monday','#f97316'],['3','الثُّلَاثَاءُ','ath-thulâthâʾ','Mardi','Tuesday','#eab308'],['4','الْأَرْبِعَاءُ','al-arbiʿâʾ','Mercredi','Wednesday','#16a34a'],['5','الْخَمِيسُ','al-khamîs','Jeudi','Thursday','#0891b2'],['6','الْجُمُعَةُ','al-jumuʿa','Vendredi','Friday','#0f766e'],['7','السَّبْتُ','as-sabt','Samedi','Saturday','#7c3aed']]},
+{id:'ibadat',ic:'🕌',c:'#14532d',ar:'كَلِمَاتٌ إِسْلَامِيَّةٌ',fr:'Mots de l’islam',en:'Islamic words',it:[
+ ['mosq','الْمَسْجِدُ','al-masjid','La mosquée','The mosque','#0f766e','🕌'],['quran','الْقُرْآنُ','al-qurʾân','Le Coran','The Quran','#15803d','📖'],['wudu','الْوُضُوءُ','al-wuḍûʾ','Les ablutions','Ablution','#0284c7','💧'],['salat','الصَّلَاةُ','aṣ-ṣalâ','La prière','Prayer','#7c3aed','🧎'],['sawm','الصَّوْمُ','aṣ-ṣawm','Le jeûne','Fasting','#ea580c','🌙'],['zakat','الزَّكَاةُ','az-zakâ','L’aumône (zakât)','Zakat','#ca8a04','💰'],['hajj','الْحَجُّ','al-ḥajj','Le pèlerinage','Pilgrimage','#1f2937','🕋'],['dua','الدُّعَاءُ','ad-duʿâʾ','L’invocation','Supplication','#be185d','🤲'],['misb','الْمِسْبَحَةُ','al-misbaḥa','Le chapelet','Prayer beads','#92400e','📿']]},
+{id:'salut',ic:'👋',c:'#0f766e',ar:'التَّحِيَّاتُ',fr:'Salutations et politesse',en:'Greetings',it:[
+ ['salam','السَّلَامُ عَلَيْكُمْ','as-salâmu ʿalaykum','Que la paix soit sur vous','Peace be upon you','#0f766e','👋'],['wa','وَعَلَيْكُمُ السَّلَامُ','wa ʿalaykumu s-salâm','Et sur vous la paix','And upon you be peace','#15803d','🤝'],['sabah','صَبَاحُ الْخَيْرِ','ṣabâḥu l-khayr','Bonjour (le matin)','Good morning','#ea580c','🌅'],['masa','مَسَاءُ الْخَيْرِ','masâʾu l-khayr','Bonsoir','Good evening','#4338ca','🌙'],['kayf','كَيْفَ حَالُكَ؟','kayfa ḥâluk ?','Comment vas-tu ?','How are you?','#0891b2','❓'],['hamd','بِخَيْرٍ، الْحَمْدُ لِلَّهِ','bi-khayr, al-ḥamdu lillâh','Bien, louange à Allah','Fine, praise be to Allah','#16a34a','😊'],['shukr','شُكْرًا','shukran','Merci','Thank you','#db2777','🙏'],['afwan','عَفْوًا','ʿafwan','De rien','You’re welcome','#ca8a04','💛'],['maa','مَعَ السَّلَامَةِ','maʿa s-salâma','Au revoir','Goodbye','#7c3aed','🚶']]},
+{id:'fruits',ic:'🍎',c:'#9f1239',ar:'الْفَوَاكِهُ',fr:'Les fruits',en:'Fruits',it:[
+ ['apple','تُفَّاحٌ','tuffâḥ','La pomme','Apple','#e63946','🍎'],['banana','مَوْزٌ','mawz','La banane','Banana','#eab308','🍌'],['orange','بُرْتُقَالٌ','burtuqâl','L’orange','Orange','#f97316','🍊'],['grape','عِنَبٌ','ʿinab','Le raisin','Grapes','#7c3aed','🍇'],['melon','بِطِّيخٌ','biṭṭîkh','La pastèque','Watermelon','#16a34a','🍉'],['lemon','لَيْمُونٌ','laymûn','Le citron','Lemon','#ca8a04','🍋'],['straw','فَرَاوِلَةٌ','farâwila','La fraise','Strawberry','#db2777','🍓'],['mango','مَانْجُو','mânjû','La mangue','Mango','#ea580c','🥭']]},
+{id:'animaux',ic:'🐪',c:'#92400e',ar:'الْحَيَوَانَاتُ',fr:'Les animaux',en:'Animals',it:[
+ ['lion','أَسَدٌ','asad','Le lion','Lion','#ca8a04','🦁'],['camel','جَمَلٌ','jamal','Le chameau','Camel','#a16207','🐪'],['horse','حِصَانٌ','ḥiṣân','Le cheval','Horse','#92400e','🐴'],['cow','بَقَرَةٌ','baqara','La vache','Cow','#475569','🐄'],['sheep','خَرُوفٌ','kharûf','Le mouton','Sheep','#64748b','🐑'],['cat','قِطٌّ','qiṭṭ','Le chat','Cat','#ea580c','🐱'],['bird','طَائِرٌ','ṭâʾir','L’oiseau','Bird','#0284c7','🐦'],['fish','سَمَكَةٌ','samaka','Le poisson','Fish','#0891b2','🐟'],['elephant','فِيلٌ','fîl','L’éléphant','Elephant','#6b7280','🐘']]}];
+var AL={tab:0,i:0,L:null};
+function alFr(f){return T(f[3],f[4],f[1])}
+function alBest(L){return +load('defteram_al_'+L.id)||0}
+function alStage(L,on){var col={};on.forEach(function(k){var f=L.it.filter(function(x){return x[0]===k})[0];if(f)col[k]=f[5]});
+ if(L.svg)return L.svg(on,col);
+ return '<div class="alg'+(L.ab?' ab':'')+'">'+L.it.map(function(f){var ic=L.sw?'<i style="background:'+f[5]+'"></i>':L.ab?alFr(f).slice(0,3):f[6];
+  return '<button type="button" class="alt'+(col[f[0]]?' on':'')+'" data-f="'+f[0]+'" style="--k:'+f[5]+'" aria-label="'+(L.ab?alFr(f):'·')+'">'+ic+'</button>'}).join('')+'</div>'}
+function alMark(w,k,color){w.querySelectorAll('[data-f="'+k+'"]').forEach(function(e){if(e.tagName==='BUTTON'){e.classList.add('on');e.style.setProperty('--k',color)}else e.setAttribute('fill',color)})}
+function alTaps(w,fn){w.querySelectorAll('.ala-hand [data-f]').forEach(function(e){e.addEventListener('click',function(ev){ev.stopPropagation();fn(e.getAttribute('data-f'))})})}
 function alSay(w){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(w);u.lang='ar-SA';u.rate=.75;var v=speechSynthesis.getVoices().filter(function(x){return /^ar/i.test(x.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
-function arabPage(){page(T('Apprendre l’arabe','Learn Arabic','تعلم العربية'),'<div class="ala"><div class="ala-tabs"></div><div id="alW"></div></div>');$('pg').dataset.k='al';
+function arabPage(){AL.L=null;page(T('Apprendre l’arabe','Learn Arabic','تعلم العربية'),'<div class="ala"><p class="alp"></p><div class="all"></div></div>');$('pg').dataset.k='al';
+ $('pg').querySelector('.alp').textContent=T('Choisis une leçon : apprends les mots, révise, puis fais le quiz ⭐','Pick a lesson: learn the words, review, then take the quiz ⭐','اختر درسا: تعلم الكلمات وراجعها ثم أجب عن الاختبار ⭐');
+ var l=$('pg').querySelector('.all');ALS.forEach(function(L,n){var b=document.createElement('button');b.type='button';b.className='alL';b.dataset.id=L.id;b.style.setProperty('--c',L.c);
+  b.innerHTML='<em></em><span class="ic"></span><b class="ar" lang="ar" dir="rtl"></b><span class="fr"></span><small></small>';
+  b.querySelector('em').textContent=(n+1);b.querySelector('.ic').textContent=L.ic;b.querySelector('b').textContent=L.ar;b.querySelector('.fr').textContent=T(L.fr,L.en,L.ar);
+  var bs=alBest(L);b.querySelector('small').textContent=L.it.length+' '+T('mots','words','كلمات')+(bs?' · ⭐ '+bs+'/'+L.it.length*10:'');
+  b.onclick=function(){alOpen(L.id)};l.appendChild(b)})}
+function alOpen(id){var L=ALS.filter(function(x){return x.id===id})[0];if(!L)return arabPage();AL.L=L;AL.i=0;AL.q=null;
+ page(T(L.fr,L.en,L.ar),'<div class="ala"><div class="ala-tabs"></div><div id="alW"></div></div>');$('pg').dataset.k='al2';$('pgB').onclick=bk(arabPage);
  var tb=$('pg').querySelector('.ala-tabs');[['📖',T('Apprendre','Learn','تعلم')],['🖐️',T('Récap','Review','مراجعة')],['⭐',T('Quiz','Quiz','اختبار')]].forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=x[0]+' '+x[1];b.onclick=function(){alGo(i)};tb.appendChild(b)});
- alGo(AL.tab||0)}
+ alGo(0)}
 function alGo(n){AL.tab=n;var bs=document.querySelectorAll('.ala-tabs button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',i===n);try{speechSynthesis.cancel()}catch(e){}[alLearn,alRecap,alQuiz][n]()}
-function alLearn(){var w=$('alW'),f=ALF[AL.i];w.innerHTML='<div class="alA"><div class="tt"><small></small><h3 lang="ar" dir="rtl">أَسْمَاءُ أَصَابِعِ الْيَدِ</h3></div><div class="ala-hand">'+alHand([f[0]])+'</div><div class="crd"><div class="w" lang="ar" dir="rtl"></div><div class="tr"></div><div class="fr"></div></div><div class="nv"><button type="button" class="pv" aria-label="‹">‹</button><div class="dots"></div><button type="button" class="sp" aria-label="🔊">🔊</button><button type="button" class="nx" aria-label="›">›</button></div></div>';
- w.querySelector('.tt small').textContent=T('Apprendre l’arabe · Leçon 1','Learn Arabic · Lesson 1','تعلم العربية · الدرس 1');
- var cd=w.querySelector('.crd');cd.style.setProperty('--k',f[5]);cd.querySelector('.w').textContent=f[1];cd.querySelector('.tr').textContent=f[2];cd.querySelector('.fr').textContent=alFr(f);
- var d=w.querySelector('.dots');ALF.forEach(function(x,i){var e=document.createElement('i');if(i===AL.i)e.className='on';d.appendChild(e)});
- w.querySelector('.pv').onclick=function(){AL.i=(AL.i+ALF.length-1)%ALF.length;alLearn()};
- w.querySelector('.nx').onclick=function(){if(AL.i===ALF.length-1){AL.i=0;alGo(1)}else{AL.i++;alLearn()}};
+function alLearn(){var L=AL.L,w=$('alW'),f=L.it[AL.i];
+ w.innerHTML='<div class="alA"><div class="tt"><small></small><h3 lang="ar" dir="rtl"></h3></div><div class="ala-hand">'+alStage(L,[f[0]])+'</div><div class="crd"><div class="w" lang="ar" dir="rtl"></div><div class="tr"></div><div class="fr"></div></div><div class="nv"><button type="button" class="pv" aria-label="‹">‹</button><div class="dots"></div><button type="button" class="sp" aria-label="🔊">🔊</button><button type="button" class="nx" aria-label="›">›</button></div></div>';
+ w.querySelector('.tt small').textContent=T('Apprendre l’arabe · Leçon ','Learn Arabic · Lesson ','تعلم العربية · الدرس ')+(ALS.indexOf(L)+1);w.querySelector('.tt h3').textContent=L.ar;
+ var cd=w.querySelector('.crd');cd.style.setProperty('--k',f[5]);var wd=cd.querySelector('.w');wd.textContent=f[1];if(f[1].length>12)wd.classList.add('lg');cd.querySelector('.tr').textContent=f[2];cd.querySelector('.fr').textContent=alFr(f);
+ var d=w.querySelector('.dots');L.it.forEach(function(x,i){var e=document.createElement('i');if(i===AL.i)e.className='on';d.appendChild(e)});
+ w.querySelector('.pv').onclick=function(){AL.i=(AL.i+L.it.length-1)%L.it.length;alLearn()};
+ w.querySelector('.nx').onclick=function(){if(AL.i===L.it.length-1){AL.i=0;alGo(1)}else{AL.i++;alLearn()}};
  w.querySelector('.sp').onclick=function(){alSay(f[1])};
- w.querySelectorAll('[data-f]').forEach(function(e){e.addEventListener('click',function(){AL.i=ALF.map(function(x){return x[0]}).indexOf(e.getAttribute('data-f'));alLearn();alSay(ALF[AL.i][1])})})}
-function alRecap(){var w=$('alW');w.innerHTML='<div class="alB"><h3 lang="ar" dir="rtl">أَصَابِعُ الْيَدِ</h3><div class="ala-hand">'+alHand(ALF.map(function(f){return f[0]}))+'</div><div class="ls"></div><button type="button" class="go"></button></div>';
- var l=w.querySelector('.ls');ALF.forEach(function(f){var b=document.createElement('button');b.type='button';b.className='it';b.innerHTML='<i></i><div><span class="ar" lang="ar" dir="rtl"></span><small></small></div>';b.querySelector('i').style.background=f[5];b.querySelector('.ar').textContent=f[1];b.querySelector('small').textContent=alFr(f)+' · '+f[2];b.onclick=function(){alSay(f[1])};l.appendChild(b)});
- w.querySelectorAll('[data-f]').forEach(function(e){e.addEventListener('click',function(){alSay(ALF.filter(function(f){return f[0]===e.getAttribute('data-f')})[0][1])})});
+ alTaps(w,function(k){AL.i=L.it.map(function(x){return x[0]}).indexOf(k);alLearn();alSay(L.it[AL.i][1])})}
+function alRecap(){var L=AL.L,w=$('alW');w.innerHTML='<div class="alB"><h3 lang="ar" dir="rtl"></h3>'+(L.svg?'<div class="ala-hand">'+alStage(L,L.it.map(function(f){return f[0]}))+'</div>':'')+'<div class="ls"></div><button type="button" class="go"></button></div>';
+ w.querySelector('h3').textContent=L.ar;
+ var l=w.querySelector('.ls');L.it.forEach(function(f){var b=document.createElement('button');b.type='button';b.className='it';b.innerHTML='<i></i><div><span class="ar" lang="ar" dir="rtl"></span><small></small></div>';
+  var ic=b.querySelector('i');if(f[6]&&!L.sw){ic.className='e';ic.textContent=f[6]}else ic.style.background=f[5];
+  b.querySelector('.ar').textContent=f[1];b.querySelector('small').textContent=alFr(f)+' · '+f[2];b.onclick=function(){alSay(f[1])};l.appendChild(b)});
+ alTaps(w,function(k){alSay(L.it.filter(function(f){return f[0]===k})[0][1])});
  var g=w.querySelector('.go');g.textContent='✅ '+T('Faire le quiz','Take the quiz','ابدأ الاختبار');g.onclick=function(){alGo(2)}}
 function alShuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function alQuiz(){var Q={k:0,st:0,qs:alShuf(ALF).map(function(f,i){return {f:f,m:i%2}})};AL.q=Q;alQ()}
-function alQ(){var Q=AL.q,w=$('alW');
- if(Q.k>=Q.qs.length){var best=Math.max(+load('defteram_al1')||0,Q.st);save('defteram_al1',best);
-  w.innerHTML='<div class="alC"><div class="end"><div class="big">'+(Q.st>=50?'🏆':Q.st>=30?'👏':'💪')+'</div><div class="sc"></div><p></p></div><button type="button" class="go"></button></div>';
-  w.querySelector('.sc').textContent=T('Bravo !','Well done!','أحسنت!')+' ⭐ '+Q.st+' / '+Q.qs.length*10;w.querySelector('p').textContent=T('Meilleur score : ','Best score: ','أفضل نتيجة: ')+best;
-  var g=w.querySelector('.go');g.textContent='🔁 '+T('Recommencer','Play again','أعد الاختبار');g.onclick=alQuiz;return}
+function alQuiz(){var L=AL.L,Q={L:L,k:0,st:0,qs:alShuf(L.it).map(function(f,i){return {f:f,m:L.tap?i%2:1+i%2}})};AL.q=Q;alQ()}
+function alQ(){var Q=AL.q,L=Q.L,w=$('alW');
+ if(Q.k>=Q.qs.length){var best=Math.max(alBest(L),Q.st),tot=Q.qs.length*10;save('defteram_al_'+L.id,best);
+  w.innerHTML='<div class="alC"><div class="end"><div class="big">'+(Q.st>=tot*.8?'🏆':Q.st>=tot/2?'👏':'💪')+'</div><div class="sc"></div><p></p></div><button type="button" class="go"></button><button type="button" class="go nxl"></button></div>';
+  w.querySelector('.sc').textContent=T('Bravo !','Well done!','أحسنت!')+' ⭐ '+Q.st+' / '+tot;w.querySelector('p').textContent=T('Meilleur score : ','Best score: ','أفضل نتيجة: ')+best;
+  var g=w.querySelector('.go');g.textContent='🔁 '+T('Recommencer','Play again','أعد الاختبار');g.onclick=alQuiz;
+  var nx=ALS[ALS.indexOf(L)+1],nb=w.querySelector('.nxl');if(nx){nb.textContent='➡️ '+T('Leçon suivante : ','Next lesson: ','الدرس التالي: ')+T(nx.fr,nx.en,nx.ar);nb.onclick=function(){alOpen(nx.id)}}else{nb.textContent='📚 '+T('Toutes les leçons','All lessons','كل الدروس');nb.onclick=arabPage}return}
  var q=Q.qs[Q.k],f=q.f;
- w.innerHTML='<div class="alC"><div class="hd"></div><div class="pr"><b></b></div><div class="q"><span class="lb"></span><span class="ar" lang="ar" dir="rtl"></span></div><div class="ala-hand">'+alHand(q.m?[f[0]]:[])+'</div><div class="msg"></div><div class="ops"></div></div>';
+ w.innerHTML='<div class="alC"><div class="hd"></div><div class="pr"><b></b></div><div class="q"><span class="lb"></span><span class="ar" lang="ar" dir="rtl"></span></div>'+(q.m===2?'':'<div class="ala-hand">'+alStage(L,q.m?[f[0]]:[])+'</div>')+'<div class="msg"></div><div class="ops"></div></div>';
  w.querySelector('.hd').textContent=T('QUIZ','QUIZ','اختبار')+' · '+(Q.k+1)+' / '+Q.qs.length+' · ⭐ '+Q.st;w.querySelector('.pr b').style.width=(Q.k/Q.qs.length*100)+'%';
  var msg=w.querySelector('.msg'),done=false;
  function fin(ok){if(done)return;done=true;if(ok){Q.st+=10;msg.className='msg ok';msg.textContent='✔ '+T('Bravo ! ','Correct! ','أحسنت! ')+f[1]+' = '+alFr(f)}else{msg.className='msg no';msg.textContent='✘ '+f[1]+' = '+alFr(f)}
   alSay(f[1]);w.querySelectorAll('.op').forEach(function(b){b.disabled=true;if(b.dataset.f===f[0])b.classList.add('ok')});
-  var p=w.querySelector('[data-f="'+f[0]+'"]');if(p)p.setAttribute('fill',f[5]);setTimeout(function(){if(AL.q===Q&&$('alW')){Q.k++;alQ()}},1700)}
- var ops=alShuf([f].concat(alShuf(ALF.filter(function(x){return x!==f})).slice(0,3))),o=w.querySelector('.ops');
- if(q.m){w.querySelector('.lb').textContent=T('Comment s’appelle ce doigt en arabe ?','What is this called in Arabic?','ما اسم هذا؟');
-  ops.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='op ar';b.lang='ar';b.dir='rtl';b.dataset.f=x[0];b.textContent=x[1];b.onclick=function(){if(done)return;if(x!==f)b.classList.add('no');fin(x===f)};o.appendChild(b)})}
- else{w.querySelector('.lb').textContent=T('Touche sur la main :','Tap on the hand:','المس على اليد:');w.querySelector('.q .ar').textContent=f[1];
-  w.querySelectorAll('[data-f]').forEach(function(e){e.addEventListener('click',function(){if(done)return;var k=e.getAttribute('data-f');if(k!==f[0])e.setAttribute('fill','#ef476f');fin(k===f[0])})});
-  ops.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='op';b.dataset.f=x[0];b.textContent=alFr(x);b.onclick=function(){if(done)return;if(x!==f)b.classList.add('no');fin(x===f)};o.appendChild(b)})}}
+  alMark(w,f[0],f[5]);setTimeout(function(){if(AL.q===Q&&$('alW')){Q.k++;alQ()}},1700)}
+ var ops=alShuf([f].concat(alShuf(L.it.filter(function(x){return x!==f})).slice(0,3))),o=w.querySelector('.ops');
+ function op(x,ar){var b=document.createElement('button');b.type='button';b.className='op'+(ar?' ar':'');if(ar){b.lang='ar';b.dir='rtl'}b.dataset.f=x[0];b.textContent=ar?x[1]:alFr(x);b.onclick=function(){if(done)return;if(x!==f)b.classList.add('no');fin(x===f)};o.appendChild(b)}
+ if(q.m===1){w.querySelector('.lb').textContent=L.tap?T('Comment s’appelle cette partie en arabe ?','What is this called in Arabic?','ما اسم هذا؟'):T('Comment dit-on ceci en arabe ?','How do you say this in Arabic?','ما اسم هذا بالعربية؟');ops.forEach(function(x){op(x,1)})}
+ else if(q.m===2){w.querySelector('.lb').textContent=T('Que veut dire :','What does this mean:','ما معنى:');w.querySelector('.q .ar').textContent=f[1];ops.forEach(function(x){op(x,0)})}
+ else{w.querySelector('.lb').textContent=T('Touche sur l’image :','Tap on the picture:','المس على الصورة:');w.querySelector('.q .ar').textContent=f[1];
+  alTaps(w,function(k){if(done)return;if(k!==f[0])alMark(w,k,'#ef476f');fin(k===f[0])});ops.forEach(function(x){op(x,0)})}}
 function openCat(id,items,title){
  if(id==='guides'&&!items){guidesPage();return}
  if(id==='cours'&&!items){coursesPage();return}
@@ -2319,6 +2385,7 @@ function routeNow(){
  if(view==='zikr')return '#/zikr';
  if(view==='form')return '#/add/'+cat;
  if(view==='pg'&&$('pg').dataset.k==='g1'&&GCUR)return '#/g/'+GCUR.id;
+ if(view==='pg'&&$('pg').dataset.k==='al2'&&AL.L)return '#/p/arabe/'+AL.L.id;
  if(view==='pg'){var k=$('pg').dataset.k;if((k==='w'||k==='l'||k==='pdf'||k==='yt')&&cur)return '#/t/'+cur.id;var P={gd:'guides',adm:'admin',i:'installer',b:'badges',a:'auteurs',r:'note',s:'soutien',t:'parametres',x:'apropos',acc:'compte',co:'cours',al:'arabe',ens:'enseignant',dirn:'direction'};if(k==='tp'&&CRS.curT)return '#/p/ecole/'+encodeURIComponent(CRS.curT);if(k==='ch'&&CRS.chat&&CRS.chat.room.indexOf('c:')===0&&!CRS.chat.other)return '#/p/ecole/'+encodeURIComponent(CRS.chat.room.slice(2));if(k==='cand')return '#/p/devenir-enseignant';if(k==='su'&&QR.n)return '#/q/'+QR.n;if(P[k])return '#/p/'+P[k]}
  return '#/'}
 function setRoute(h,rep){if(RT.restoring)return;var now=location.hash||'#/';if(now===h)return;
@@ -2340,6 +2407,7 @@ function goRoute(h){
  if(a==='add'){openCat(NAME[x]?x:'daara');return $('addBtn').click()}
  if(a==='g'&&x)return guidePage(x);
  if(a==='p'&&/^ecole\/./.test(x))return teacherPage(x.slice(6));
+ if(a==='p'&&/^arabe\/./.test(x))return alOpen(x.slice(6));
  if(a==='p'){var F={live:livePage,arabe:arabPage,cours:coursesPage,ecole:coursesPage,enseignant:coursesPage,direction:coursesPage,'devenir-enseignant':coursesPage,guides:guidesPage,admin:admin,installer:installer,badges:badges,auteurs:authors,note:rate,soutien:support,parametres:settings,apropos:about,compte:account}[x];if(F)return F()}
  home();show('home')}
 window.addEventListener('popstate',function(){RT.restoring=true;try{goRoute(location.hash)}finally{setTimeout(function(){RT.restoring=false},0)}});

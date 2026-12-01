@@ -184,7 +184,12 @@ function mockSupabase(state){
     }
     await p.goto(BASE); await p.waitForTimeout(300);
     await p.click('.lbs-al'); await p.waitForTimeout(200);
-    ok(/#\/p\/arabe$/.test(p.url()) && !!(await p.$('.alA .crd')), 'Apprendre l’arabe : leçon ouverte', p.url());
+    ok(/#\/p\/arabe$/.test(p.url()) && (await p.$$('.alL')).length>=9, 'Apprendre l’arabe : liste des leçons', p.url());
+    await p.click('.alL[data-id=couleurs]'); await p.waitForTimeout(200);
+    ok(/#\/p\/arabe\/couleurs$/.test(p.url()) && (await p.$$('.alA .alt')).length===8, 'Apprendre l’arabe : leçon des couleurs', p.url());
+    await p.goBack(); await p.waitForTimeout(200);
+    await p.click('.alL[data-id=doigts]'); await p.waitForTimeout(200);
+    ok(/#\/p\/arabe\/doigts$/.test(p.url()) && !!(await p.$('.alA .crd')), 'Apprendre l’arabe : leçon ouverte', p.url());
     await p.click('.alA svg [data-f="mid"]'); await p.waitForTimeout(150);
     ok((await p.textContent('.alA .crd .w'))==='الْوُسْطَى', 'Apprendre l’arabe : toucher un doigt montre son nom');
     await p.click('.ala-tabs button:nth-child(2)'); await p.waitForTimeout(150);
