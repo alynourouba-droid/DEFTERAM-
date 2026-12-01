@@ -183,6 +183,16 @@ function mockSupabase(state){
       ok(await p.evaluate(()=>view)===v, 'lien direct '+h+' → '+v, await p.evaluate(()=>view));
     }
     await p.goto(BASE); await p.waitForTimeout(300);
+    await p.click('.lbs-al'); await p.waitForTimeout(200);
+    ok(/#\/p\/arabe$/.test(p.url()) && !!(await p.$('.alA .crd')), 'Apprendre l’arabe : leçon ouverte', p.url());
+    await p.click('.alA svg [data-f="mid"]'); await p.waitForTimeout(150);
+    ok((await p.textContent('.alA .crd .w'))==='الْوُسْطَى', 'Apprendre l’arabe : toucher un doigt montre son nom');
+    await p.click('.ala-tabs button:nth-child(2)'); await p.waitForTimeout(150);
+    ok((await p.$$('.alB .it')).length===6, 'Apprendre l’arabe : récap des 6 mots');
+    await p.click('.alB .go'); await p.waitForTimeout(150);
+    for(let i=0;i<6;i++){ await p.click('.alC .op'); await p.waitForTimeout(1850); }
+    ok(/⭐ \d+ \/ 60/.test(await p.textContent('.alC .end .sc')), 'Apprendre l’arabe : quiz terminé avec score');
+    await p.goto(BASE); await p.waitForTimeout(300);
     await p.click('.lbs >> text=Poèmes arabes'); await p.waitForTimeout(200);
     await p.click('#list .book .main'); await p.waitForTimeout(200);
     ok(/#\/t\//.test(p.url()), 'URL du texte ouverte', p.url());
