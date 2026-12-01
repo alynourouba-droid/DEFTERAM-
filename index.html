@@ -935,6 +935,10 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .alC .op.ok{background:#06d6a0;color:#fff}.alC .op.no{background:#ef476f;color:#fff}.alC .op:disabled{opacity:.9}
 .alC .end .big{font-size:3rem}.alC .end .sc{font-size:1.5rem;font-weight:700;color:#ffd166;margin:6px 0}.alC .go{background:#ffd166;color:#3a1c71}
 .lbs.lbs-al{grid-column:1/-1}
+.alA .crd .pu{margin-top:2px;font-size:.85rem;font-weight:700;color:#0f766e}
+.alad-go{margin-top:12px}.alad-l{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.alad-l .btn{font-size:.78rem;padding:6px 10px}
+.alad-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.alad-h .ar{font-family:Amiri,serif;font-size:1.6rem;line-height:1.6}.alad-ic{font-size:1.5rem}
+.alad-p{align-items:center;gap:6px}.alad-p input{flex:1;min-width:120px;margin:0}.alad-pl{font-weight:700;font-size:.8rem}
 .alp{text-align:center;color:var(--mute);font-size:.85rem;margin:0 0 10px}
 .all{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .alL{position:relative;border:1.5px solid #e0bd63;border-radius:18px;padding:12px 8px 10px;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.16),transparent 60%),linear-gradient(160deg,var(--c),#0b1f19);color:#fff;font:inherit;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 5px 12px rgba(0,0,0,.25)}
@@ -1734,7 +1738,56 @@ function alStage(L,on){var col={};on.forEach(function(k){var f=L.it.filter(funct
   return '<button type="button" class="alt'+(col[f[0]]?' on':'')+'" data-f="'+f[0]+'" style="--k:'+f[5]+'" aria-label="'+(L.ab?alFr(f):'·')+'">'+ic+'</button>'}).join('')+'</div>'}
 function alMark(w,k,color){w.querySelectorAll('[data-f="'+k+'"]').forEach(function(e){if(e.tagName==='BUTTON'){e.classList.add('on');e.style.setProperty('--k',color)}else e.setAttribute('fill',color)})}
 function alTaps(w,fn){w.querySelectorAll('.ala-hand [data-f]').forEach(function(e){e.addEventListener('click',function(ev){ev.stopPropagation();fn(e.getAttribute('data-f'))})})}
-function alSay(w){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(w);u.lang='ar-SA';u.rate=.75;var v=speechSynthesis.getVoices().filter(function(x){return /^ar/i.test(x.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function alKey(L,f){return 'al-'+L.id+'-'+f[0]}
+var ALAU=null,ALHELP=false;
+function alSay(L,f){var a=AUD[alKey(L,f)];try{if(ALAU){ALAU.pause();ALAU=null}if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+ if(a&&a.id&&/^https?:/.test(location.protocol)){ALAU=new Audio('api/audio?a=get&id='+encodeURIComponent(a.id));var p=ALAU.play();if(p&&p.catch)p.catch(function(){});return}
+ try{if(!window.speechSynthesis)throw 0;var vs=speechSynthesis.getVoices(),v=vs.filter(function(x){return /^ar/i.test(x.lang)})[0];
+  if(!v&&vs.length&&!ALHELP){ALHELP=true;toast(T('Pas de voix arabe sur ce téléphone : Paramètres › Synthèse vocale › installez l’arabe.','No Arabic voice on this phone: Settings › Text-to-speech › install Arabic.','لا يوجد صوت عربي في هذا الهاتف: الإعدادات › تحويل النص إلى كلام › ثبّت العربية.'))}
+  var u=new SpeechSynthesisUtterance(f[1]);u.lang='ar-SA';u.rate=.75;if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function alPul(L,f){return PUL[alKey(L,f)]||''}
+/* Administration : voix enregistrées + mots pulaar des leçons d'arabe */
+var ALR={rec:null};
+function alUpload(item,blob){function b64(buf){var s='',u=new Uint8Array(buf);for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+ function rd(bl){return bl.arrayBuffer?bl.arrayBuffer():new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsArrayBuffer(bl)})}
+ var mt=(blob.type||'audio/webm').split(';')[0];if(!/^audio\//.test(mt))mt='audio/webm';
+ return apiAu('begin',{item:item,mime:mt,size:blob.size,title:''}).then(function(j){var i=0;
+  function next(){if(i>=j.n)return apiAu('finish',{id:j.id,item:item}).then(function(r){AUD[item]=r.audio;try{localStorage.setItem('defteram_aud',JSON.stringify(AUD))}catch(e){}return r});
+   return rd(blob.slice(i*j.chunk,(i+1)*j.chunk)).then(function(buf){return apiAu('chunk',{id:j.id,i:i,data:b64(buf)})}).then(function(){i++;return next()})}
+  return next()})}
+function adminArab(box){box.innerHTML='';var L=ALS.filter(function(x){return x.id===ADM.al})[0]||ALS[0];ADM.al=L.id;
+ box.appendChild(gel('p','note','🗣️ Enregistre ta voix pour chaque mot (appuie sur 🎙️, lis le mot, puis appuie sur ⏹) et écris le mot en pulaar. Tout le monde entendra ta voix dans les leçons.'));
+ var tb=gel('div','alad-l');ALS.forEach(function(x){var n=x.it.filter(function(f){return AUD[alKey(x,f)]}).length;var b=gel('button','btn'+(x===L?' fill':''),x.ic+' '+x.fr+' · 🎙️ '+n+'/'+x.it.length);b.onclick=function(){ADM.al=x.id;adminArab(box)};tb.appendChild(b)});box.appendChild(tb);
+ var op=gel('button','btn wide','👁️ Voir la leçon');op.onclick=function(){alOpen(L.id)};box.appendChild(op);
+ L.it.forEach(function(f){var k=alKey(L,f),c=gel('div','card alad');
+  var hd=gel('div','alad-h');var w=gel('b','ar',f[1]);w.lang='ar';w.dir='rtl';hd.appendChild(gel('span','alad-ic',f[6]&&!L.sw?f[6]:'●'));if(!f[6]||L.sw)hd.firstChild.style.color=f[5];hd.appendChild(w);hd.appendChild(gel('span','note',f[3]+' · '+f[2]));c.appendChild(hd);
+  var st=gel('div','note');function stat(){st.textContent=AUD[k]?'✅ Voix enregistrée':'⚪ Pas encore de voix (voix du téléphone)'}stat();c.appendChild(st);
+  var row=gel('div','bar');row.style.flexWrap='wrap';
+  var pl=gel('button','btn','▶ Écouter');pl.onclick=function(){alSay(L,f)};
+  var rb=gel('button','btn fill','🎙️ Enregistrer');
+  var dl=gel('button','btn danger','🗑️');dl.title='Supprimer la voix';dl.onclick=function(){if(!AUD[k]||!confirm('Supprimer la voix de ce mot ?'))return;apiAu('del',{item:k}).then(function(){delete AUD[k];try{localStorage.setItem('defteram_aud',JSON.stringify(AUD))}catch(e){}stat();toast('Voix supprimée')},function(e){toast('Erreur : '+e.code)})};
+  row.appendChild(pl);row.appendChild(rb);row.appendChild(dl);c.appendChild(row);
+  var pv=gel('div','');c.appendChild(pv);
+  rb.onclick=function(){
+   if(ALR.rec&&ALR.k===k){if(ALR.rec.state!=='inactive')ALR.rec.stop();return}
+   if(ALR.rec){toast('Arrête d’abord l’autre enregistrement.');return}
+   if(!navigator.mediaDevices||!window.MediaRecorder){toast('Ce navigateur ne permet pas d’enregistrer.');return}
+   navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:true,autoGainControl:true}}).then(function(stream){
+    var mt=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'].filter(function(x){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x)})[0],rec;
+    try{rec=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:64000}:{})}catch(e){rec=new MediaRecorder(stream)}
+    var ch=[],t0=Date.now(),tm;ALR={rec:rec,k:k};rec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
+    rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});clearInterval(tm);ALR={rec:null};rb.textContent='🎙️ Recommencer';rb.classList.remove('danger');
+     var bl=new Blob(ch,{type:(rec.mimeType||mt||'audio/webm').split(';')[0]});pv.innerHTML='';if(!bl.size)return;
+     var au=document.createElement('audio');au.controls=true;au.src=URL.createObjectURL(bl);au.style.cssText='width:100%;margin:6px 0';pv.appendChild(au);
+     var sv=gel('button','btn fill wide','💾 Garder cette voix');sv.onclick=function(){sv.disabled=true;sv.textContent='Envoi…';alUpload(k,bl).then(function(){pv.innerHTML='';stat();toast('Voix enregistrée ✓')},function(e){sv.disabled=false;sv.textContent='💾 Garder cette voix';toast('Erreur : '+(e.code||e.message))})};pv.appendChild(sv)};
+    rec.start(250);rb.textContent='⏹ Arrêter';rb.classList.add('danger');pv.innerHTML='';
+    tm=setInterval(function(){var s=(Date.now()-t0)/1000;st.textContent='🔴 Enregistrement… '+s.toFixed(0)+' s';if(s>=20&&rec.state==='recording')rec.stop()},250);
+   },function(){toast('Autorise le micro dans ton navigateur.')})};
+  var pr=gel('div','bar alad-p');var pi=gel('input');pi.placeholder='Mot en pulaar';pi.setAttribute('aria-label','Mot en pulaar pour '+f[3]);pi.maxLength=80;pi.value=PUL[k]||'';
+  var ps=gel('button','btn','💾 Pulaar');ps.onclick=function(){ps.disabled=true;var v=pi.value.trim();apiAu('pulset',{k:k,v:v}).then(function(){if(v)PUL[k]=v;else delete PUL[k];try{localStorage.setItem('defteram_pul',JSON.stringify(PUL))}catch(e){}ps.disabled=false;toast('Pulaar enregistré ✓')},function(e){ps.disabled=false;toast('Erreur : '+e.code)})};
+  pi.onkeydown=function(e){if(e.key==='Enter')ps.click()};
+  pr.appendChild(gel('span','alad-pl','🟢 Pulaar'));pr.appendChild(pi);pr.appendChild(ps);c.appendChild(pr);
+  box.appendChild(c)})}
 function arabPage(){AL.L=null;page(T('Apprendre l’arabe','Learn Arabic','تعلم العربية'),'<div class="ala"><p class="alp"></p><div class="all"></div></div>');$('pg').dataset.k='al';
  $('pg').querySelector('.alp').textContent=T('Choisis une leçon : apprends les mots, révise, puis fais le quiz ⭐','Pick a lesson: learn the words, review, then take the quiz ⭐','اختر درسا: تعلم الكلمات وراجعها ثم أجب عن الاختبار ⭐');
  var l=$('pg').querySelector('.all');ALS.forEach(function(L,n){var b=document.createElement('button');b.type='button';b.className='alL';b.dataset.id=L.id;b.style.setProperty('--c',L.c);
@@ -1745,23 +1798,24 @@ function arabPage(){AL.L=null;page(T('Apprendre l’arabe','Learn Arabic','تع�
 function alOpen(id){var L=ALS.filter(function(x){return x.id===id})[0];if(!L)return arabPage();AL.L=L;AL.i=0;AL.q=null;
  page(T(L.fr,L.en,L.ar),'<div class="ala"><div class="ala-tabs"></div><div id="alW"></div></div>');$('pg').dataset.k='al2';$('pgB').onclick=bk(arabPage);
  var tb=$('pg').querySelector('.ala-tabs');[['📖',T('Apprendre','Learn','تعلم')],['🖐️',T('Récap','Review','مراجعة')],['⭐',T('Quiz','Quiz','اختبار')]].forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=x[0]+' '+x[1];b.onclick=function(){alGo(i)};tb.appendChild(b)});
+ if(AUTH.admin){var ab=document.createElement('button');ab.type='button';ab.className='btn wide alad-go';ab.textContent='🛠️ Voix et pulaar de cette leçon';ab.onclick=function(){ADM.tab='ar';ADM.al=L.id;admin()};$('pg').querySelector('.ala').appendChild(ab)}
  alGo(0)}
 function alGo(n){AL.tab=n;var bs=document.querySelectorAll('.ala-tabs button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',i===n);try{speechSynthesis.cancel()}catch(e){}[alLearn,alRecap,alQuiz][n]()}
 function alLearn(){var L=AL.L,w=$('alW'),f=L.it[AL.i];
- w.innerHTML='<div class="alA"><div class="tt"><small></small><h3 lang="ar" dir="rtl"></h3></div><div class="ala-hand">'+alStage(L,[f[0]])+'</div><div class="crd"><div class="w" lang="ar" dir="rtl"></div><div class="tr"></div><div class="fr"></div></div><div class="nv"><button type="button" class="pv" aria-label="‹">‹</button><div class="dots"></div><button type="button" class="sp" aria-label="🔊">🔊</button><button type="button" class="nx" aria-label="›">›</button></div></div>';
+ w.innerHTML='<div class="alA"><div class="tt"><small></small><h3 lang="ar" dir="rtl"></h3></div><div class="ala-hand">'+alStage(L,[f[0]])+'</div><div class="crd"><div class="w" lang="ar" dir="rtl"></div><div class="tr"></div><div class="fr"></div><div class="pu"></div></div><div class="nv"><button type="button" class="pv" aria-label="‹">‹</button><div class="dots"></div><button type="button" class="sp" aria-label="🔊">🔊</button><button type="button" class="nx" aria-label="›">›</button></div></div>';
  w.querySelector('.tt small').textContent=T('Apprendre l’arabe · Leçon ','Learn Arabic · Lesson ','تعلم العربية · الدرس ')+(ALS.indexOf(L)+1);w.querySelector('.tt h3').textContent=L.ar;
- var cd=w.querySelector('.crd');cd.style.setProperty('--k',f[5]);var wd=cd.querySelector('.w');wd.textContent=f[1];if(f[1].length>12)wd.classList.add('lg');cd.querySelector('.tr').textContent=f[2];cd.querySelector('.fr').textContent=alFr(f);
+ var cd=w.querySelector('.crd');cd.style.setProperty('--k',f[5]);var wd=cd.querySelector('.w');wd.textContent=f[1];if(f[1].length>12)wd.classList.add('lg');cd.querySelector('.tr').textContent=f[2];cd.querySelector('.fr').textContent=alFr(f);var pu=alPul(L,f),pe=cd.querySelector('.pu');if(pu)pe.textContent='🟢 Pulaar : '+pu;else pe.remove();
  var d=w.querySelector('.dots');L.it.forEach(function(x,i){var e=document.createElement('i');if(i===AL.i)e.className='on';d.appendChild(e)});
  w.querySelector('.pv').onclick=function(){AL.i=(AL.i+L.it.length-1)%L.it.length;alLearn()};
  w.querySelector('.nx').onclick=function(){if(AL.i===L.it.length-1){AL.i=0;alGo(1)}else{AL.i++;alLearn()}};
- w.querySelector('.sp').onclick=function(){alSay(f[1])};
- alTaps(w,function(k){AL.i=L.it.map(function(x){return x[0]}).indexOf(k);alLearn();alSay(L.it[AL.i][1])})}
+ w.querySelector('.sp').onclick=function(){alSay(L,f)};
+ alTaps(w,function(k){AL.i=L.it.map(function(x){return x[0]}).indexOf(k);alLearn();alSay(L,L.it[AL.i])})}
 function alRecap(){var L=AL.L,w=$('alW');w.innerHTML='<div class="alB"><h3 lang="ar" dir="rtl"></h3>'+(L.svg?'<div class="ala-hand">'+alStage(L,L.it.map(function(f){return f[0]}))+'</div>':'')+'<div class="ls"></div><button type="button" class="go"></button></div>';
  w.querySelector('h3').textContent=L.ar;
  var l=w.querySelector('.ls');L.it.forEach(function(f){var b=document.createElement('button');b.type='button';b.className='it';b.innerHTML='<i></i><div><span class="ar" lang="ar" dir="rtl"></span><small></small></div>';
   var ic=b.querySelector('i');if(f[6]&&!L.sw){ic.className='e';ic.textContent=f[6]}else ic.style.background=f[5];
-  b.querySelector('.ar').textContent=f[1];b.querySelector('small').textContent=alFr(f)+' · '+f[2];b.onclick=function(){alSay(f[1])};l.appendChild(b)});
- alTaps(w,function(k){alSay(L.it.filter(function(f){return f[0]===k})[0][1])});
+  b.querySelector('.ar').textContent=f[1];var pu=alPul(L,f);b.querySelector('small').textContent=alFr(f)+' · '+f[2]+(pu?' · 🟢 '+pu:'');b.onclick=function(){alSay(L,f)};l.appendChild(b)});
+ alTaps(w,function(k){alSay(L,L.it.filter(function(f){return f[0]===k})[0])});
  var g=w.querySelector('.go');g.textContent='✅ '+T('Faire le quiz','Take the quiz','ابدأ الاختبار');g.onclick=function(){alGo(2)}}
 function alShuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function alQuiz(){var L=AL.L,Q={L:L,k:0,st:0,qs:alShuf(L.it).map(function(f,i){return {f:f,m:L.tap?i%2:1+i%2}})};AL.q=Q;alQ()}
@@ -1776,7 +1830,7 @@ function alQ(){var Q=AL.q,L=Q.L,w=$('alW');
  w.querySelector('.hd').textContent=T('QUIZ','QUIZ','اختبار')+' · '+(Q.k+1)+' / '+Q.qs.length+' · ⭐ '+Q.st;w.querySelector('.pr b').style.width=(Q.k/Q.qs.length*100)+'%';
  var msg=w.querySelector('.msg'),done=false;
  function fin(ok){if(done)return;done=true;if(ok){Q.st+=10;msg.className='msg ok';msg.textContent='✔ '+T('Bravo ! ','Correct! ','أحسنت! ')+f[1]+' = '+alFr(f)}else{msg.className='msg no';msg.textContent='✘ '+f[1]+' = '+alFr(f)}
-  alSay(f[1]);w.querySelectorAll('.op').forEach(function(b){b.disabled=true;if(b.dataset.f===f[0])b.classList.add('ok')});
+  alSay(L,f);w.querySelectorAll('.op').forEach(function(b){b.disabled=true;if(b.dataset.f===f[0])b.classList.add('ok')});
   alMark(w,f[0],f[5]);setTimeout(function(){if(AL.q===Q&&$('alW')){Q.k++;alQ()}},1700)}
  var ops=alShuf([f].concat(alShuf(L.it.filter(function(x){return x!==f})).slice(0,3))),o=w.querySelector('.ops');
  function op(x,ar){var b=document.createElement('button');b.type='button';b.className='op'+(ar?' ar':'');if(ar){b.lang='ar';b.dir='rtl'}b.dataset.f=x[0];b.textContent=ar?x[1]:alFr(x);b.onclick=function(){if(done)return;if(x!==f)b.classList.add('no');fin(x===f)};o.appendChild(b)}
@@ -2024,8 +2078,9 @@ function stopAudio(){if(curAud){try{curAud.pause()}catch(e){}curAud=null}var o=$
 function fmtT(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 /* ===== Audios ajoutés par l'administrateur sur les poèmes et les textes ===== */
 var AUD={};try{AUD=JSON.parse(localStorage.getItem('defteram_aud')||'{}')||{}}catch(e){}
+var PUL={};try{PUL=JSON.parse(localStorage.getItem('defteram_pul')||'{}')||{}}catch(e){}
 function loadAud(cb){if(!/^https?:/.test(location.protocol)||!window.fetch)return;
- fetch('api/audio?a=list',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;AUD=j.map||{};try{localStorage.setItem('defteram_aud',JSON.stringify(AUD))}catch(e){}cb&&cb()}).catch(function(){})}
+ fetch('api/audio?a=list',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;AUD=j.map||{};PUL=j.pul||{};try{localStorage.setItem('defteram_aud',JSON.stringify(AUD));localStorage.setItem('defteram_pul',JSON.stringify(PUL))}catch(e){}cb&&cb()}).catch(function(){})}
 function hasAud(b){return !!(AUD[b.id]||b.audio)}
 function apiAu(a,body){var h={'Content-Type':'application/json'};if(AUTH.s&&AUTH.s.tk)h.Authorization='Bearer '+AUTH.s.tk;
  return fetch('api/audio?a='+a,{method:'POST',headers:h,body:JSON.stringify(body||{}),cache:'no-store'}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){var er=new Error((j&&j.error)||('HTTP '+r.status));er.code=(j&&j.error)||String(r.status);throw er}return j})})}
@@ -2656,13 +2711,14 @@ function admin(){
   var go=el('button','btn fill wide','Valider');go.onclick=function(){go.disabled=true;er.textContent='';apiAdmin('claim',{body:{code:inp.value}}).then(function(){AUTH.admin=true;toast('Tu es administrateur ✓');admin()},function(e){go.disabled=false;er.textContent=err(e).textContent})};cc.appendChild(go);
   g.appendChild(cc);return}
  var tb=el('div','tabs2');tb.style.flexWrap='wrap';
- [['ov','📊 Résumé'],['tx','👁️ Vues'],['us','👥 Comptes'],['ms','✉️ Messages'+(AUTH.unread?' ('+AUTH.unread+')':'')],['gd','🧭 Guides'],['co','🏫 École'],['ed','✍️ Correcteurs'],['hs','📜 Histoires'],['th','🎨 Couleurs'],['nt','🔔 Notifications'],['ai','✨ Atelier IA']].forEach(function(x){var b=el('button',x[0]===ADM.tab?'on':'',x[1]);b.onclick=function(){ADM.tab=x[0];admin()};tb.appendChild(b)});
+ [['ov','📊 Résumé'],['tx','👁️ Vues'],['us','👥 Comptes'],['ms','✉️ Messages'+(AUTH.unread?' ('+AUTH.unread+')':'')],['gd','🧭 Guides'],['co','🏫 École'],['ed','✍️ Correcteurs'],['hs','📜 Histoires'],['th','🎨 Couleurs'],['nt','🔔 Notifications'],['ar','🗣️ Arabe : voix et pulaar'],['ai','✨ Atelier IA']].forEach(function(x){var b=el('button',x[0]===ADM.tab?'on':'',x[1]);b.onclick=function(){ADM.tab=x[0];admin()};tb.appendChild(b)});
  g.appendChild(tb);var box=el('div');box.appendChild(el('p','note','Chargement…'));g.appendChild(box);
  function fill(n){box.innerHTML='';box.appendChild(n)}
  function date(t){try{return new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}catch(e){return ''}}
  if(ADM.tab==='th'){adminTheme(box);return}
  if(ADM.tab==='ai'){adminAI(box);return}
  if(ADM.tab==='nt'){adminPush(box);return}
+ if(ADM.tab==='ar'){adminArab(box);return}
  if(ADM.tab==='gd'){adminGuides(box);return}
  if(ADM.tab==='co'){adminEcole(box);return}
  if(ADM.tab==='ed'){adminEditors(box);return}
@@ -3452,7 +3508,7 @@ $('logoS').innerHTML=logo(32);$('logoH').innerHTML=logo(76);gThemeApply(GTH);gTh
 setLang();home();nav('home');
 if(!hasLang)sheet();
 try{welcome()}catch(e){}
-loadAud(refreshAudBar);
+loadAud(function(){refreshAudBar();if(view==='pg'&&$('pg').dataset.k==='al2'&&AL.L&&AL.tab<2)alGo(AL.tab)});
 applyEdits();loadEdits(function(){if(view==='reader'&&cur&&cur.bayts)reopenKeep()});
 requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('ready')})});
 // Lien direct (#/…) : exécuté quand toute la page est lue (le lecteur du Mushaf est défini plus bas).

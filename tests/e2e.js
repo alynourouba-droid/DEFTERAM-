@@ -472,6 +472,17 @@ function mockSupabase(state){
     ok(await pa.isVisible('#aud .audbtn') && /Pas encore d’audio/.test(await pa.textContent('#aud')), 'administrateur : outil aussi sur les poèmes sans audio');
     await pa.goto(BASE+'#/t/p2'); await pa.waitForTimeout(700); await pa.click('#aud .audbtn'); pa.once('dialog',d=>d.accept()); await pa.click('#aud .audm .btn.danger'); await pa.waitForTimeout(1200);
     ok(!(REDIS['defteram:audios']||{}).p2 && !REDIS['defteram:auc:'+rec.id+':0'], 'audio supprimé (et ses morceaux)');
+    // Leçons d'arabe : voix de l'administrateur + mots pulaar
+    await pa.evaluate(()=>{ADM.tab='ar';ADM.al='doigts';admin()}); await pa.waitForTimeout(500);
+    ok((await pa.$$('#adm .alad')).length===6, 'admin arabe : 6 mots de la leçon des doigts');
+    await pa.fill('#adm .alad >> nth=0 >> .alad-p input','Mot pulaar test'); await pa.click('#adm .alad >> nth=0 >> .alad-p .btn'); await pa.waitForTimeout(600);
+    ok((REDIS['defteram:alpul']||{})['al-doigts-thumb']==='Mot pulaar test', 'admin arabe : mot pulaar enregistré', REDIS['defteram:alpul']);
+    await pa.evaluate(()=>alUpload('al-doigts-thumb',new Blob([new Uint8Array(3000)],{type:'audio/webm'}))); await pa.waitForTimeout(300);
+    ok(JSON.parse((REDIS['defteram:audios']||{})['al-doigts-thumb']||'{}').done===true, 'admin arabe : voix du mot enregistrée');
+    const dp=await pv.evaluate(()=>fetch('api/audio?a=pulset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"k":"al-doigts-thumb","v":"x"}'}).then(r=>r.status));
+    ok(dp===403, 'visiteur : ne peut pas changer le pulaar');
+    await pv.goto(BASE+'#/p/arabe/doigts'); await pv.reload(); await pv.waitForTimeout(1500);
+    ok(/Pulaar : Mot pulaar test/.test(await pv.textContent('.alA .crd')), 'leçon : le mot pulaar s’affiche');
     REDIS['defteram:admin']=oldAdmin; await ca.close(); await cv.close();
   }
 

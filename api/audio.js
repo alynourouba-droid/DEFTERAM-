@@ -1,12 +1,13 @@
 // Audios des poèmes et des textes, ajoutés par l'administrateur depuis l'application.
 // Les fichiers sont gardés dans la base Upstash, découpés en morceaux de 700 Ko (aucun service en plus).
-//   GET  /api/audio?a=list                       → { map: { idDuTexte: { id, title, size, m, t } } }
+//   GET  /api/audio?a=list                       → { map: { idDuTexte: { id, title, size, m, t } }, pul: { motArabe: "pulaar" } }
 //   GET  /api/audio?a=get&id=<id>                → le son (par morceaux : en-têtes Range acceptés)
 // Administrateur (Authorization: Bearer <token>) :
 //   POST /api/audio?a=begin  { item, mime, size, title } → { id }
 //   POST /api/audio?a=chunk  { id, i, data }             (base64, 700 Ko max par morceau)
 //   POST /api/audio?a=finish { id, item }                → l'audio remplace l'ancien
 //   POST /api/audio?a=del    { item }
+//   POST /api/audio?a=pulset { k, v }                    (mot pulaar d'une leçon d'arabe ; v vide = effacer)
 // Maqâmât (fichiers sur Vercel Blob) :
 //   GET  /api/audio?a=mqlist → { map: { n: { url, size, t } } }
 //   POST /api/audio?a=mqset { n, url, size }   ·   POST /api/audio?a=mqdel { n }
@@ -27,12 +28,13 @@ module.exports = async (req, res) => {
   const a = q.a;
   try {
     if (a === 'list') {
-      const [h] = await redis(c, [['HGETALL', P + 'audios']]);
-      const map = {};
+      const [h, hp] = await redis(c, [['HGETALL', P + 'audios'], ['HGETALL', P + 'alpul']]);
+      const map = {}, pul = {};
       for (let i = 0; h && i < h.length; i += 2) { const v = parse(h[i + 1]); if (v) map[h[i]] = { id: v.id, title: v.title || '', size: v.size, m: v.m, t: v.t }; }
+      for (let i = 0; hp && i < hp.length; i += 2) pul[hp[i]] = hp[i + 1];
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      return res.end(JSON.stringify({ map }));
+      return res.end(JSON.stringify({ map, pul }));
     }
     if (a === 'mqlist') {
       const [h] = await redis(c, [['HGETALL', P + 'mqaudio']]);
@@ -81,6 +83,12 @@ module.exports = async (req, res) => {
     const item = String(b.item || '');
     const okItem = /^[A-Za-z0-9_-]{1,40}$/.test(item);
 
+    if (a === 'pulset') {
+      const k = String(b.k || ''), v = String(b.v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 80);
+      if (!/^al-[a-z0-9]{1,15}-[a-z0-9]{1,15}$/.test(k)) return send(400, { error: 'bad_item' });
+      await redis(c, [v ? ['HSET', P + 'alpul', k, v] : ['HDEL', P + 'alpul', k]]);
+      return send(200, { ok: true });
+    }
     if (a === 'mqset' || a === 'mqdel') {
       const n = Math.round(+b.n);
       if (!(n >= 1 && n <= 200)) return send(400, { error: 'bad_n' });
