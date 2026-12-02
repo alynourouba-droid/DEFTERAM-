@@ -954,6 +954,12 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .alB .it i.e{width:auto;height:auto;background:none;font-size:1.4rem;font-style:normal;border-radius:0}
 .alA .crd .w.lg{font-size:1.7rem;line-height:1.9}
 .alC .go.nxl{background:transparent;color:#fff;border:1.5px solid #ffd166;margin-top:8px}
+.wac{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:10px 12px;border-radius:18px;text-decoration:none;color:#fff;background:radial-gradient(circle at 90% 10%,rgba(255,255,255,.18),transparent 55%),linear-gradient(135deg,#25d366,#128c7e 60%,#075e54);border:1.5px solid #e2c071;box-shadow:0 6px 16px rgba(7,94,84,.35)}
+.wac-ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);box-shadow:0 0 0 3px rgba(255,255,255,.25);animation:wacp 2.6s ease-in-out infinite}
+@keyframes wacp{0%,100%{box-shadow:0 0 0 3px rgba(255,255,255,.25)}50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
+.wac-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.wac-tx b{font-size:.95rem}.wac-tx small{font-size:.72rem;opacity:.9}
+.wac-go{flex:none;background:#fff;color:#075e54;font-weight:800;font-size:.8rem;padding:8px 12px;border-radius:999px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+@media (prefers-reduced-motion:reduce){.wac-ic{animation:none}}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
 #pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
@@ -1019,6 +1025,7 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 <div class="bsm ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div id="logoH" style="margin-bottom:6px"></div><h1>DEFTERAM</h1><p id="tag"></p>
 <button class="sb" id="sb">🔍 <span id="sbt"></span></button>
 <div id="school"></div></div>
+<a class="wac" id="waC" href="https://whatsapp.com/channel/0029Vb9Tvat3mFYCKHtPaj1t" target="_blank" rel="noopener"><i class="wac-ic" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30"><path fill="#fff" d="M16 3.2A12.7 12.7 0 0 0 5.1 22.4L3.3 28.8l6.6-1.7A12.7 12.7 0 1 0 16 3.2zm0 23.1c-2 0-3.9-.5-5.5-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.4 10.4 0 1 1 16 26.3zm5.7-7.8c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4l-.4-.3z"/></svg></i><span class="wac-tx"><b></b><small></small></span><span class="wac-go"></span></a>
 <div id="ptime" class="pt"></div><div id="pushB"></div>
 <button type="button" class="dudal" id="dudal" aria-label="Dudal Faas Gunaas — Poèmes de Fass Gounass"><span class="dph"><img src="img/dudal-fass.jpg" alt="" width="1090" height="645" decoding="async" fetchpriority="high"></span><span class="dglow"></span><span class="dsp"><i style="--x:38%;--d:0.0s;--t:3.2s"></i><i style="--x:44%;--d:0.6s;--t:2.6s"></i><i style="--x:41%;--d:1.2s;--t:3.6s"></i><i style="--x:47%;--d:1.8s;--t:2.9s"></i><i style="--x:36%;--d:2.3s;--t:3.4s"></i><i style="--x:43%;--d:0.3s;--t:3.0s"></i><i style="--x:40%;--d:2.7s;--t:2.4s"></i><i style="--x:46%;--d:1.5s;--t:3.8s"></i><i style="--x:39%;--d:3.1s;--t:2.8s"></i><i style="--x:45%;--d:0.9s;--t:3.3s"></i></span><span class="dvig"></span><span class="dtx"><b>Dudal Faas Gunaas</b><span>Woni bulirde gannde ahmadiyankooje</span><small class="dtv"><img src="icons/icon-192.png" alt="" width="26" height="26"><b>DEFTERAM</b><em>Fass Gounass TV</em></small></span></button>
 <div class="quick" id="quick"></div>
@@ -1459,7 +1466,7 @@ function home(){
  var lr=lastRead();qi.push(lr?['📍',T('Reprendre','Resume','متابعة'),lr]:['🧼',T('Apprendre','Learn','تعلّم'),function(){openCat('pratique')}]);
  qi.forEach(function(x){
   var b=document.createElement('button');b.className='qk';b.innerHTML='<i>'+x[0]+'</i>'+x[1];b.onclick=x[2];q.appendChild(b)});
- bookHero();showStats();schoolCard();ptRender();pushBanner();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
+ bookHero();showStats();schoolCard();ptRender();waCard();pushBanner();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
  sarihaSec(g);libBanners(g);
  G.forEach(function(grp){if(grp.hide)return;
   var h=document.createElement('h2');h.className='gh';h.textContent=L(grp.t);g.appendChild(h);
@@ -1637,6 +1644,7 @@ function pushOn(){if(!pushOk())return Promise.reject(new Error('no'));
  .then(function(x){var reg=x[0],key=x[1].key;return reg.pushManager.getSubscription().then(function(old){return old||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})})})
  .then(function(sub){return fetch('api/push?a=sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),lang:lang})}).then(function(r){if(!r.ok)throw new Error('server');try{localStorage.setItem('defteram_push','1')}catch(e){}return true})})}
 function pushOff(){return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(!s)return;var ep=s.endpoint;return s.unsubscribe().then(function(){return fetch('api/push?a=unsub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:ep})})})}).then(function(){try{localStorage.removeItem('defteram_push')}catch(e){}})}
+function waCard(){var a=$('waC');if(!a)return;a.querySelector('b').textContent=T('Chaîne WhatsApp DEFTERAM','DEFTERAM WhatsApp channel','قناة دفترام على واتساب');a.querySelector('small').textContent=T('Suivez les nouveautés, poèmes et rappels','Follow news, poems and reminders','تابع الجديد والقصائد والتذكير');a.querySelector('.wac-go').textContent=T('Suivre','Follow','متابعة');a.setAttribute('aria-label',a.querySelector('b').textContent)}
 function pushBanner(){var box=$('pushB');if(!box)return;box.innerHTML='';box.className='';var hide=false;try{hide=localStorage.getItem('defteram_pushx')==='1'}catch(e){}
  if(hide||!pushOk())return;pushState().then(function(st){if(st!=='off')return;box.className='pushb';
   box.innerHTML='<i>🔔</i><span><b></b><small></small></span><button type="button" class="btn fill"></button><button type="button" class="pushx" aria-label="Fermer">✕</button>';
