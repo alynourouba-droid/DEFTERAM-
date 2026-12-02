@@ -936,7 +936,7 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .alC .ops{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.alC .op{background:#fff;color:#222;border:0;border-radius:14px;padding:10px 6px;font:inherit;font-weight:600;cursor:pointer}.alC .op.ar{font-family:Amiri,serif;font-size:1.25rem;line-height:1.5}
 .alC .op.ok{background:#06d6a0;color:#fff}.alC .op.no{background:#ef476f;color:#fff}.alC .op:disabled{opacity:.9}
 .alC .end .big{font-size:3rem}.alC .end .sc{font-size:1.5rem;font-weight:700;color:#ffd166;margin:6px 0}.alC .go{background:#ffd166;color:#3a1c71}
-.lbs.lbs-al{grid-column:auto}
+.lbs.lbs-al{grid-column:1/-1}
 .alA .crd .pu{margin-top:2px;font-size:.85rem;font-weight:700;color:#0f766e}
 .alad-go{margin-top:12px}.alad-l{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.alad-l .btn{font-size:.78rem;padding:6px 10px}
 .alad-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.alad-h .ar{font-family:Amiri,serif;font-size:1.6rem;line-height:1.6}.alad-ic{font-size:1.5rem}
@@ -1668,7 +1668,8 @@ function libBanners(g){var B=[
  {id:'ahmad',img:'img/ahmad-ba.jpg',pos:'50% 34%',ar:'الشَّيْخُ أَحْمَدُ التِّجَانِي · فَاسْ',fr:'Thierno Ahmadou Tidiane · Fass',c:'#1d3f73'},
  {id:'habib',img:'img/habib-ba.jpg',pos:'50% 20%',ar:'الشَّيْخُ مُحَمَّدُ الْحَبِيبِ بَاه',fr:'Thierno Mouhamadoul Habibou Ba',c:'#6b1f2b'},
  {id:'dudal',img:'img/dental-mosquee.jpg',pos:'45% 40%',ar:'جِمْدِي دَنْتَالْ غُنَاسْ',fr:'Jimɗi Dental Gounass',c:'#3d2a5c'},
- {id:'omar',img:'img/omar-tall-photo.jpg',pos:'50% 18%',ar:'الشَّيْخُ عُمَرُ الْفُوتِي تَال',fr:'Cheikh Oumar Foutiyou Tall',c:'#6b4a12'}];
+ {id:'omar',img:'img/omar-tall-photo.jpg',pos:'50% 18%',ar:'الشَّيْخُ عُمَرُ الْفُوتِي تَال',fr:'Cheikh Oumar Foutiyou Tall',c:'#6b4a12'},
+ {id:'tawassul',img:'img/tawassul-face.jpg',pos:'50% 40%',ar:'التَّوَسُّلُ · حَضْرَةُ الْجُمُعَةِ دَكَا',fr:'Tawassul · Hadratul Jumaa Daakaa',c:'#1f5f3a'}];
  var h=document.createElement('h2');h.className='gh';h.textContent=T('Bibliothèques des guides','Guides’ libraries','مكتبات المشايخ');g.appendChild(h);
  var w=document.createElement('div');w.className='lbns';
  B.forEach(function(x){var n,faces=[];if(x.tiv){var gs=tivGuides('tivaouane'),A=tivAssign(gs);n=0;gs.forEach(function(q){var k=(A[q.id]||[]).length;n+=k;if(k)faces.push(q.img)});var sub=faces.length+' '+T('guides','guides','شيخا')+' · '+n+' '+T('poèmes','poems','قصيدة')}else{n=cnt(x.id);sub=n?n+' '+T('poèmes','poems','قصيدة'):T('Bientôt : Safînat as-Saʿâda','Soon: Safinat as-Saʿada','قريبا: سفينة السعادة')}
@@ -1678,7 +1679,7 @@ function libBanners(g){var B=[
   var st=b.querySelector('.lbn-stk');if(faces.length){faces.slice(0,6).forEach(function(u){var i=document.createElement('img');i.src=u;i.alt='';i.loading='lazy';st.appendChild(i)});if(faces.length>6){var e=document.createElement('em');e.textContent='+'+(faces.length-6);st.appendChild(e)}}else st.remove();
   b.onclick=function(){openCat(x.id)};w.appendChild(b)});
  var sm=document.createElement('div');sm.className='lbn-sm';
- [['parab','🖋️','قَصَائِدُ عَرَبِيَّةٌ',T('Poèmes arabes','Arabic poems','قصائد عربية'),'#7a4a1a'],['jimdi','🪶','جِمْدِي بُولَارْ',T('Jimɗi Pulaar','Pulaar poems','جمدي بولار'),'#245c5c'],['tawassul','🤲','التَّوَسُّلُ',T('Tawassul','Tawassul','التوسل'),'#1f5f3a']].forEach(function(x){
+ [['parab','🖋️','قَصَائِدُ عَرَبِيَّةٌ',T('Poèmes arabes','Arabic poems','قصائد عربية'),'#7a4a1a'],['jimdi','🪶','جِمْدِي بُولَارْ',T('Jimɗi Pulaar','Pulaar poems','جمدي بولار'),'#245c5c']].forEach(function(x){
   var b=document.createElement('button');b.type='button';b.className='lbs';b.style.setProperty('--c',x[4]);
   b.innerHTML='<i class="lbs-ic"></i><span class="lbs-tx"><b class="ar" lang="ar" dir="rtl"></b><span></span><small></small></span>';
   b.querySelector('.lbs-ic').textContent=x[1];b.querySelector('b').textContent=x[2];b.querySelector('.lbs-tx span').textContent=x[3];var n=cnt(x[0]);b.querySelector('small').textContent=n?n+' '+T('poèmes','poems','قصيدة'):T('Bientôt','Soon','قريبا');
