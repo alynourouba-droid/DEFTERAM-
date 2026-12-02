@@ -62,7 +62,7 @@ module.exports = async (req, res) => {
       webpush.setVapidDetails('https://defteram.vercel.app', k.publicKey, k.privateKey);
       const [vals] = await redis(c, [['HVALS', HK]]);
       const subs = (vals || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
-      const payload = JSON.stringify({ title, body, url, icon: 'icons/icon-192.png', t: Date.now() });
+      const payload = JSON.stringify({ title, body, url, icon: 'icons/notif-256.png', t: Date.now() });
       let sent = 0, gone = [];
       for (let i = 0; i < subs.length; i += 50) {
         await Promise.all(subs.slice(i, i + 50).map(s => webpush.sendNotification(s, payload, { TTL: 3 * 86400 })

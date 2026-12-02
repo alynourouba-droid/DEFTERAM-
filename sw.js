@@ -2,7 +2,7 @@
 // - Pages : réseau d'abord (avec délai max), donc les nouveautés du site s'affichent dès l'ouverture.
 //   Sans connexion, la dernière version enregistrée est affichée.
 // - Autres fichiers du site : affichés depuis le cache puis rafraîchis en arrière-plan.
-const V='defteram-v146';
+const V='defteram-v147';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
@@ -32,7 +32,7 @@ self.addEventListener('fetch',e=>{
 self.addEventListener('push',e=>{
  let d={};try{d=e.data?e.data.json():{}}catch(x){d={title:'DEFTERAM',body:e.data?e.data.text():''}}
  const t=d.title||'DEFTERAM';
- e.waitUntil(self.registration.showNotification(t,{body:d.body||'',icon:d.icon||'icons/icon-192.png',badge:'icons/badge-96.png',data:{url:d.url||'#/'},tag:'defteram-'+(d.t||Date.now()),lang:'fr',dir:'auto'}));
+ e.waitUntil(self.registration.showNotification(t,{body:d.body||'',icon:d.icon||'icons/notif-256.png',badge:'icons/badge-96.png',data:{url:d.url||'#/'},tag:'defteram-'+(d.t||Date.now()),lang:'fr',dir:'auto'}));
 });
 self.addEventListener('notificationclick',e=>{
  e.notification.close();const url=new URL('./'+((e.notification.data&&e.notification.data.url)||'#/'),self.registration.scope).href;
