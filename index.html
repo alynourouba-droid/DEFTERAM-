@@ -1645,12 +1645,20 @@ function pushOn(){if(!pushOk())return Promise.reject(new Error('no'));
  .then(function(sub){return fetch('api/push?a=sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),lang:lang})}).then(function(r){if(!r.ok)throw new Error('server');try{localStorage.setItem('defteram_push','1')}catch(e){}return true})})}
 function pushOff(){return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(!s)return;var ep=s.endpoint;return s.unsubscribe().then(function(){return fetch('api/push?a=unsub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:ep})})})}).then(function(){try{localStorage.removeItem('defteram_push')}catch(e){}})}
 function waCard(){var a=$('waC');if(!a)return;a.querySelector('b').textContent=T('Chaîne WhatsApp DEFTERAM','DEFTERAM WhatsApp channel','قناة دفترام على واتساب');a.querySelector('small').textContent=T('Suivez les nouveautés, poèmes et rappels','Follow news, poems and reminders','تابع الجديد والقصائد والتذكير');a.querySelector('.wac-go').textContent=T('Suivre','Follow','متابعة');a.setAttribute('aria-label',a.querySelector('b').textContent)}
-function pushBanner(){var box=$('pushB');if(!box)return;box.innerHTML='';box.className='';var hide=false;try{hide=localStorage.getItem('defteram_pushx')==='1'}catch(e){}
- if(hide||!pushOk())return;pushState().then(function(st){if(st!=='off')return;box.className='pushb';
-  box.innerHTML='<i>🔔</i><span><b></b><small></small></span><button type="button" class="btn fill"></button><button type="button" class="pushx" aria-label="Fermer">✕</button>';
-  box.querySelector('b').textContent=T('Recevoir les nouveautés','Get the news','تلقي الجديد');box.querySelector('small').textContent=T('Nouveaux poèmes, livres et lives de DEFTERAM','New poems, books and lives on DEFTERAM','قصائد وكتب وبث مباشر جديد');
-  var bt=box.querySelector('.btn');bt.textContent=T('Activer','Turn on','تفعيل');bt.onclick=function(){bt.disabled=true;pushOn().then(function(){box.className='';box.innerHTML='';toast(T('🔔 Notifications activées ✓','🔔 Notifications on ✓','🔔 تم التفعيل ✓'))},function(e){bt.disabled=false;toast(e&&e.message==='denied'?T('Notifications refusées dans le téléphone','Notifications blocked on this phone','تم رفض الإشعارات'):T('Impossible pour le moment','Not possible right now','غير ممكن الآن'))})};
-  box.querySelector('.pushx').onclick=function(){try{localStorage.setItem('defteram_pushx','1')}catch(e){}box.className='';box.innerHTML=''}})}
+/* Notifications : activées pour tout le monde (le téléphone demande une seule fois « Autoriser »), désactivables dans le menu ☰ */
+function pushOffByUser(){try{return localStorage.getItem('defteram_pushoff')==='1'}catch(e){return false}}
+function pushIsOn(){try{return pushOk()&&Notification.permission==='granted'&&localStorage.getItem('defteram_push')==='1'}catch(e){return false}}
+function pushBanner(){var box=$('pushB');if(box){box.innerHTML='';box.className=''}pushAuto()}
+var PUSHA=false;
+function pushAuto(){if(PUSHA||!pushOk()||pushOffByUser()||/^http:/.test(location.protocol))return;PUSHA=true;
+ if(Notification.permission==='granted'){pushState().then(function(st){if(st!=='on')pushOn().catch(function(){})});return}
+ if(Notification.permission!=='default')return;
+ var ask=function(){document.removeEventListener('pointerdown',ask,true);setTimeout(function(){if(!pushOffByUser())pushOn().catch(function(){})},400)};
+ document.addEventListener('pointerdown',ask,true)}
+function pushToggle(){if(!pushOk()){toast(T('Ce téléphone ne permet pas les notifications','This phone does not support notifications','هذا الهاتف لا يدعم الإشعارات'));return}
+ if(pushIsOn()){try{localStorage.setItem('defteram_pushoff','1')}catch(e){}pushOff().then(function(){toast(T('🔕 Notifications désactivées','🔕 Notifications off','🔕 تم إيقاف الإشعارات'))},function(){});return}
+ try{localStorage.removeItem('defteram_pushoff')}catch(e){}
+ pushOn().then(function(){toast(T('🔔 Notifications activées ✓','🔔 Notifications on ✓','🔔 تم التفعيل ✓'))},function(e){toast(e&&e.message==='denied'?T('Notifications bloquées : autorisez-les dans les paramètres du téléphone','Notifications blocked: allow them in the phone settings','الإشعارات محظورة: اسمح بها في إعدادات الهاتف'):T('Impossible pour le moment','Not possible right now','غير ممكن الآن'))})}
 function adminPush(box){var d=gel('div');box.innerHTML='';box.appendChild(d);
  d.appendChild(gel('p','note','Envoie une notification à toutes les personnes qui ont activé « Recevoir les nouveautés » (bouton 🔔 sur l’accueil). Elle arrive sur leur téléphone, même quand l’app est fermée.'));
  var cn=gel('p','ec-ok','…');d.appendChild(cn);
@@ -2248,6 +2256,7 @@ function drawer(open){var d=$('drawer');if(!open){d.classList.add('hide');return
  var p=d.firstChild;p.innerHTML='<div class="dh">'+logo(64)+'<b>DEFTERAM</b><span>'+t('tag')+'</span></div><div class="stats dst hide" id="dstats" aria-label="Statistiques"></div>';showStats();if(!STATS)stat('');
  var cm=CRS.me,cu=cm?(cm.unread||0)+(cm.dir||0):0,tu=cm&&cm.tc?cm.tc.pending+cm.tc.unread+(cm.prof||0):0,au=cm&&cm.adm?cm.adm.apps+cm.adm.dir+cm.adm.prof:0;
  (AUTH.admin?[['🛠️','Administration'+(AUTH.unread?' ('+AUTH.unread+')':''),admin]]:[]).concat(sbOn()?[['👤',AUTH.s?T('Mon compte','My account','حسابي')+' · '+AUTH.s.user.name:T('Connexion','Sign in','تسجيل الدخول'),account]]:[]).concat([['🏫',T('Cours en ligne · Ar Jangou','Online courses · Ar Jangou','دروس عن بعد · أر جانغو')+(eCount()?' ('+eCount()+')':''),coursesPage]]).concat([
+  [pushIsOn()?'🔔':'🔕',pushIsOn()?T('Notifications : activées · désactiver','Notifications: on · turn off','الإشعارات: مفعّلة · إيقاف'):T('Notifications : désactivées · activer','Notifications: off · turn on','الإشعارات: متوقفة · تفعيل'),pushToggle],
   ['🔴',T('Live','Live','البث المباشر')+(LIVE?' · '+T('en direct','on air','مباشر'):''),livePage],
   ['📲',T("Installer l'application",'Install the app','تثبيت التطبيق'),installer],
   ['🏅',T('Badges et partage','Badges and sharing','الأوسمة والمشاركة'),badges],

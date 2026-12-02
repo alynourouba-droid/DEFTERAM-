@@ -682,7 +682,7 @@ function mockSupabase(state){
     const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'stats'});
     await p.goto(BASE); await p.waitForTimeout(1200);
     ok(REDIS['defteram:visitors']===1 && REDIS['defteram:visits']===1, '1re ouverture : 1 visiteur, 1 visite', REDIS);
-    ok(!(await p.isVisible('#hstats')), 'plus de chiffres sur l’accueil'); await p.evaluate(()=>drawer(true)); await p.waitForTimeout(300); ok(!(await p.isVisible('#dstats')), 'visiteur : pas de chiffres dans le menu ☰'); await p.evaluate(()=>drawer(false));
+    ok(!(await p.isVisible('#hstats')), 'plus de chiffres sur l’accueil'); await p.evaluate(()=>drawer(true)); await p.waitForTimeout(300); ok(!(await p.isVisible('#dstats')), 'visiteur : pas de chiffres dans le menu ☰'); ok(/Notifications : (activées|désactivées)/.test(await p.textContent('#drawer')), 'menu ☰ : réglage des notifications'); await p.evaluate(()=>drawer(false));
     await p.evaluate(()=>{AUTH.admin=true;showStats();drawer(true)}); await p.waitForTimeout(300); ok(await p.isVisible('#dstats') && /1/.test(await p.textContent('#dstats')), 'administrateur : chiffres affichés dans le menu ☰'); await p.evaluate(()=>{AUTH.admin=false;drawer(false)});
     await p.reload(); await p.waitForTimeout(1900); ok(REDIS['defteram:visits']===1, 'rechargement dans la même session : pas compté deux fois', REDIS);
     const p2=await ctx.newPage(); await p2.goto(BASE); await p2.waitForTimeout(1900);
