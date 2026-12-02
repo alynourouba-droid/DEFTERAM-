@@ -669,7 +669,13 @@ function mockSupabase(state){
     ok((await p.$$('.tile, .lbn, .lbs')).length>10, 'l’app s’ouvre hors connexion (et pas la page de confidentialité)');
     await p.goto(BASE+'#/m/5'); await p.waitForTimeout(600); ok(await p.evaluate(()=>$('mImg').naturalWidth)===440, 'page du Mushaf déjà vue lisible hors connexion');
     await p.goto(BASE+'privacy.html'); ok(/confidentialit/i.test(await p.title()), 'confidentialité lisible hors connexion');
+    await p.goto(BASE+'#/t/wz1'); await p.waitForTimeout(800); ok(/هَذِي هَدِيَّةٌ/.test(await p.textContent('#mqt')), 'livre jamais ouvert (douas de la Wazifa) lisible hors connexion');
+    await p.goto(BASE+'#/t/mq1'); await p.waitForTimeout(300); await p.goto(BASE+'#/t/ib1'); await p.waitForTimeout(800); ok(/عَاشِرِ/.test(await p.textContent('#mqt')), 'Ibn Âshir lisible hors connexion');
     await ctx.close(); }
+  { const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8'), html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+    const off=JSON.parse(/const OFF=(\[.*?\]);/.exec(sw)[1]), refs=[...html.matchAll(/"txt": "(txt\/[^"]+)"/g)].map(m=>'./'+m[1]);
+    const miss=refs.filter(r=>!off.includes(r)).concat(off.filter(u=>!fs.existsSync(path.join(ROOT,u))));
+    ok(!miss.length, 'tous les textes des livres sont enregistrés d’avance pour le hors connexion', miss); }
 
   console.log('\n12. Compteurs de visiteurs et de partages');
   { for(const k in REDIS) delete REDIS[k];
