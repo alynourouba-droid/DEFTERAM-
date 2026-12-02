@@ -2435,7 +2435,7 @@ function about(){page(T("À propos",'About','حول التطبيق'),'<div class
  function ln(txt,href){var a=document.createElement('a');a.textContent=txt;a.href=href;a.style.cssText='display:block;margin:8px 0;color:var(--accent);font-weight:700;direction:ltr';a.target='_blank';a.rel='noopener';cd.appendChild(a)}
  ln('✉ '+CFG.mail,'mailto:'+CFG.mail);ln('☎ '+CFG.phone,'tel:'+CFG.phone.replace(/\s/g,''));ln('💬 WhatsApp','https://wa.me/'+CFG.wa);ln('🔒 '+T('Politique de confidentialité','Privacy policy','سياسة الخصوصية'),'privacy.html');
  $('pg').appendChild(cd);
- var sc=document.createElement('div');sc.className='card'+(STATS?'':' hide');sc.innerHTML='<b></b><div class="stats" id="astats"></div>';sc.firstChild.textContent='📊 '+T('DEFTERAM en chiffres','DEFTERAM in numbers','DEFTERAM بالأرقام');$('pg').insertBefore(sc,cd);showStats();stat('')}
+ var sc=document.createElement('div');sc.className='card'+(STATS&&AUTH.admin?'':' hide');sc.innerHTML='<b></b><div class="stats" id="astats"></div>';sc.firstChild.textContent='📊 '+T('DEFTERAM en chiffres','DEFTERAM in numbers','DEFTERAM بالأرقام');$('pg').insertBefore(sc,cd);showStats();stat('')}
 $('mBtn').onclick=function(){drawer(true)};penBtn();$('drawer').lastChild.onclick=function(){drawer(false)};
 $('gBtn').onclick=function(){grp=!grp;openCat(cat,LI,LT)};
 /* ===== Routes : liens directs + bouton Retour du téléphone ===== */
@@ -2664,9 +2664,9 @@ function showItem(id,it){var e=$('rStat');if(!e||!cur||cur.id!==id)return;if(!it
 function countView(b){if(!b||!b.id||/^c\d/.test(b.id)||b.page)return;var k='defteram_v_'+b.id,seen=false;try{seen=sessionStorage.getItem(k)==='1'}catch(e){}
  $('rStat')&&$('rStat').classList.add('hide');
  stat(seen?'':'view',b.id).then(function(j){if(j&&j.item){try{sessionStorage.setItem(k,'1')}catch(e){}showItem(b.id,j.item)}})}
-function statsHtml(big){if(!STATS)return '';var x=[['👥',STATS.visitors,T('visiteurs','visitors','زائر')],['👁️',STATS.visits,T('visites','visits','زيارة')],['📤',STATS.shares,T('partages','shares','مشاركة')],['📲',STATS.installs||0,T('installations','installs','تثبيت')]];
+function statsHtml(big){if(!STATS||!AUTH.admin)return '';var x=[['👥',STATS.visitors,T('visiteurs','visitors','زائر')],['👁️',STATS.visits,T('visites','visits','زيارة')],['📤',STATS.shares,T('partages','shares','مشاركة')],['📲',STATS.installs||0,T('installations','installs','تثبيت')]];
  return x.map(function(i){return '<div class="st"><i aria-hidden="true">'+i[0]+'</i><b>'+fmtN(i[1])+'</b><small>'+i[2]+'</small></div>'}).join('')}
-function showStats(){var h=$('hstats');if(h)h.classList.add('hide');var d=$('dstats');if(d){d.innerHTML=statsHtml();d.classList.toggle('hide',!STATS)}var a=$('astats');if(a){a.innerHTML=statsHtml();a.parentNode.classList.toggle('hide',!STATS)}}
+function showStats(){var h=$('hstats');if(h)h.classList.add('hide');var d=$('dstats');if(d){d.innerHTML=statsHtml();d.classList.toggle('hide',!(STATS&&AUTH.admin))}var a=$('astats');if(a){a.innerHTML=statsHtml();a.parentNode.classList.toggle('hide',!(STATS&&AUTH.admin))}}
 (function(){var first=false,seen=false;try{first=!localStorage.getItem('defteram_vid');seen=sessionStorage.getItem('defteram_seen')==='1'}catch(e){}
  var ev=first?'new':seen?'':'visit';
  setTimeout(function(){stat(ev).then(function(j){if(j){try{if(first)localStorage.setItem('defteram_vid','1');sessionStorage.setItem('defteram_seen','1')}catch(e){}}})},first?600:1500)})();
@@ -2703,7 +2703,7 @@ function apiGd(a,b){var h={'Content-Type':'application/json'};if(AUTH.s&&AUTH.s.
 function apiAdmin(a,o){o=o||{};var h={'Content-Type':'application/json'};if(AUTH.s&&AUTH.s.tk)h.Authorization='Bearer '+AUTH.s.tk;
  return fetch('api/admin?a='+a,{method:o.method||(o.body?'POST':'GET'),headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'}).then(function(r){
   return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){var er=new Error((j&&j.error)||('HTTP '+r.status));er.code=(j&&j.error)||String(r.status);throw er}return j})})}
-function checkAdmin(){if(!AUTH.s||!AUTH.on)return;cMe();checkEditor();apiAuth('me').then(function(j){var wa=AUTH.admin;AUTH.admin=!!(j&&j.admin);var hadP=!!AUTH.profile;AUTH.profile=(j&&j.profile)||null;if(!hadP&&AUTH.profile&&view==='pg'&&$('pg').dataset.k==='acc')account();if(AUTH.admin!==wa)refreshAudBar();if(AUTH.admin)apiAdmin('overview').then(function(o){AUTH.unread=o.unread||0}).catch(function(){})}).catch(function(){})}
+function checkAdmin(){if(!AUTH.s||!AUTH.on)return;cMe();checkEditor();apiAuth('me').then(function(j){var wa=AUTH.admin;AUTH.admin=!!(j&&j.admin);if(wa!==AUTH.admin)showStats();var hadP=!!AUTH.profile;AUTH.profile=(j&&j.profile)||null;if(!hadP&&AUTH.profile&&view==='pg'&&$('pg').dataset.k==='acc')account();if(AUTH.admin!==wa)refreshAudBar();if(AUTH.admin)apiAdmin('overview').then(function(o){AUTH.unread=o.unread||0}).catch(function(){})}).catch(function(){})}
 var ADM={tab:'ov'};
 function admin(){
  page('🛠️ Administration','<div id="adm"></div>');$('pg').dataset.k='adm';

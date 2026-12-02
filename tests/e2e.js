@@ -676,7 +676,8 @@ function mockSupabase(state){
     const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'stats'});
     await p.goto(BASE); await p.waitForTimeout(1200);
     ok(REDIS['defteram:visitors']===1 && REDIS['defteram:visits']===1, '1re ouverture : 1 visiteur, 1 visite', REDIS);
-    ok(!(await p.isVisible('#hstats')), 'plus de chiffres sur l’accueil'); await p.evaluate(()=>drawer(true)); await p.waitForTimeout(300); ok(await p.isVisible('#dstats') && /1/.test(await p.textContent('#dstats')), 'chiffres affichés dans le menu ☰'); await p.evaluate(()=>drawer(false));
+    ok(!(await p.isVisible('#hstats')), 'plus de chiffres sur l’accueil'); await p.evaluate(()=>drawer(true)); await p.waitForTimeout(300); ok(!(await p.isVisible('#dstats')), 'visiteur : pas de chiffres dans le menu ☰'); await p.evaluate(()=>drawer(false));
+    await p.evaluate(()=>{AUTH.admin=true;showStats();drawer(true)}); await p.waitForTimeout(300); ok(await p.isVisible('#dstats') && /1/.test(await p.textContent('#dstats')), 'administrateur : chiffres affichés dans le menu ☰'); await p.evaluate(()=>{AUTH.admin=false;drawer(false)});
     await p.reload(); await p.waitForTimeout(1900); ok(REDIS['defteram:visits']===1, 'rechargement dans la même session : pas compté deux fois', REDIS);
     const p2=await ctx.newPage(); await p2.goto(BASE); await p2.waitForTimeout(1900);
     ok(REDIS['defteram:visitors']===1 && REDIS['defteram:visits']===2, 'nouvel onglet : +1 visite, même visiteur', REDIS); await p2.close();
@@ -699,7 +700,8 @@ function mockSupabase(state){
       const bad=await fetch(BASE+'api/push?a=sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:{endpoint:'javascript:x'}})}).then(r=>r.status); ok(bad===400, 'notifications : abonnement invalide refusé');
       const ns=await fetch(BASE+'api/push?a=send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'x'})}).then(r=>r.status); ok(ns===401, 'notifications : envoi réservé à l’administrateur');
       await q.evaluate(()=>fetch('api/push?a=unsub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:'https://push.example.test/abc'})})); ok(Object.keys(REDIS['defteram:push:subs']||{}).length===0, 'notifications : désabonnement'); }
-    await q.goto(BASE+'#/p/apropos'); await q.waitForTimeout(600); ok(/2/.test(await q.textContent('#astats')), 'chiffres dans « À propos »', await q.textContent('#astats'));
+    await q.goto(BASE+'#/p/apropos'); await q.waitForTimeout(600); ok(!(await q.isVisible('#astats')), 'visiteur : pas de chiffres dans « À propos »');
+    await q.evaluate(()=>{AUTH.admin=true;about()}); await q.waitForTimeout(400); ok(/2/.test(await q.textContent('#astats')), 'administrateur : chiffres dans « À propos »', await q.textContent('#astats')); await q.evaluate(()=>{AUTH.admin=false});
     STATS_ON=false; const c3=await b.newContext({serviceWorkers:'block'}), r=await newPage(c3,{name:'stats-off',allow404:true,allowErr:true}); await r.goto(BASE); await r.waitForTimeout(1200);
     await r.evaluate(()=>drawer(true)); await r.waitForTimeout(300); ok(!(await r.isVisible('#dstats')), 'sans base reliée : aucun faux chiffre affiché'); STATS_ON=true;
     await ctx.close(); await c2.close(); await c3.close(); }
