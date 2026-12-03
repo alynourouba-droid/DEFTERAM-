@@ -515,6 +515,12 @@ function mockSupabase(state){
     ok(/correcteur\.un/.test(await pa.textContent('#adm')) && /الْمَحْبُوبُ/.test(await pa.textContent('#adm')), 'administration : historique des corrections');
     pa.once('dialog',d=>d.accept()); await pa.click('#adm .btn:has-text("Annuler cette correction")'); await pa.waitForTimeout(900);
     ok(!REDIS['defteram:edits'] || !REDIS['defteram:edits'].hb3, 'administration : correction annulée (texte d’origine)');
+    await pe.goto(BASE+'#/t/j6'); await pe.waitForTimeout(900); ok(await pe.isVisible('#edt'), 'poème pulaar : bouton ✏️');
+    await pe.click('#edt'); await pe.waitForTimeout(500); const jb=await pe.$$('#rText .jv .bedit'); ok(jb.length===12, 'poème pulaar : ✏️ sur chaque vers');
+    await jb[1].click(); await pe.waitForTimeout(300); const jt=await pe.$$('#rText .vedit textarea'); await jt[1].fill('Thiadeele e Heewde sunnuuji');
+    await pe.click('#rText .vedit .btn.fill'); await pe.waitForTimeout(1200);
+    ok(/sunnuuji/.test(JSON.parse(REDIS['defteram:edits'].j6)['1'][1]) && /sunnuuji/.test(await pe.textContent('#rText')), 'poème pulaar : vers corrigé et affiché');
+    await E(pe,'revert',{item:'j6',idx:1});
     r=await E(pe,'save',{item:'hb3',idx:2,verse:['عَلِيمٌ','إلَيكَ']}); ok(r.ok, 'correcteur : 2e correction');
     r=await E(pe,'revert',{item:'hb3',idx:2}); ok(r.ok && (!REDIS['defteram:edits'] || !REDIS['defteram:edits'].hb3), 'correcteur : remettre l’original');
     await E(pa,'editor_del',{user:'correcteur.un'}); r=await E(pe,'save',{item:'hb3',idx:2,verse:['a','b']}); ok(r.err==='not_editor', 'accès retiré : plus de correction possible');
