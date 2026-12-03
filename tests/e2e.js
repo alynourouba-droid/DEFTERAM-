@@ -679,6 +679,8 @@ function mockSupabase(state){
   { const ctx=await b.newContext(), p=await newPage(ctx,{name:'offline'});
     await p.goto(BASE); await p.evaluate(()=>navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(600);
     await p.goto(BASE+'privacy.html'); await p.waitForTimeout(300); await p.goto(BASE+'#/m/5'); await p.waitForTimeout(800);
+    await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.active.postMessage('offline')));
+    for(let t=0;t<60;t++){ const n=await p.evaluate(async()=>{const ks=await caches.keys();let c=0;for(const k of ks){const C=await caches.open(k);if(await C.match('./txt/wazifa.json')&&await C.match('./txt/ibnashir.json'))c++}return c}); if(n) break; await p.waitForTimeout(500); }
     await ctx.setOffline(true); await p.goto(BASE); await p.waitForTimeout(600);
     ok((await p.$$('.tile, .lbn, .lbs')).length>10, 'l’app s’ouvre hors connexion (et pas la page de confidentialité)');
     await p.goto(BASE+'#/m/5'); await p.waitForTimeout(600); ok(await p.evaluate(()=>$('mImg').naturalWidth)===440, 'page du Mushaf déjà vue lisible hors connexion');
