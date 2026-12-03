@@ -527,6 +527,14 @@ function mockSupabase(state){
     REDIS['defteram:admin']=old; await ca.close(); await ce.close(); await cv.close();
   }
 
+  console.log('\n7g0. Prononciation en lettres latines');
+  { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'latin'});
+    await p.goto(BASE+'#/t/p2'); await p.waitForTimeout(800);
+    ok(/Taala ishtiyaaqii wal-gharaamu/.test(await p.textContent('#rText .blat')), 'prononciation sous le vers (Taala ishtiyaaqii…)');
+    await p.click('#lat'); await p.waitForTimeout(300); ok((await p.$$('#rText .blat')).length===0, 'bouton Aa : cacher la prononciation');
+    await p.click('#lat'); await p.waitForTimeout(300); ok((await p.$$('#rText .blat')).length>10, 'bouton Aa : la remontrer');
+    await ctx.close(); }
+
   console.log('\n7g. Hadiths authentiques');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'hadiths'}); await p.goto(BASE+'#/t/hx2'); await p.waitForTimeout(900);
     ok((await p.$$('#rText .ws')).length===79, 'Hadiths authentiques : 79 hadiths');
