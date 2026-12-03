@@ -961,6 +961,7 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .wac-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.wac-tx b{font-size:.95rem}.wac-tx small{font-size:.72rem;opacity:.9}
 .wac-go{flex:none;background:#fff;color:#075e54;font-weight:800;font-size:.8rem;padding:8px 12px;border-radius:999px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
 @media (prefers-reduced-motion:reduce){.wac-ic{animation:none}}
+.mk-nav{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.mk-nav .btn{font-size:.78rem;padding:7px 10px}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
 #pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
@@ -1586,7 +1587,14 @@ function tivGuides(set){set=set||'tivaouane';var S=LSET[set],ids=S.ids(),C={};G.
   return {id:id,img:im,name:cl(L(c[2])),fr:cl(c[2].fr),ar:cl(c[2].ar),c1:col[0],c2:col[1],has:LIBS[id]?LIBS[id].has:function(b){return b.cat===id}}})}
 function isPdfOnly(b){return !!(b.pdf&&!b.bayts&&!b.txt&&!b.alias&&!(b.lines&&b.lines.length>1))}
 function pdfLast(L){var t=[],p=[];L.forEach(function(b){(isPdfOnly(b)?p:t).push(b)});return t.concat(p)}
-function tivAssign(gs){var m={};pdfLast(all()).forEach(function(b){for(var i=0;i<gs.length;i++)if(gs[i].has(b)){(m[gs[i].id]=m[gs[i].id]||[]).push(b);break}});return m}
+/* Seydi El Hadji Malick Sy : parties de la liste (poèmes, khutbas, douas, livres en vers, PDF) */
+var MK_SEC=[
+ ['📜',['Poèmes','Poems','القصائد'],'rz1 spmalick10 spmalick15 spmalick17 spmalick19 spmalick21 spmalick26 dwm08 dwm27 dwm26 dwm30 dwm31 dwm32 dwm37 dwm02 dwm17 dwm16 dwm21 dwm22 dwm23 dwm24 dwm25 dwm12 dwm13 dwm15 dwm43 dwm18 dwm19 dwm29 dwm39 dwm41 dwm42 dwm11 dwm36 dwm40'],
+ ['🕌',['Khutbas','Sermons','الخطب'],'kh1 spmalick22 spmalick5'],
+ ['🤲',['Douas, Wird et Wazîfa','Duas, Wird and Wazifa','الأدعية والورد والوظيفة'],'spmalick13 ts1 spmalick18 spmalick27 dwm33 dwm35 dwm34 dwm20 dwm28 dwm14 dwm44'],
+ ['📚',['Livres en vers (enseignement)','Didactic poems','المنظومات التعليمية'],'kz1 dwm07 dwm01 dwm03 dwm06 dwm38 dwm04 dwm09 dwm05 dwm10']];
+function mkRank(b){for(var i=0;i<MK_SEC.length;i++){var k=MK_SEC[i][2].split(' ').indexOf(b.id);if(k>-1)return i*1000+k}return isPdfOnly(b)?9000:5000}
+function tivAssign(gs){var m={};pdfLast(all()).forEach(function(b){for(var i=0;i<gs.length;i++)if(gs[i].has(b)){(m[gs[i].id]=m[gs[i].id]||[]).push(b);break}});if(m.malick)m.malick.sort(function(a,b){return mkRank(a)-mkRank(b)});return m}
 function tivBooks(gd){return all().filter(gd.has)}
 function tivSec(g,set){set=set||'tivaouane';var S=LSET[set],gs=tivGuides(set),A=tivAssign(gs),tot=0;gs.forEach(function(x){x.n=(A[x.id]||[]).length;tot+=x.n});gs=gs.filter(function(x){return x.n});
  var h=document.createElement('h2');h.className='gh';h.textContent=S.t();g.appendChild(h);
@@ -1924,8 +1932,10 @@ function openCat(id,items,title){
  var last=null,gr=grp&&hasAu;if(gr)items=items.slice().sort(function(a,b){return (isPdfOnly(a)-isPdfOnly(b))||(a.au||'~').localeCompare(b.au||'~')});
  if(!items.length){var p=document.createElement('p');p.className='empty';p.textContent=isFav?t('emptyF'):id==='omar'?T('📜 Safînat as-Saʿâda (سفينة السعادة) arrive bientôt ici, in shâ’ Allah.','📜 Safinat as-Saʿada is coming here soon, in sha Allah.','📜 سفينة السعادة قريبا هنا إن شاء الله.'):t('emptyC');l.appendChild(p)}
  if(id==='quran'&&!title){var lp=+(load('defteram_page')||0);if(lp>1){var rb=document.createElement('button');rb.className='btn fill wide';rb.style.marginBottom='12px';rb.textContent='📍 '+T('Reprendre le Mushaf · page ','Resume the Mushaf · page ','متابعة المصحف · صفحة ')+adig(lp);rb.onclick=function(){openMushaf(lp)};l.appendChild(rb)}var qi=document.createElement('p');qi.className='note qinfo';qi.textContent=T('Touchez une sourate : texte arabe, traduction française verset par verset et récitation par 18 récitateurs.','Tap a surah: Arabic text, verse-by-verse French translation and recitation by 18 reciters.','اضغط على سورة: النص العربي والترجمة والاستماع إلى ١٨ قارئاً.');l.appendChild(qi)}
- var pdfH=false,anyT=items.some(function(b){return !isPdfOnly(b)});
+ var pdfH=false,anyT=items.some(function(b){return !isPdfOnly(b)}),mk=id==='malick'&&!LI,mkS=-1;
+ if(mk){gr=false;items=items.slice().sort(function(a,b){return mkRank(a)-mkRank(b)});var nav2=document.createElement('div');nav2.className='mk-nav';MK_SEC.forEach(function(x,i){var bt=document.createElement('button');bt.type='button';bt.className='btn';bt.textContent=x[0]+' '+T(x[1][0],x[1][1],x[1][2]);bt.onclick=function(){var h=$('mks'+i);if(h)window.scrollTo({top:h.getBoundingClientRect().top+scrollY-80,behavior:'smooth'})};nav2.appendChild(bt)});l.appendChild(nav2)}
  items.forEach(function(b){
+  if(mk&&!isPdfOnly(b)){var r=Math.floor(mkRank(b)/1000);if(r<MK_SEC.length&&r!==mkS){mkS=r;var sh=document.createElement('div');sh.className='author mk-h';sh.id='mks'+r;sh.textContent=MK_SEC[r][0]+' '+T(MK_SEC[r][1][0],MK_SEC[r][1][1],MK_SEC[r][1][2]);l.appendChild(sh)}}
   if(anyT&&isPdfOnly(b)&&!pdfH){pdfH=true;last='\u0000pdf';var ph=document.createElement('div');ph.className='author';ph.textContent='📄 '+T('Documents PDF','PDF documents','ملفات PDF');l.appendChild(ph)}
   else if(gr&&!pdfH&&b.au!==last){last=b.au;var hd=document.createElement('div');hd.className='author';hd.textContent=b.au||'—';l.appendChild(hd)}
   var e=document.createElement('div');e.className='book';
