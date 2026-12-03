@@ -2035,7 +2035,7 @@ $('fx').onclick=function(){FND.on=false;FND.q='';findRun(false)};
 
 function adig(n){return lang==='ar'?String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]}):String(n)}
 function renderPoem(b,box){
- function tx(s){return tash?s:noTash(s)}
+ function tx(s){return tash||!s?(s||''):noTash(s)}
  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
  function bayt(v,num,cls){
   var c=el('div','bayt'+(cls?' '+cls:'')+(v.length===1?' one':''));if(num)c.appendChild(el('div','bn',adig(num)));

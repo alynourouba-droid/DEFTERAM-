@@ -533,6 +533,9 @@ function mockSupabase(state){
     ok(/Taala ishtiyaaqii wal-gharaamu/.test(await p.textContent('#rText .blat')), 'prononciation sous le vers (Taala ishtiyaaqii…)');
     await p.click('#lat'); await p.waitForTimeout(300); ok((await p.$$('#rText .blat')).length===0, 'bouton Aa : cacher la prononciation');
     await p.click('#lat'); await p.waitForTimeout(300); ok((await p.$$('#rText .blat')).length>10, 'bouton Aa : la remontrer');
+    await p.evaluate(()=>{tash=false;openBook(bookById('mr1'))}); await p.waitForTimeout(300);
+    ok(await p.evaluate(()=>view)==='reader' && (await p.$$('#rText .bayt')).length>30, 'poème sans formule de fin : s’ouvre aussi sans les voyelles (حَرَكات)');
+    await p.evaluate(()=>{tash=true});
     await ctx.close(); }
 
   console.log('\n7g. Hadiths authentiques');
