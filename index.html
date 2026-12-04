@@ -1045,7 +1045,10 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .dn-tips{margin:10px 0}.dn-tips summary{font-weight:800;cursor:pointer}
 .dn-q{background:#fff8e6;border-left:4px solid #d4a64a;border-radius:10px;padding:10px 12px;font-size:.88rem;margin:10px 0}
 .dn-reset{display:block;margin:4px auto 10px;border:0;background:none;color:var(--mute);text-decoration:underline;font:inherit;font-size:.8rem;cursor:pointer}
-.dn-esp{margin:6px 0}
+.dn-com{border-radius:20px;color:#fff;padding:14px;margin:0 0 14px;box-shadow:0 8px 18px rgba(0,0,0,.15)}.dn-com-t{display:block;font-size:1.05rem;margin-bottom:10px}
+.dn-tch{display:flex;justify-content:space-around;margin-bottom:12px}.dn-t{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:31%;text-align:center}.dn-ta{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;background:rgba(255,255,255,.15);border:2px solid #f4d58d}.dn-t small{font-size:.74rem;opacity:.95;line-height:1.2}
+.dn-comb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dn-comb button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:#fff;color:#3e0f27;border:0;border-radius:14px;padding:10px 12px;font:inherit;text-align:left;cursor:pointer}.dn-comb i{font-style:normal;font-size:1.3rem}.dn-comb b{font-size:.98rem}.dn-comb small{font-size:.74rem;color:#6b5a60}
+.dn-com.dn-h .dn-comb button{color:#06352c}.dn-com-n{display:block;margin-top:10px;font-size:.75rem;opacity:.9}
 #dn.dnth-3 .dn-les,#dn.dnth-3 .dn-calc,#dn.dnth-3 .dn-kpi div{background:#1d2650;color:#eef0ff;border-color:#3a4680}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
@@ -3570,15 +3573,24 @@ function dnHomeBlock(w){var g=gel('div','dn-cards');[['f','🧕',T('Pour les fem
  w.appendChild(gel('p','dn-mal','💡 '+T('Selon l’école malikite, avec les textes de Sariha (Ibn Âshir, Akhdari…). En cas de doute, demandez à un imam.','According to the Maliki school (Ibn Ashir, Akhdari…). If in doubt, ask an imam.','على المذهب المالكي (ابن عاشر، الأخضري…). عند الشك اسأل إماما.')))}
 function dnLessons(s){dnStop();page(s==='f'?'🧕 '+T('Pour les femmes','For women','للنساء'):'🧔 '+T('Pour les hommes','For men','للرجال'),'<div id="dn"></div>');$('pg').dataset.k='dn';$('pgB').onclick=bk(dnPage);var w=$('dn');dnTh(w);
  var hd=gel('div','dn-hero dn-'+s);hd.appendChild(gel('b','',s==='f'?'🧕 '+T('Pour les femmes','For women','للنساء'):'🧔 '+T('Pour les hommes','For men','للرجال')));var a=gel('span','ar',s==='f'?'لِلنِّسَاءِ':'لِلرِّجَالِ');a.lang='ar';a.dir='rtl';hd.appendChild(a);w.appendChild(hd);
+ if(DN.on||AUTH.admin)dnCom(w,s);
  function row(x,i){var b=gel('button','dn-les');b.type='button';b.innerHTML='<i></i><span><b></b><small></small></span>';b.querySelector('i').textContent=x[1];b.querySelector('b').textContent=x[2];b.querySelector('small').textContent=x[3];b.onclick=function(){dnLesson(s,i)};return b}
  if(s==='f'){DNL.f.forEach(function(x,i){if(x[0]==='nifas')dnCalc(w);w.appendChild(row(x,i))})}
  else{dnCig(w);var q=gel('div','dn-q','🤲 '+T('« Allah ne change pas l’état d’un peuple tant qu’il ne change pas ce qui est en lui-même. » (13:11)','“Allah does not change the condition of a people until they change what is in themselves.” (13:11)','﴿إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ﴾'));w.appendChild(q);DNL.h.forEach(function(x,i){w.appendChild(row(x,i))})}
- if(DN.on||AUTH.admin){var sp=gel('button','btn fill wide dn-esp','💬 '+(s==='f'?T('Espace privé avec les enseignantes','Private space with the teachers','الفضاء الخاص مع المعلمات'):T('Espace privé avec les enseignants','Private space with the teachers','الفضاء الخاص مع المعلمين')));sp.onclick=function(){dnSpace(s)};w.appendChild(sp)}
  w.appendChild(gel('p','dn-mal','💡 '+T('Selon l’école malikite (Ibn Âshir, Akhdari). En cas de doute, demandez à un imam.','Maliki school. If in doubt, ask an imam.','على المذهب المالكي. عند الشك اسأل إماما.')))}
 function dnLesson(s,i){var x=DNL[s][i];if(!x)return;page(x[1]+' '+x[2],'<div id="dn"></div>');$('pg').dataset.k='dn';$('pgB').onclick=bk(function(){dnLessons(s)});var w=$('dn');dnTh(w);
  x[4].forEach(function(p){var c=gel('div','card dn-sec');c.appendChild(gel('b','',p[0]));c.appendChild(gel('p','dn-tx',p[1]));w.appendChild(c)});
  if(x[0]==='hayd')dnCalc(w);
  w.appendChild(gel('p','dn-mal','💡 '+T('En cas de doute, demandez à un imam ou à une enseignante.','If in doubt, ask an imam or a teacher.','عند الشك اسأل إماما أو معلمة.')))}
+function dnCom(w,s){var c=gel('div','dn-com dn-'+s);var F=s==='f';
+ c.appendChild(gel('b','dn-com-t','💬 '+(F?T('Espace privé avec les enseignantes','Private space with the teachers','الفضاء الخاص مع المعلمات'):T('Espace privé avec les enseignants','Private space with the teachers','الفضاء الخاص مع المعلمين'))));
+ var tr=gel('div','dn-tch');var names=(DN.me&&DN.me.side===s&&DN.me.teachers)||[];
+ for(var i=0;i<3;i++){var t=gel('div','dn-t');t.appendChild(gel('span','dn-ta',F?'👩‍🏫':'👳'));t.appendChild(gel('small','',names[i]?names[i].name:(F?T('Enseignante ','Teacher ','المعلمة ')+(i+1):T('Enseignant ','Teacher ','المعلم ')+(i+1))));tr.appendChild(t)}
+ c.appendChild(tr);
+ var g=gel('div','dn-comb');[['📢',T('Groupe','Group','المجموعة'),T('Leçons, vocaux, vidéos','Lessons, voice, videos','دروس وصوتيات'),0,'dn-esp'],['🔒',T('Privé','Private','خاص'),F?T('Question à une enseignante','Question to a teacher','سؤال للمعلمة'):T('Question à un enseignant','Question to a teacher','سؤال للمعلم'),1,'dn-espp']].forEach(function(x){
+  var b=gel('button',x[4]);b.type='button';b.innerHTML='<i></i><b></b><small></small>';b.querySelector('i').textContent=x[0];b.querySelector('b').textContent=x[1];b.querySelector('small').textContent=x[2];b.onclick=function(){DN.tab=x[3];dnSpace(s)};g.appendChild(b)});
+ c.appendChild(g);c.appendChild(gel('small','dn-com-n','✍️ '+T('Inscription gratuite · nom, selfie, validation par l’administrateur · tout reste privé','Free registration · name, selfie, approved by the admin · everything stays private','تسجيل مجاني · الاسم وصورة · موافقة المسؤول · كل شيء خاص')));w.appendChild(c);
+ if(AUTH.s&&AUTH.on&&!(DN.me&&DN.me.side===s))apiDn('me').then(function(j){DN.me=j;if(j.side===s&&j.teachers&&j.teachers.length)[].forEach.call(tr.querySelectorAll('small'),function(e,i){if(j.teachers[i])e.textContent=j.teachers[i].name})},function(){})}
 /* Calcul des jours (règles / nifâs) */
 function dnCalc(w){var st={};try{st=JSON.parse(localStorage.getItem('defteram_hayd')||'{}')||{}}catch(e){}st.k=st.k||'hab';st.h=+st.h||6;st.d=+st.d||1;
  var c=gel('div','dn-calc');c.appendChild(gel('b','','📅 '+T('Calcul : depuis combien de jours ?','Count: since how many days?','الحساب: منذ كم يوما؟')));
