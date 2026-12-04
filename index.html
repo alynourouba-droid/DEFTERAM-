@@ -992,6 +992,34 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .dn-ib-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;font:inherit;color:var(--ink);cursor:pointer}.dn-ib-row .t{flex:1;min-width:0}.dn-ib-row small{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dn-ib-row em{font-style:normal;font-size:.7rem;color:var(--mute)}.dn-ib-row.new{border-color:#0f6b57;box-shadow:inset 4px 0 0 #0f6b57}
 .dn-rq{display:flex;flex-direction:column;gap:6px}.dn-rq small{display:block;color:var(--mute)}.dn-sf{width:100%;max-width:240px;border-radius:12px}
 .dn-wait{text-align:center}
+/* Diine e Needi : 5 modèles de couleurs */
+.dn-thl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.dn-thb{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);padding:8px;font:inherit;font-weight:700;font-size:.82rem;color:var(--ink);cursor:pointer}.dn-thb i{width:20px;height:20px;border-radius:50%;flex:none}.dn-thb.on{border-color:#0f6b57;box-shadow:0 0 0 2px #0f6b57}
+#dn{--df:#8e2a5c;--df2:#3e0f27;--dh:#0f6b57;--dh2:#06352c;--dg:#e2c071;--dme:#dcf2e7;--dmeI:#06352c;--dbg:transparent;--dpost:var(--surface);border-radius:20px;padding:2px}
+#dn .dn-f{background:linear-gradient(150deg,var(--df),var(--df2))}#dn .dn-h{background:linear-gradient(150deg,var(--dh),var(--dh2))}#dn .dn-card{border-color:var(--dg)}
+#dn .dn-m.me{background:var(--dme);color:var(--dmeI)}#dn .dn-post{background:var(--dpost)}#dn .dn-ib.dn-go{background:var(--dh);border-color:var(--dh)}
+#dn .dn-tabs button.on{background:var(--dh);border-color:var(--dh);color:#fff}#dn .dn-av{border-color:var(--dg)}
+#dn{padding:12px;margin:0 -4px;border-radius:24px}
+#dn.dnth-1{background:linear-gradient(180deg,#fbeaf1,#fff6ef 60%);border:1.5px solid #e9b9cd}
+#dn.dnth-1 .note{color:#7a3a57}
+#dn.dnth-1 .dn-comp{background:#fdf2f3}#dn.dnth-2 .dn-comp{background:#f1f9f2}#dn.dnth-3 .dn-comp{background:#0f1533}#dn.dnth-4 .dn-comp{background:#f8ecd8}#dn.dnth-5 .dn-comp{background:#f6f2ff}
+#dn.dnth-2{background:linear-gradient(180deg,#e3f4ec,#f7fbf3 60%);border:2px solid #d9a441;box-shadow:inset 0 0 0 4px #fff}
+#dn.dnth-2 .note{color:#1f5c47}
+#dn.dnth-3{background:radial-gradient(circle at 15% 8%,rgba(255,226,154,.5) 0 1.5px,transparent 2.5px),radial-gradient(circle at 70% 4%,rgba(255,226,154,.6) 0 1.5px,transparent 2.5px),radial-gradient(circle at 88% 22%,rgba(255,226,154,.4) 0 1px,transparent 2px),linear-gradient(180deg,#141c3f,#0b1028 70%);border:1.5px solid #d4a64a;color:#eef0ff}
+#dn.dnth-3 .note,#dn.dnth-3 .dn-th-h{color:#c9cff2}#dn.dnth-3 .dn-post,#dn.dnth-3 .dn-m.th,#dn.dnth-3 .card{background:#1d2650;color:#eef0ff;border-color:#3a4680}#dn.dnth-3 .dn-ph small,#dn.dnth-3 .dn-m small{color:#a9b0d8}#dn.dnth-3 .dn-m b{color:#f4d58d}
+#dn.dnth-3 .dn-tabs button{background:#1d2650;color:#eef0ff;border-color:#3a4680}#dn.dnth-3 .dn-tabs button.on{background:#d4a64a;color:#141c3f;border-color:#d4a64a}#dn.dnth-3 .dn-ib{background:#1d2650;color:#fff;border-color:#3a4680}#dn.dnth-3 .dn-ib.dn-go{background:#d4a64a;color:#141c3f}#dn.dnth-3 textarea,#dn.dnth-3 input{background:#0f1533;color:#fff;border-color:#3a4680}#dn.dnth-3 .btn{background:#1d2650;color:#f4d58d;border-color:#d4a64a}
+#dn.dnth-4{background:repeating-linear-gradient(45deg,rgba(160,82,45,.05) 0 12px,transparent 12px 24px),linear-gradient(180deg,#f6e6cc,#fbf3e6 60%);border:2px solid #c9a063}
+#dn.dnth-4 .note{color:#6b3a1c}#dn.dnth-4 .dn-tabs button.on{background:#7a4320;border-color:#7a4320}
+#dn.dnth-5{background:linear-gradient(160deg,#efe7ff,#f9f6ff 45%,#e7f6f4);border:0;box-shadow:0 10px 30px rgba(75,45,122,.15)}
+#dn.dnth-5 .note{color:#4b2d7a}#dn.dnth-5 .dn-tabs button{border:0;background:#fff;box-shadow:0 3px 10px rgba(75,45,122,.12)}#dn.dnth-5 .dn-tabs button.on{background:linear-gradient(135deg,#9b6fc9,#2f8f8a)}#dn.dnth-5 .btn{border-radius:999px}
+#dn.dnth-2{--df:#b0446b;--df2:#5c1631;--dh:#0b7a5f;--dh2:#033d2f;--dg:#d9a441;--dme:#d4f0e4;--dpost:#fbfff9}
+#dn.dnth-2 .dn-card{box-shadow:0 0 0 3px #fff,0 10px 22px rgba(3,61,47,.35)}#dn.dnth-2 .dn-post{border-left:5px solid #0b7a5f}
+#dn.dnth-3{--df:#6a3a8c;--df2:#1b1240;--dh:#1e2a5a;--dh2:#0a0f2a;--dg:#d4a64a;--dme:#e3e8ff;--dmeI:#1b1240;--dpost:#1d2650}
+#dn.dnth-3 .dn-card{background-image:radial-gradient(circle at 80% 15%,rgba(255,226,154,.35) 0 2px,transparent 3px),radial-gradient(circle at 60% 40%,rgba(255,226,154,.3) 0 1.5px,transparent 2.5px),linear-gradient(150deg,var(--c1,var(--df)),var(--df2))}#dn.dnth-3 .dn-h{background-image:radial-gradient(circle at 80% 15%,rgba(255,226,154,.35) 0 2px,transparent 3px),linear-gradient(150deg,var(--dh),var(--dh2))}
+#dn.dnth-3 .dn-post{border:1.5px solid #d4a64a}
+#dn.dnth-4{--df:#a0522d;--df2:#4a2310;--dh:#3f7a5a;--dh2:#1c3a2a;--dg:#c9a063;--dme:#f3e3c8;--dmeI:#4a2310;--dpost:#fffaf2}
+#dn.dnth-4 .dn-card{border-radius:26px 26px 8px 8px}#dn.dnth-4 .dn-post{border-color:#c9a063;border-radius:8px 22px 22px 22px}
+#dn.dnth-5{--df:#9b6fc9;--df2:#4b2d7a;--dh:#2f8f8a;--dh2:#155450;--dg:#e8d6ff;--dme:#ece4ff;--dmeI:#3a2466;--dpost:#ffffff}
+#dn.dnth-5 .dn-card{border-width:0;box-shadow:0 14px 30px rgba(75,45,122,.3)}#dn.dnth-5 .dn-post{border:0;box-shadow:0 6px 18px rgba(75,45,122,.12);border-radius:22px}#dn.dnth-5 .dn-m{border-radius:22px}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
 #pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
@@ -3389,8 +3417,10 @@ function profileCard(g){var p=AUTH.profile||{},u=AUTH.s.user,meU=u.email||u.name
 var EDITS={},EDT={on:false};try{EDITS=JSON.parse(localStorage.getItem('defteram_edits')||'{}')||{}}catch(e){}
 function bookById(id){return all().filter(function(z){return z.id===id})[0]}
 /* ===== Diine e Needi : espace privé des femmes et des hommes ===== */
-var DN={me:null,timer:null,tab:0,on:load('defteram_dnon')===1};
-function dnStatus(cb){if(!/^https?:/.test(location.protocol)||!window.fetch)return;fetch('api/dn?a=status',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var was=DN.on;DN.on=!!j.on;save('defteram_dnon',DN.on?1:0);if(was!==DN.on&&cb)cb()}).catch(function(){})}
+var DN={me:null,timer:null,tab:0,on:load('defteram_dnon')===1,th:+load('defteram_dnth')||1};
+var DNTH=[['Rose et or','#8e2a5c','#0f6b57'],['Émeraude','#0f6b57','#c58a2a'],['Nuit étoilée','#1e2a5a','#d4a64a'],['Sable et cacao','#7a4320','#3f7a5a'],['Lavande','#6b4fa0','#2f8f8a']];
+function dnTh(w){if(w)w.className=(w.className||'').replace(/\s*dnth-\d/g,'')+' dnth-'+DN.th}
+function dnStatus(cb){if(!/^https?:/.test(location.protocol)||!window.fetch)return;fetch('api/dn?a=status',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var was=DN.on,wt=DN.th;DN.on=!!j.on;DN.th=+j.th||1;save('defteram_dnon',DN.on?1:0);save('defteram_dnth',DN.th);if((was!==DN.on||wt!==DN.th)&&cb)cb()}).catch(function(){})}
 function apiDn(a,o){o=o||{};var h={};if(AUTH.s&&AUTH.s.tk)h.Authorization='Bearer '+AUTH.s.tk;if(o.body)h['Content-Type']='application/json';
  return fetch('api/dn?a='+a+(o.q||''),{method:o.body?'POST':'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){var er=new Error((j&&j.error)||('HTTP '+r.status));er.code=(j&&j.error)||String(r.status);throw er}return j})})}
 function dnStop(){if(DN.timer){clearInterval(DN.timer);DN.timer=null}}
@@ -3450,7 +3480,7 @@ function dnPost(p,canDel,s,re){var d=gel('div','dn-post');var h=gel('div','dn-ph
  if(canDel){var x=gel('button','dn-del','🗑');x.type='button';x.setAttribute('aria-label',T('Supprimer','Delete','حذف'));x.onclick=function(){if(confirm(T('Supprimer cette publication ?','Delete this post?','حذف هذا المنشور؟')))apiDn('delpost',{body:{s:s,i:p.i}}).then(re,function(e){toast(dnErr(e))})};h.appendChild(x)}
  d.appendChild(h);if(p.text)d.appendChild(gel('div','dn-tx',p.text));(p.media||[]).forEach(function(x){d.appendChild(dnMedia(x))});return d}
 /* Page d'accueil Diine e Needi */
-function dnPage(){dnStop();if(!DN.on&&!AUTH.admin){toast(T('Cet espace n’est pas encore ouvert.','This space is not open yet.','هذا الفضاء غير مفتوح بعد.'));home();show('home');return}page('📜 Diine e Needi','<div id="dn"></div>');$('pg').dataset.k='dn';var w=$('dn');
+function dnPage(){dnStop();if(!DN.on&&!AUTH.admin){toast(T('Cet espace n’est pas encore ouvert.','This space is not open yet.','هذا الفضاء غير مفتوح بعد.'));home();show('home');return}page('📜 Diine e Needi','<div id="dn"></div>');$('pg').dataset.k='dn';var w=$('dn');dnTh(w);
  w.appendChild(gel('p','note',T('Le bon chemin vers Allah, pour les femmes et pour les hommes : leçons, conseils et questions avec des enseignant(e)s, dans un espace privé.','The right path to Allah, for women and men: lessons, advice and questions with teachers, in a private space.','الطريق إلى الله للنساء والرجال: دروس ونصائح وأسئلة مع المدرّسين في فضاء خاص.')));
  var g=gel('div','dn-cards');[['f','🧕',T('Pour les femmes','For women','للنساء'),'لِلنِّسَاءِ','Debbo · Jigéen'],['h','🧔',T('Pour les hommes','For men','للرجال'),'لِلرِّجَالِ','Gorko · Góor']].forEach(function(x){
   var b=gel('button','dn-card dn-'+x[0]);b.type='button';b.innerHTML='<span class="e"></span><b class="ar" lang="ar" dir="rtl"></b><strong></strong><small></small>';b.querySelector('.e').textContent=x[1];b.querySelector('b').textContent=x[3];b.querySelector('strong').textContent=x[2];b.querySelector('small').textContent=x[4];
@@ -3458,7 +3488,7 @@ function dnPage(){dnStop();if(!DN.on&&!AUTH.admin){toast(T('Cet espace n’est p
  var sp=gel('button','btn wide dn-don','💚 '+T('Soutenir les enseignant(e)s · même 100 F ou 200 F','Support the teachers · even 100 F or 200 F','ادعم المدرّسين ولو بمئة فرنك'));sp.onclick=support;w.appendChild(sp);
  w.appendChild(gel('p','note',T('Tout est gratuit. Les dons (Wave, Orange Money) aident les enseignant(e)s à continuer leur travail.','Everything is free. Donations help the teachers continue their work.','كل شيء مجاني، والتبرعات تساعد المدرّسين.')));
  if(AUTH.admin){var ad=gel('button','btn wide','🛠️ '+T('Administration de Diine e Needi','Diine e Needi admin','إدارة الدين والأدب'));ad.onclick=function(){ADM.tab='dn';admin()};w.appendChild(ad)}}
-function dnSpace(s){dnStop();page(s==='f'?'🧕 '+T('Pour les femmes','For women','للنساء'):'🧔 '+T('Pour les hommes','For men','للرجال'),'<div id="dn"></div>');$('pg').dataset.k='dn';$('pgB').onclick=bk(dnPage);var w=$('dn');
+function dnSpace(s){dnStop();page(s==='f'?'🧕 '+T('Pour les femmes','For women','للنساء'):'🧔 '+T('Pour les hommes','For men','للرجال'),'<div id="dn"></div>');$('pg').dataset.k='dn';$('pgB').onclick=bk(dnPage);var w=$('dn');dnTh(w);
  if(!AUTH.on){w.appendChild(gel('p','note',T('Le serveur n’est pas joignable. Vérifie ta connexion.','Server unreachable.','الخادم غير متاح.')));return}
  if(!AUTH.s){var c=gel('div','card');c.appendChild(gel('p','',T('Pour entrer dans cet espace privé, crée d’abord ton compte DEFTERAM ou connecte-toi.','To enter this private space, first create your DEFTERAM account or sign in.','أنشئ حسابك أو سجّل الدخول أولا.')));var b=gel('button','btn fill wide','👤 '+T('Connexion / inscription','Sign in / sign up','الدخول'));b.onclick=account;c.appendChild(b);w.appendChild(c);return}
  w.appendChild(gel('p','note','…'));
@@ -3518,7 +3548,9 @@ function dnStaff(w,s,isAdm){w.appendChild(gel('p','note',isAdm?'🛠️ '+T('Tu 
 function adminDn(box){box.innerHTML='';var d=gel('div');box.appendChild(d);
  d.appendChild(gel('p','note','🔒 '+T('Données privées : ne les partage avec personne.','Private data: share it with no one.','بيانات خاصة.')));
  var sw=gel('div','card dn-sw');var lb=gel('b','',DN.on?'🟢 '+T('Diine e Needi est ACTIVÉ : tout le monde le voit.','Diine e Needi is ON.','مفعّل'):'🔴 '+T('Diine e Needi est DÉSACTIVÉ : caché pour tout le monde (sauf vous).','Diine e Needi is OFF.','متوقف'));sw.appendChild(lb);
- var tg=gel('button','btn wide '+(DN.on?'danger':'fill'),DN.on?'⏸ '+T('Désactiver','Turn off','إيقاف'):'▶ '+T('Activer','Turn on','تفعيل'));tg.onclick=function(){tg.disabled=true;apiDn('toggle',{body:{on:!DN.on}}).then(function(j){DN.on=j.on;save('defteram_dnon',DN.on?1:0);toast(DN.on?'🟢 Activé':'🔴 Désactivé');adminDn(box)},function(e){tg.disabled=false;toast(dnErr(e))})};sw.appendChild(tg);d.appendChild(sw);
+ var tg=gel('button','btn wide '+(DN.on?'danger':'fill'),DN.on?'⏸ '+T('Désactiver','Turn off','إيقاف'):'▶ '+T('Activer','Turn on','تفعيل'));tg.onclick=function(){tg.disabled=true;apiDn('toggle',{body:{on:!DN.on}}).then(function(j){DN.on=j.on;save('defteram_dnon',DN.on?1:0);toast(DN.on?'🟢 Activé':'🔴 Désactivé');adminDn(box)},function(e){tg.disabled=false;toast(dnErr(e))})};sw.appendChild(tg);
+ var tl=gel('b','','🎨 '+T('Modèle de couleurs','Colour model','نموذج الألوان'));tl.style.cssText='display:block;margin-top:12px';sw.appendChild(tl);var tw=gel('div','dn-thl');DNTH.forEach(function(x,i){var b=gel('button','dn-thb'+(DN.th===i+1?' on':''));b.type='button';b.innerHTML='<i></i><i></i><span></span>';b.querySelectorAll('i')[0].style.background=x[1];b.querySelectorAll('i')[1].style.background=x[2];b.querySelector('span').textContent=(i+1)+'. '+x[0];b.onclick=function(){apiDn('theme',{body:{th:i+1}}).then(function(j){DN.th=j.th;save('defteram_dnth',DN.th);toast('🎨 '+x[0]);adminDn(box)},function(e){toast(dnErr(e))})};tw.appendChild(b)});sw.appendChild(tw);
+ var pv=gel('button','btn wide','👁️ '+T('Voir l’espace','Preview the space','عرض الفضاء'));pv.onclick=dnPage;sw.appendChild(pv);d.appendChild(sw);
  var t=gel('div','tabs2');var area=gel('div');[['req','📝 Demandes'],['tch','👩‍🏫 Enseignant(e)s'],['msg','💬 Conversations'],['mem','👥 Membres'],['f','🧕 Espace femmes'],['h','🧔 Espace hommes']].forEach(function(x){var b=gel('button',ADM.dn===x[0]?'on':'',x[1]);b.type='button';b.onclick=function(){ADM.dn=x[0];adminDn(box)};t.appendChild(b)});
  d.appendChild(t);d.appendChild(area);var k=ADM.dn||'req';
  if(k==='f'||k==='h'){dnSpace(k);return}

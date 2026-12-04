@@ -70,7 +70,7 @@ module.exports = async (req, res) => {
       return res.end(buf);
     }
 
-    if (a === 'status') { const [on] = await redis(c, [['GET', D + 'on']]); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20'); return send(200, { on: on === '1' }); }
+    if (a === 'status') { const [on, th] = await redis(c, [['GET', D + 'on'], ['GET', D + 'th']]); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20'); return send(200, { on: on === '1', th: +th || 1 }); }
     const hm = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
     if (!hm) return send(401, { error: 'not_signed_in' });
     const [me, admin, onv] = await redis(c, [['GET', P + 'sess:' + sha(hm[1])], ['GET', P + 'admin'], ['GET', D + 'on']]);
@@ -275,6 +275,7 @@ module.exports = async (req, res) => {
     }
 
     if (!isAdmin) return send(403, { error: 'not_admin' });
+    if (a === 'theme') { const n = Math.round(+b.th); if (!(n >= 1 && n <= 5)) return send(400, { error: 'bad_theme' }); await redis(c, [['SET', D + 'th', String(n)]]); return send(200, { ok: true, th: n }); }
     if (a === 'toggle') { await redis(c, [['SET', D + 'on', b.on ? '1' : '0']]); return send(200, { ok: true, on: !!b.on }); }
     if (a === 'decide') {
       const u = String(b.u || '');
