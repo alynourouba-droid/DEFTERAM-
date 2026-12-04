@@ -1438,7 +1438,7 @@ TT.lw={fr:'Woudou · les ablutions',en:'Wudu · ablutions',ff:'Wuduu',wo:'Woudou
 var NAME={fav:null,tivaouane:{ar:'مكتبة تيواون',fr:'Bibliothèque de Tivaouane',en:'Tivaouane library',ff:'Defterdu Tivaouane',wo:'Bibliotek Tivaouane'},fassgounass:{ar:'مكتبة فاس غناس',fr:'Bibliothèque de Fass Gounass',en:'Fass Gounass library',ff:'Defterdu Fass Gounass',wo:'Bibliotek Fass Gounass'}};G.forEach(function(g){g.i.forEach(function(c){NAME[c[0]]=c[2]})});
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNCK.indexOf(k)>-1&&window.syncSoon)syncSoon()}
 function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
-var SYNCK=['defteram_custom','defteram_fav','defteram_prof','defteram_page','defteram_lang','defteram_tash'];
+var SYNCK=['defteram_custom','defteram_fav','defteram_prof','defteram_page','defteram_lang'];
 function toast(x){var e=$('toast');e.textContent=x;e.classList.remove('hide');setTimeout(function(){e.classList.add('hide')},1800)}
 function show(v){if(typeof qStop==='function'&&QR.au)qStop();view=v;document.body.classList.remove('inchat');if(v!=='reader'&&typeof stopAudio==='function')stopAudio();['home','cat','reader','zikr','form','mushaf','pg'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
  var m=v==='cat'&&cat==='fav'?'fav':v==='zikr'?'zikr':v==='home'?'home':(v==='pg'&&$('pg').dataset.k==='acc')?'acc':(v==='pg'&&/^(gd|g1)$/.test($('pg').dataset.k))?'gd':'';
@@ -1997,7 +1997,7 @@ function openBook(b){
  $('fav').textContent=favs.indexOf(b.id)>-1?'♥':'♡';show('reader');nav('');libAv(b);audioBar(b);$('edt').classList.toggle('hide',!(AUTH.editor&&(b.bayts||isJv(b))&&!/^c\d/.test(b.id)));$('edt').classList.toggle('fill',EDT.on);if(FND.id!==b.id){EDT.on=false;$('edt').classList.remove('fill');FND.on=false;FND.q='';FND.i=0;FND.id=b.id}findRun(false)
 }
 
-var tash=true;try{tash=localStorage.getItem('defteram_tash')!=='0'}catch(e){}
+var tash=true;try{localStorage.removeItem('defteram_tash')}catch(e){}
 function noTash(s){return s.replace(/[ً-ْٰ]/g,'')}
 /* ===== Recherche dans le texte ouvert (poème, douao…) : sans tenir compte des harakat ni des accents ===== */
 var FND={on:false,q:'',marks:[],i:0};
@@ -2068,7 +2068,7 @@ function renderPoem(b,box){
  if(b.post){box.appendChild(fasl(b.post.t,'faslP'));if(b.post.n)box.appendChild(el('p','pm-note',b.post.n));b.post.v.forEach(function(v){box.appendChild(bayt(v,0,'pre'))})}
  box.appendChild(el('div','pm-end',tx(b.end)))}
 $('lat').onclick=function(){LAT=!LAT;save('defteram_lat',LAT?1:0);toast(LAT?T('Prononciation affichée','Pronunciation shown','إظهار النطق'):T('Prononciation cachée','Pronunciation hidden','إخفاء النطق'));var y=scrollY;openBook(cur);requestAnimationFrame(function(){scrollTo(0,y)})};
-$('tk').onclick=function(){tash=!tash;try{localStorage.setItem('defteram_tash',tash?'1':'0')}catch(e){}if(window.syncSoon)syncSoon();openBook(cur)};
+$('tk').onclick=function(){tash=!tash;var y=scrollY;openBook(cur);requestAnimationFrame(function(){scrollTo(0,y)})};
 $('cp').onclick=function(){function L(v){return v.map(function(h){return tash?h:noTash(h)}).join('  ...  ')}var secs=cur.secs||[],si=0,o=[cur.bsm,''];
  (cur.pre||[]).forEach(function(v){o.push(L(v))});if(cur.chorus)o.push('',L(cur.chorus),'');
  cur.bayts.forEach(function(v,i){while(si<secs.length&&secs[si][0]===i+1){o.push('','— '+secs[si][1]+' —');si++}o.push(L(v))});
