@@ -1708,9 +1708,9 @@ var HPG=1;try{HPG=+sessionStorage.getItem('defteram_hpg')||1}catch(e){}
 function homePages(){var g=$('groups'),m=(GTH&&GTH.g)||'';[].forEach.call(document.querySelectorAll('.hp2c>*'),function(e){if(e._hpP)e._hpP.appendChild(e)});var old=document.querySelectorAll('.hpt,.hpd,.hp2h,.hp2c');[].forEach.call(old,function(e){e.remove()});
  [].forEach.call(g.children,function(e){e.classList.remove('hp-off');e.removeAttribute('data-hp')});
  if(!/^[ABC]$/.test(m))return;
- // répartir les blocs : page 2 = Sariha, Coran et prières, Poèmes et Anashid (Wird), Apprendre l'arabe, Diine e Needi
- var cur=1;[].slice.call(g.children).forEach(function(e){if(e.classList.contains('srh')||/srh/.test(e.className))cur=2;else if(e.tagName==='H2')cur=/Biblioth|guides|مكتبات/i.test(e.textContent)?1:2;e.dataset.hp=String(cur)});
- var p2=[];[].forEach.call(g.querySelectorAll('.lbs-al,.lbs-dn'),function(e){p2.push(e)});
+ // répartir les blocs : page 1 = guides, Sariha, Apprendre l'arabe ; page 2 = Diine e Needi, Coran et prières, Poèmes et Anashid
+ var cur=1;[].slice.call(g.children).forEach(function(e){if(e.classList.contains('srh')||/srh/.test(e.className))cur=1;else if(e.tagName==='H2')cur=/Biblioth|guides|مكتبات|Sariha|صريحة/i.test(e.textContent)?1:2;e.dataset.hp=String(cur)});
+ var p2=[];[].forEach.call(g.querySelectorAll('.lbs-dn'),function(e){p2.push(e)});
  var tb=document.createElement('div');tb.className='hpt hpt-'+m;tb.setAttribute('role','tablist');
  var L=[[T('Accueil','Home','الرئيسية'),'🏠','الرَّئِيسِيَّةُ'],['Diine e Needi','📜','الدِّينُ وَالْأَدَبُ']];
  L.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.className='hpb hpb'+(i+1);
