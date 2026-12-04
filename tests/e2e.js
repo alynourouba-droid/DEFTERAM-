@@ -502,6 +502,11 @@ function mockSupabase(state){
     const cm=await b.newContext({serviceWorkers:'block'}), pm=await newPage(cm,{name:'dn-membre',allowErr:true,allow404:true}); await up(pm,'aissa.ba');
     const ct=await b.newContext({serviceWorkers:'block'}), pt=await newPage(ct,{name:'dn-ens',allowErr:true,allow404:true}); await up(pt,'oustaza.m');
     const ch=await b.newContext({serviceWorkers:'block'}), ph=await newPage(ch,{name:'dn-homme',allowErr:true,allow404:true}); await up(ph,'moussa.d');
+    let r0=await N(pm,'register',{s:'f'}); ok(r0.err==='closed', 'désactivé : l’espace est fermé');
+    r0=await N(pm,'toggle',{on:true}); ok(r0.err==='closed'||r0.err==='not_admin', 'seul l’administrateur active l’espace');
+    r0=await N(pa,'toggle',{on:true}); ok(r0.ok && REDIS['defteram:dn:on']==='1', 'administrateur : active Diine e Needi');
+    await pm.evaluate(()=>localStorage.setItem('defteram_dnon','1')); await pm.goto(BASE+'#/'); await pm.reload(); await pm.waitForTimeout(1200);
+    ok(await pm.isVisible('.lbs-dn'), 'activé : la bannière Diine e Needi apparaît sur l’accueil');
     await pm.goto(BASE+'#/p/diine'); await pm.waitForTimeout(400); await pm.click('.dn-card.dn-f'); await pm.waitForTimeout(700);
     ok(await pm.isVisible('.dn-reg'), 'Diine e Needi : formulaire d’inscription (femmes)');
     let r=await N(pm,'register',{s:'f',name:'Aïssatou Ba',disp:'Aïssatou',contact:'770000000',age:true,consent:false,selfie:SELF}); ok(r.err==='consent', 'inscription : les deux cases sont obligatoires');

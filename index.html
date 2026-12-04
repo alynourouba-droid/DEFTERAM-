@@ -1796,7 +1796,7 @@ function libBanners(g){var B=[
  var db=document.createElement('button');db.type='button';db.className='lbs lbs-dn';db.style.setProperty('--c','#6b2346');
  db.innerHTML='<i class="lbs-ic">📜</i><span class="lbs-tx"><b class="ar" lang="ar" dir="rtl">الدِّينُ وَالْأَدَبُ</b><span></span><small></small></span>';
  db.querySelector('.lbs-tx span').textContent='Diine e Needi';db.querySelector('small').textContent=T('Femmes · Hommes · leçons et conseils','Women · Men · lessons and advice','النساء · الرجال · دروس ونصائح');
- db.onclick=dnPage;sm.appendChild(db);
+ db.onclick=dnPage;if(DN.on||AUTH.admin){if(!DN.on)db.querySelector('small').textContent='🔒 '+T('Désactivé · visible seulement par l’administrateur','Off · visible to the admin only','متوقف');sm.appendChild(db)}
  var ab=document.createElement('button');ab.type='button';ab.className='lbs lbs-al';ab.style.setProperty('--c','#1e2a78');
  ab.innerHTML='<i class="lbs-ic">🖐️</i><span class="lbs-tx"><b class="ar" lang="ar" dir="rtl">تَعَلَّمِ الْعَرَبِيَّةَ</b><span></span><small></small></span>';
  ab.querySelector('.lbs-tx span').textContent=T('Apprendre l’arabe','Learn Arabic','تعلم العربية');ab.querySelector('small').textContent=ALS.length+' '+T('leçons','lessons','دروس');
@@ -3389,12 +3389,13 @@ function profileCard(g){var p=AUTH.profile||{},u=AUTH.s.user,meU=u.email||u.name
 var EDITS={},EDT={on:false};try{EDITS=JSON.parse(localStorage.getItem('defteram_edits')||'{}')||{}}catch(e){}
 function bookById(id){return all().filter(function(z){return z.id===id})[0]}
 /* ===== Diine e Needi : espace privé des femmes et des hommes ===== */
-var DN={me:null,timer:null,tab:0};
+var DN={me:null,timer:null,tab:0,on:load('defteram_dnon')===1};
+function dnStatus(cb){if(!/^https?:/.test(location.protocol)||!window.fetch)return;fetch('api/dn?a=status',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var was=DN.on;DN.on=!!j.on;save('defteram_dnon',DN.on?1:0);if(was!==DN.on&&cb)cb()}).catch(function(){})}
 function apiDn(a,o){o=o||{};var h={};if(AUTH.s&&AUTH.s.tk)h.Authorization='Bearer '+AUTH.s.tk;if(o.body)h['Content-Type']='application/json';
  return fetch('api/dn?a='+a+(o.q||''),{method:o.body?'POST':'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){var er=new Error((j&&j.error)||('HTTP '+r.status));er.code=(j&&j.error)||String(r.status);throw er}return j})})}
 function dnStop(){if(DN.timer){clearInterval(DN.timer);DN.timer=null}}
 function dnSide(s){return s==='f'?T('Femmes','Women','النساء'):T('Hommes','Men','الرجال')}
-function dnErr(e){var c=e&&e.code;return c==='not_signed_in'?T('Connecte-toi d’abord.','Sign in first.','سجّل الدخول أولا.'):c==='too_large'?T('Fichier trop lourd.','File too large.','الملف كبير جدا.'):c==='bad_type'?T('Ce type de fichier n’est pas accepté.','File type not accepted.','نوع الملف غير مقبول.'):c==='rate_limit'?T('Trop d’envois, attends un peu.','Too many messages, wait a little.','انتظر قليلا.'):c==='bad_selfie'?T('Ajoute ton selfie.','Add your selfie.','أضف صورتك.'):c==='missing'?T('Remplis toutes les cases.','Fill in every field.','املأ كل الخانات.'):c==='consent'?T('Coche les deux cases.','Tick both boxes.','ضع العلامتين.'):c==='no_user'?T('Ce compte n’existe pas.','This account does not exist.','هذا الحساب غير موجود.'):c==='max3'?T('3 au maximum de chaque côté.','3 at most on each side.','ثلاثة على الأكثر.'):c==='other_side'?T('Déjà enseignant(e) de l’autre côté.','Already teaching on the other side.','مدرّس في الجهة الأخرى.'):T('Erreur : ','Error: ','خطأ: ')+(c||'')}
+function dnErr(e){var c=e&&e.code;return c==='closed'?T('Cet espace n’est pas encore ouvert.','This space is not open yet.','هذا الفضاء غير مفتوح بعد.'):c==='not_signed_in'?T('Connecte-toi d’abord.','Sign in first.','سجّل الدخول أولا.'):c==='too_large'?T('Fichier trop lourd.','File too large.','الملف كبير جدا.'):c==='bad_type'?T('Ce type de fichier n’est pas accepté.','File type not accepted.','نوع الملف غير مقبول.'):c==='rate_limit'?T('Trop d’envois, attends un peu.','Too many messages, wait a little.','انتظر قليلا.'):c==='bad_selfie'?T('Ajoute ton selfie.','Add your selfie.','أضف صورتك.'):c==='missing'?T('Remplis toutes les cases.','Fill in every field.','املأ كل الخانات.'):c==='consent'?T('Coche les deux cases.','Tick both boxes.','ضع العلامتين.'):c==='no_user'?T('Ce compte n’existe pas.','This account does not exist.','هذا الحساب غير موجود.'):c==='max3'?T('3 au maximum de chaque côté.','3 at most on each side.','ثلاثة على الأكثر.'):c==='other_side'?T('Déjà enseignant(e) de l’autre côté.','Already teaching on the other side.','مدرّس في الجهة الأخرى.'):T('Erreur : ','Error: ','خطأ: ')+(c||'')}
 function dnB64(buf){var s='',u=new Uint8Array(buf);for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function dnRead(bl){return bl.arrayBuffer?bl.arrayBuffer():new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsArrayBuffer(bl)})}
 function dnImg(file,max,q){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,max/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(function(b){b?ok(b):no(new Error('img'))},'image/jpeg',q||.8)};im.onerror=function(){no(new Error('img'))};im.src=u})}
@@ -3449,7 +3450,7 @@ function dnPost(p,canDel,s,re){var d=gel('div','dn-post');var h=gel('div','dn-ph
  if(canDel){var x=gel('button','dn-del','🗑');x.type='button';x.setAttribute('aria-label',T('Supprimer','Delete','حذف'));x.onclick=function(){if(confirm(T('Supprimer cette publication ?','Delete this post?','حذف هذا المنشور؟')))apiDn('delpost',{body:{s:s,i:p.i}}).then(re,function(e){toast(dnErr(e))})};h.appendChild(x)}
  d.appendChild(h);if(p.text)d.appendChild(gel('div','dn-tx',p.text));(p.media||[]).forEach(function(x){d.appendChild(dnMedia(x))});return d}
 /* Page d'accueil Diine e Needi */
-function dnPage(){dnStop();page('📜 Diine e Needi','<div id="dn"></div>');$('pg').dataset.k='dn';var w=$('dn');
+function dnPage(){dnStop();if(!DN.on&&!AUTH.admin){toast(T('Cet espace n’est pas encore ouvert.','This space is not open yet.','هذا الفضاء غير مفتوح بعد.'));home();show('home');return}page('📜 Diine e Needi','<div id="dn"></div>');$('pg').dataset.k='dn';var w=$('dn');
  w.appendChild(gel('p','note',T('Le bon chemin vers Allah, pour les femmes et pour les hommes : leçons, conseils et questions avec des enseignant(e)s, dans un espace privé.','The right path to Allah, for women and men: lessons, advice and questions with teachers, in a private space.','الطريق إلى الله للنساء والرجال: دروس ونصائح وأسئلة مع المدرّسين في فضاء خاص.')));
  var g=gel('div','dn-cards');[['f','🧕',T('Pour les femmes','For women','للنساء'),'لِلنِّسَاءِ','Debbo · Jigéen'],['h','🧔',T('Pour les hommes','For men','للرجال'),'لِلرِّجَالِ','Gorko · Góor']].forEach(function(x){
   var b=gel('button','dn-card dn-'+x[0]);b.type='button';b.innerHTML='<span class="e"></span><b class="ar" lang="ar" dir="rtl"></b><strong></strong><small></small>';b.querySelector('.e').textContent=x[1];b.querySelector('b').textContent=x[3];b.querySelector('strong').textContent=x[2];b.querySelector('small').textContent=x[4];
@@ -3516,6 +3517,8 @@ function dnStaff(w,s,isAdm){w.appendChild(gel('p','note',isAdm?'🛠️ '+T('Tu 
 /* Onglet d'administration */
 function adminDn(box){box.innerHTML='';var d=gel('div');box.appendChild(d);
  d.appendChild(gel('p','note','🔒 '+T('Données privées : ne les partage avec personne.','Private data: share it with no one.','بيانات خاصة.')));
+ var sw=gel('div','card dn-sw');var lb=gel('b','',DN.on?'🟢 '+T('Diine e Needi est ACTIVÉ : tout le monde le voit.','Diine e Needi is ON.','مفعّل'):'🔴 '+T('Diine e Needi est DÉSACTIVÉ : caché pour tout le monde (sauf vous).','Diine e Needi is OFF.','متوقف'));sw.appendChild(lb);
+ var tg=gel('button','btn wide '+(DN.on?'danger':'fill'),DN.on?'⏸ '+T('Désactiver','Turn off','إيقاف'):'▶ '+T('Activer','Turn on','تفعيل'));tg.onclick=function(){tg.disabled=true;apiDn('toggle',{body:{on:!DN.on}}).then(function(j){DN.on=j.on;save('defteram_dnon',DN.on?1:0);toast(DN.on?'🟢 Activé':'🔴 Désactivé');adminDn(box)},function(e){tg.disabled=false;toast(dnErr(e))})};sw.appendChild(tg);d.appendChild(sw);
  var t=gel('div','tabs2');var area=gel('div');[['req','📝 Demandes'],['tch','👩‍🏫 Enseignant(e)s'],['msg','💬 Conversations'],['mem','👥 Membres'],['f','🧕 Espace femmes'],['h','🧔 Espace hommes']].forEach(function(x){var b=gel('button',ADM.dn===x[0]?'on':'',x[1]);b.type='button';b.onclick=function(){ADM.dn=x[0];adminDn(box)};t.appendChild(b)});
  d.appendChild(t);d.appendChild(area);var k=ADM.dn||'req';
  if(k==='f'||k==='h'){dnSpace(k);return}
@@ -3844,6 +3847,7 @@ $('logoS').innerHTML=logo(32);$('logoH').innerHTML=logo(76);gThemeApply(GTH);gTh
 setLang();home();nav('home');
 if(!hasLang)sheet();
 try{welcome()}catch(e){}
+dnStatus(function(){if(view==='home')home()});
 loadAud(function(){refreshAudBar();if(view==='pg'&&$('pg').dataset.k==='al2'&&AL.L&&AL.tab<2)alGo(AL.tab)});
 applyEdits();loadEdits(function(){if(view==='reader'&&cur&&(cur.bayts||isJv(cur)))reopenKeep()});
 requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('ready')})});

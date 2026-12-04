@@ -16,6 +16,7 @@
 //   GET  ?a=inbox                               → conversations (enseignant(e) : son côté · administrateur : tout)
 //   POST ?a=mbegin { mime, size, scope } → { id, chunk, n } · ?a=mchunk { id, i, data } · ?a=mfin { id }
 //   GET  ?a=m&id=                               → le fichier (lien secret, en-têtes Range acceptés)
+// Public : GET ?a=status → { on } (l'administrateur active ou désactive l'espace : POST ?a=toggle { on })
 // Administrateur :
 //   GET  ?a=reqs                                → demandes en attente (avec selfie)
 //   POST ?a=decide { u, ok }                    → accepter / refuser (le selfie est supprimé)
@@ -69,11 +70,13 @@ module.exports = async (req, res) => {
       return res.end(buf);
     }
 
+    if (a === 'status') { const [on] = await redis(c, [['GET', D + 'on']]); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20'); return send(200, { on: on === '1' }); }
     const hm = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
     if (!hm) return send(401, { error: 'not_signed_in' });
-    const [me, admin] = await redis(c, [['GET', P + 'sess:' + sha(hm[1])], ['GET', P + 'admin']]);
+    const [me, admin, onv] = await redis(c, [['GET', P + 'sess:' + sha(hm[1])], ['GET', P + 'admin'], ['GET', D + 'on']]);
     if (!me) return send(401, { error: 'not_signed_in' });
     const isAdmin = admin === me;
+    if (onv !== '1' && !isAdmin && a !== 'leave' && a !== 'me') return send(403, { error: 'closed' });
     const [regRaw, tf, th] = await redis(c, [['GET', D + 'u:' + me], ['SISMEMBER', D + 'teach:f', me], ['SISMEMBER', D + 'teach:h', me]]);
     const reg = parse(regRaw);
     const tSide = tf ? 'f' : th ? 'h' : null;
@@ -111,7 +114,7 @@ module.exports = async (req, res) => {
       const list = side === 'f' ? tfl : side === 'h' ? thl : [];
       const teachers = [];
       for (const u of list || []) teachers.push({ name: (await tname(u)) || '…' });
-      return send(200, { role, side, reg: reg ? { st: reg.st, s: reg.s, disp: reg.disp } : null, teachers, me });
+      return send(200, { role, side, reg: reg ? { st: reg.st, s: reg.s, disp: reg.disp } : null, teachers, me, on: onv === '1' });
     }
 
     if (req.method === 'GET' && a === 'feed') {
@@ -272,6 +275,7 @@ module.exports = async (req, res) => {
     }
 
     if (!isAdmin) return send(403, { error: 'not_admin' });
+    if (a === 'toggle') { await redis(c, [['SET', D + 'on', b.on ? '1' : '0']]); return send(200, { ok: true, on: !!b.on }); }
     if (a === 'decide') {
       const u = String(b.u || '');
       if (!ID_RE.test(u)) return send(400, { error: 'bad_user' });
