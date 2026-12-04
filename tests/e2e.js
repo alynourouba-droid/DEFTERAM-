@@ -59,6 +59,7 @@ const guidesFn = require(path.join(ROOT, 'api', 'guides.js'));
 const uploadFn = require(path.join(ROOT, 'api', 'upload.js'));
 const coursesFn = require(path.join(ROOT, 'api', 'courses.js'));
 const ecoleFn = require(path.join(ROOT, 'api', 'ecole.js'));
+const dnFn = require(path.join(ROOT, 'api', 'dn.js'));
 const aiFn = require(path.join(ROOT, 'api', 'ai.js'));
 const audioFn = require(path.join(ROOT, 'api', 'audio.js'));
 const editsFn = require(path.join(ROOT, 'api', 'edits.js'));
@@ -86,6 +87,10 @@ function serve(){
       if(q.url.startsWith('/api/ai')){
         if(STATS_ON){ process.env.KV_REST_API_URL='https://fake-redis.test'; process.env.KV_REST_API_TOKEN='t'; }
         q.query = {}; return aiFn(q, r);
+      }
+      if(q.url.startsWith('/api/dn')){
+        if(STATS_ON){ process.env.KV_REST_API_URL='https://fake-redis.test'; process.env.KV_REST_API_TOKEN='t'; }
+        q.query = Object.fromEntries(new URL(q.url,'http://x').searchParams); return dnFn(q, r);
       }
       if(q.url.startsWith('/api/ecole')){
         if(STATS_ON){ process.env.KV_REST_API_URL='https://fake-redis.test'; process.env.KV_REST_API_TOKEN='t'; }
@@ -486,6 +491,48 @@ function mockSupabase(state){
     REDIS['defteram:admin']=oldAdmin; await ca.close(); await cv.close();
   }
 
+
+  console.log('\n7f0. Diine e Needi (espace privé femmes / hommes)');
+  { STATS_ON=true; Object.keys(REDIS).filter(k=>k.startsWith('defteram:rl:')).forEach(k=>delete REDIS[k]);
+    const up=async(pg,id)=>{ await pg.goto(BASE+'#/p/compte'); await pg.waitForSelector('#acc .tabs2 button:nth-child(2)',{timeout:8000}); await pg.click('.tabs2 button:nth-child(2)'); await pg.fill('#aId',id); await pg.fill('#aPw','123456'); await pg.fill('#aPw2','123456'); await pg.click('#acc [type=submit]'); await pg.waitForTimeout(1000); };
+    const N=(pg,a,body,qs)=>pg.evaluate(([a,body,qs])=>apiDn(a,{body:body||undefined,q:qs||''}).then(j=>({ok:1,j}),e=>({err:e.code})),[a,body,qs]);
+    const SELF='A'.repeat(4000);
+    const ca=await b.newContext({serviceWorkers:'block'}), pa=await newPage(ca,{name:'dn-admin',allowErr:true,allow404:true});
+    await up(pa,'chef.dn'); const old=REDIS['defteram:admin']; REDIS['defteram:admin']='chef.dn';
+    const cm=await b.newContext({serviceWorkers:'block'}), pm=await newPage(cm,{name:'dn-membre',allowErr:true,allow404:true}); await up(pm,'aissa.ba');
+    const ct=await b.newContext({serviceWorkers:'block'}), pt=await newPage(ct,{name:'dn-ens',allowErr:true,allow404:true}); await up(pt,'oustaza.m');
+    const ch=await b.newContext({serviceWorkers:'block'}), ph=await newPage(ch,{name:'dn-homme',allowErr:true,allow404:true}); await up(ph,'moussa.d');
+    await pm.goto(BASE+'#/p/diine'); await pm.waitForTimeout(400); await pm.click('.dn-card.dn-f'); await pm.waitForTimeout(700);
+    ok(await pm.isVisible('.dn-reg'), 'Diine e Needi : formulaire d’inscription (femmes)');
+    let r=await N(pm,'register',{s:'f',name:'Aïssatou Ba',disp:'Aïssatou',contact:'770000000',age:true,consent:false,selfie:SELF}); ok(r.err==='consent', 'inscription : les deux cases sont obligatoires');
+    r=await N(pm,'register',{s:'f',name:'Aïssatou Ba',disp:'Aïssatou',contact:'770000000',age:true,consent:true,selfie:SELF}); ok(r.ok, 'inscription envoyée');
+    ok(REDIS['defteram:dn:selfie:aissa.ba']===SELF, 'selfie gardé en privé en attendant la décision');
+    r=await N(pm,'feed',null,'&s=f'); ok(r.err==='forbidden', 'en attente : pas encore accès aux leçons');
+    r=await N(pm,'reqs'); ok(r.err==='not_admin', 'les demandes ne sont visibles que par l’administrateur');
+    r=await N(pa,'reqs'); ok(r.ok && r.j.reqs.length===1 && r.j.reqs[0].selfie===SELF, 'administrateur : voit la demande avec le selfie');
+    r=await N(pa,'decide',{u:'aissa.ba',ok:true}); ok(r.ok && !REDIS['defteram:dn:selfie:aissa.ba'], 'demande acceptée : selfie supprimé');
+    r=await N(pa,'tadd',{s:'f',user:'oustaza.m',name:'Oustaza Mariama'}); ok(r.ok, 'enseignante ajoutée');
+    r=await N(pt,'post',{s:'f',text:'Leçon : les étapes du ghusl'}); ok(r.ok, 'enseignante : publie une leçon');
+    r=await N(pm,'post',{s:'f',text:'x'}); ok(r.err==='forbidden', 'membre : ne publie pas dans le groupe');
+    r=await N(pm,'feed',null,'&s=f'); ok(r.ok && r.j.posts[0].text==='Leçon : les étapes du ghusl' && r.j.posts[0].name==='Oustaza Mariama', 'membre : lit la leçon');
+    r=await N(ph,'register',{s:'h',name:'Moussa Diallo',disp:'Moussa',contact:'780000000',age:true,consent:true,selfie:SELF}); await N(pa,'decide',{u:'moussa.d',ok:true});
+    r=await N(ph,'feed',null,'&s=f'); ok(r.err==='forbidden', 'un homme ne voit pas l’espace des femmes');
+    r=await N(pm,'send',{u:'aissa.ba',k:'t',text:'J’ai une question sur les règles'}); ok(r.ok, 'membre : question privée envoyée');
+    r=await N(pt,'inbox'); ok(r.ok && r.j.list.length===1 && r.j.list[0].disp==='Aïssatou', 'enseignante : voit la conversation');
+    r=await N(pt,'send',{u:'aissa.ba',k:'t',text:'Je t’écoute ma sœur'}); ok(r.ok, 'enseignante : répond en privé');
+    r=await N(ph,'thread',null,'&u=aissa.ba&k=t'); ok(r.err==='forbidden', 'un autre membre ne lit pas cette conversation');
+    r=await N(pt,'thread',null,'&u=aissa.ba&k=a'); ok(r.err==='forbidden', 'l’enseignante ne lit pas la conversation avec l’administrateur');
+    r=await N(pa,'send',{u:'aissa.ba',k:'a',text:'Bienvenue'}); ok(r.ok, 'administrateur : écrit en privé');
+    r=await N(pa,'thread',null,'&u=aissa.ba&k=t'); ok(r.ok && r.j.msgs.length===2, 'administrateur : voit aussi la conversation avec l’enseignante');
+    r=await pm.evaluate(()=>dnUpload(new Blob([new Uint8Array(5000)],{type:'audio/webm'}),'th:t:aissa.ba').then(id=>apiDn('send',{body:{u:'aissa.ba',k:'t',media:[id]}})).then(j=>({ok:1,j}),e=>({err:e.code})));
+    ok(r.ok && r.j.msg.media.length===1, 'membre : message vocal envoyé');
+    const g=await pt.evaluate(id=>fetch('api/dn?a=m&id='+id).then(x=>[x.status,x.headers.get('content-type')]),r.j.msg.media[0].id); ok(g[0]===200 && g[1]==='audio/webm', 'le vocal se lit');
+    r=await ph.evaluate(()=>apiDn('mbegin',{body:{mime:'audio/webm',size:100,scope:'th:t:aissa.ba'}}).then(()=>({ok:1}),e=>({err:e.code}))); ok(r.err==='forbidden', 'un autre membre ne peut pas envoyer dans cette conversation');
+    await pm.goto(BASE+'#/p/diine'); await pm.reload(); await pm.waitForTimeout(800); await pm.click('.dn-card.dn-f'); await pm.waitForTimeout(1200);
+    ok(/Leçon : les étapes du ghusl/.test(await pm.textContent('#dn')), 'membre : la page affiche les leçons');
+    r=await N(pm,'leave',{}); ok(r.ok && !REDIS['defteram:dn:u:aissa.ba'] && !REDIS['defteram:dn:th:t:aissa.ba'], 'supprimer mon inscription : données effacées');
+    REDIS['defteram:admin']=old; await ca.close(); await cm.close(); await ct.close(); await ch.close();
+  }
   console.log('\n7f. Correcteurs des poèmes');
   { STATS_ON=true; Object.keys(REDIS).filter(k=>k.startsWith('defteram:rl:')).forEach(k=>delete REDIS[k]);
     const up=async(pg,id)=>{ await pg.goto(BASE+'#/p/compte'); await pg.waitForSelector('#acc .tabs2 button:nth-child(2)',{timeout:8000}); await pg.click('.tabs2 button:nth-child(2)'); await pg.fill('#aId',id); await pg.fill('#aPw','123456'); await pg.fill('#aPw2','123456'); await pg.click('#acc [type=submit]'); await pg.waitForTimeout(1000); };

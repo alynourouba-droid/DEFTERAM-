@@ -1,0 +1,312 @@
+// « Diine e Needi » : espace privé des femmes et des hommes (leçons, conseils, questions).
+// Chaque côté (f = femmes, h = hommes) a un groupe où seuls les enseignant(e)s publient, et une conversation
+// privée par membre avec les enseignant(e)s de son côté. L'administrateur voit tout et peut écrire à chacun.
+// Les hommes ne voient jamais l'espace des femmes, et inversement.
+// Inscription : nom complet, contact et selfie restent privés (selfie vu seulement par l'administrateur,
+// supprimé dès qu'il accepte ou refuse). Le membre peut supprimer son compte à tout moment.
+//
+// Compte connecté (Authorization: Bearer <token>) :
+//   GET  ?a=me                                  → { role, side, reg, teachers }
+//   POST ?a=register { s, name, disp, contact, age, consent, selfie }
+//   POST ?a=leave                               → supprime mon inscription et mes conversations
+//   GET  ?a=feed&s=                             → leçons du groupe (membre / enseignant(e) / administrateur)
+//   POST ?a=post { s, text, media:[id] }        (enseignant(e) ou administrateur) · POST ?a=delpost { s, i }
+//   GET  ?a=thread&u=&k=t|a                     → messages (k=t : avec les enseignant(e)s · k=a : avec l'administrateur)
+//   POST ?a=send { u, k, text, media:[id] }
+//   GET  ?a=inbox                               → conversations (enseignant(e) : son côté · administrateur : tout)
+//   POST ?a=mbegin { mime, size, scope } → { id, chunk, n } · ?a=mchunk { id, i, data } · ?a=mfin { id }
+//   GET  ?a=m&id=                               → le fichier (lien secret, en-têtes Range acceptés)
+// Administrateur :
+//   GET  ?a=reqs                                → demandes en attente (avec selfie)
+//   POST ?a=decide { u, ok }                    → accepter / refuser (le selfie est supprimé)
+//   GET  ?a=members&s=                          · POST ?a=remove { u }
+//   GET  ?a=teachers                            · POST ?a=tadd { s, user, name } · POST ?a=tdel { s, user }
+const crypto = require('crypto');
+const { P, cfg, redis, sha, readBody } = require('./_lib');
+
+const D = P + 'dn:';
+const SIDES = ['f', 'h'];
+const CHUNK = 700 * 1024;
+const MAXM = { image: 2 * 1024 * 1024, audio: 4 * 1024 * 1024, video: 12 * 1024 * 1024 };
+const MIME = /^(image\/(jpeg|png|webp)|audio\/(webm|ogg|mp4|mpeg|aac|x-m4a|wav)|video\/(mp4|webm|quicktime|3gpp))(;[ a-z0-9=.,-]*)?$/i;
+const ID_RE = /^[a-z0-9._@-]{3,90}$/;
+const parse = x => { try { return x ? JSON.parse(x) : null; } catch (e) { return null; } };
+const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ').trim().slice(0, n);
+const rid = () => crypto.randomBytes(15).toString('base64url');
+
+module.exports = async (req, res) => {
+  const send = (code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); if (!res.getHeader('Cache-Control')) res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(obj)); };
+  const c = cfg();
+  if (!c) return send(503, { error: 'not_configured' });
+  const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+  const a = q.a;
+  try {
+    // Fichier (lien secret : l'identifiant n'est donné qu'aux personnes autorisées)
+    if (a === 'm') {
+      const id = String(q.id || '');
+      if (!/^[A-Za-z0-9_-]{16,40}$/.test(id)) return send(400, { error: 'bad_id' });
+      const [raw] = await redis(c, [['GET', D + 'med:' + id]]);
+      const m = parse(raw);
+      if (!m || !m.done) return send(404, { error: 'not_found' });
+      const size = m.size;
+      let start = 0, end = size - 1, partial = false;
+      const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (r) {
+        partial = true;
+        if (r[1] === '') start = Math.max(0, size - (+r[2] || 0)); else { start = +r[1]; if (r[2] !== '') end = Math.min(+r[2], size - 1); }
+        if (start >= size || start > end) { res.statusCode = 416; res.setHeader('Content-Range', 'bytes */' + size); return res.end(); }
+      }
+      if (end - start + 1 > 2 * 1024 * 1024) { end = start + 2 * 1024 * 1024 - 1; partial = true; }
+      const first = Math.floor(start / CHUNK), last = Math.floor(end / CHUNK), keys = [];
+      for (let i = first; i <= last; i++) keys.push(D + 'mc:' + id + ':' + i);
+      const [vals] = await redis(c, [['MGET', ...keys]]);
+      if (!vals || vals.some(v => !v)) return send(404, { error: 'not_found' });
+      const buf = Buffer.concat(vals.map(v => Buffer.from(v, 'base64'))).subarray(start - first * CHUNK, end - first * CHUNK + 1);
+      res.statusCode = partial ? 206 : 200;
+      res.setHeader('Content-Type', m.mime); res.setHeader('Accept-Ranges', 'bytes'); res.setHeader('Content-Length', buf.length);
+      if (partial) res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+      res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+      return res.end(buf);
+    }
+
+    const hm = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
+    if (!hm) return send(401, { error: 'not_signed_in' });
+    const [me, admin] = await redis(c, [['GET', P + 'sess:' + sha(hm[1])], ['GET', P + 'admin']]);
+    if (!me) return send(401, { error: 'not_signed_in' });
+    const isAdmin = admin === me;
+    const [regRaw, tf, th] = await redis(c, [['GET', D + 'u:' + me], ['SISMEMBER', D + 'teach:f', me], ['SISMEMBER', D + 'teach:h', me]]);
+    const reg = parse(regRaw);
+    const tSide = tf ? 'f' : th ? 'h' : null;
+    const role = isAdmin ? 'admin' : tSide ? 'teacher' : reg && reg.st === 'a' ? 'member' : reg && reg.st === 'p' ? 'pending' : reg && reg.st === 'r' ? 'refused' : 'none';
+    const side = tSide || (reg && reg.s) || null;
+    const canSide = s => isAdmin || (SIDES.includes(s) && s === side && (role === 'teacher' || role === 'member'));
+    const isTeacherOf = s => isAdmin || (role === 'teacher' && tSide === s);
+    // Qui peut voir la conversation d'un membre u (k = 't' enseignant(e)s, 'a' administrateur)
+    async function threadAccess(u, k) {
+      if (!ID_RE.test(u) || (k !== 't' && k !== 'a')) return null;
+      if (isAdmin) return true;
+      if (u === me) return role === 'member' ? true : null;
+      if (k === 't' && role === 'teacher') { const [r] = await redis(c, [['GET', D + 'u:' + u]]); const x = parse(r); return x && x.st === 'a' && x.s === tSide ? true : null; }
+      return null;
+    }
+    async function tname(u) { const [r] = await redis(c, [['GET', D + 'tinfo:' + u]]); const x = parse(r); return x ? x.name : null; }
+    async function myName() {
+      if (role === 'teacher') return (await tname(me)) || me;
+      if (isAdmin) return 'Administration DEFTERAM';
+      return reg ? reg.disp : me;
+    }
+    async function mediaList(ids, scope) {
+      const out = [];
+      for (const id of (Array.isArray(ids) ? ids : []).slice(0, 6)) {
+        if (!/^[A-Za-z0-9_-]{16,40}$/.test(String(id))) continue;
+        const [r] = await redis(c, [['GET', D + 'med:' + id]]);
+        const m = parse(r);
+        if (m && m.done && m.owner === me && m.scope === scope) out.push({ id: m.id, mime: m.mime, size: m.size });
+      }
+      return out;
+    }
+
+    if (a === 'me') {
+      const [tfl, thl] = await redis(c, [['SMEMBERS', D + 'teach:f'], ['SMEMBERS', D + 'teach:h']]);
+      const list = side === 'f' ? tfl : side === 'h' ? thl : [];
+      const teachers = [];
+      for (const u of list || []) teachers.push({ name: (await tname(u)) || '…' });
+      return send(200, { role, side, reg: reg ? { st: reg.st, s: reg.s, disp: reg.disp } : null, teachers, me });
+    }
+
+    if (req.method === 'GET' && a === 'feed') {
+      const s = String(q.s || side || '');
+      if (!SIDES.includes(s) || !canSide(s)) return send(403, { error: 'forbidden' });
+      const [l] = await redis(c, [['LRANGE', D + 'feed:' + s, 0, 199]]);
+      return send(200, { posts: (l || []).map(parse).filter(Boolean) });
+    }
+
+    if (req.method === 'GET' && a === 'thread') {
+      const u = String(q.u || me), k = q.k === 'a' ? 'a' : 't';
+      if (!(await threadAccess(u, k))) return send(403, { error: 'forbidden' });
+      const [l, r] = await redis(c, [['LRANGE', D + 'th:' + k + ':' + u, 0, 299], ['GET', D + 'u:' + u]]);
+      const x = parse(r);
+      return send(200, { msgs: (l || []).map(parse).filter(Boolean).reverse(), who: x ? { disp: x.disp, s: x.s } : null });
+    }
+
+    if (req.method === 'GET' && a === 'inbox') {
+      if (!isAdmin && role !== 'teacher') return send(403, { error: 'forbidden' });
+      const keys = isAdmin ? ['t:f', 't:h', 'a'] : ['t:' + tSide];
+      const out = [];
+      for (const k of keys) {
+        const [h] = await redis(c, [['HGETALL', D + 'inbox:' + k]]);
+        for (let i = 0; h && i < h.length; i += 2) { const v = parse(h[i + 1]); if (v) out.push(Object.assign({ u: h[i], k: k.charAt(0), s: k.slice(2) || v.s }, v)); }
+      }
+      out.sort((x, y) => y.t - x.t);
+      return send(200, { list: out.slice(0, 300) });
+    }
+
+    if (isAdmin && req.method === 'GET' && a === 'reqs') {
+      const out = [];
+      for (const s of SIDES) {
+        const [ids] = await redis(c, [['SMEMBERS', D + 'req:' + s]]);
+        for (const u of ids || []) {
+          const [r, sf] = await redis(c, [['GET', D + 'u:' + u], ['GET', D + 'selfie:' + u]]);
+          const x = parse(r);
+          if (x && x.st === 'p') out.push({ u, s, name: x.name, disp: x.disp, contact: x.contact, t: x.t, selfie: sf || null });
+        }
+      }
+      out.sort((x, y) => x.t - y.t);
+      return send(200, { reqs: out });
+    }
+    if (isAdmin && req.method === 'GET' && a === 'members') {
+      const out = [];
+      for (const s of SIDES) {
+        const [ids] = await redis(c, [['SMEMBERS', D + 'mem:' + s]]);
+        for (const u of ids || []) { const [r] = await redis(c, [['GET', D + 'u:' + u]]); const x = parse(r); if (x) out.push({ u, s, name: x.name, disp: x.disp, contact: x.contact, t: x.t }); }
+      }
+      return send(200, { members: out });
+    }
+    if (isAdmin && req.method === 'GET' && a === 'teachers') {
+      const out = [];
+      for (const s of SIDES) { const [ids] = await redis(c, [['SMEMBERS', D + 'teach:' + s]]); for (const u of ids || []) out.push({ u, s, name: (await tname(u)) || u }); }
+      return send(200, { teachers: out });
+    }
+
+    if (req.method === 'GET' && ['reqs', 'members', 'teachers'].includes(a)) return send(403, { error: 'not_admin' });
+    if (req.method !== 'POST') return send(400, { error: 'bad_action' });
+    const b = await readBody(req, 1200000);
+    if (b === null) return send(413, { error: 'too_large' });
+
+    if (a === 'register') {
+      if (isAdmin || role === 'teacher') return send(400, { error: 'staff' });
+      if (reg && (reg.st === 'a' || reg.st === 'p')) return send(400, { error: 'already' });
+      const s = String(b.s || ''), name = clean(b.name, 80), disp = clean(b.disp, 30), contact = clean(b.contact, 80), selfie = String(b.selfie || '');
+      if (!SIDES.includes(s)) return send(400, { error: 'bad_side' });
+      if (name.length < 3 || disp.length < 2 || contact.length < 5) return send(400, { error: 'missing' });
+      if (b.age !== true || b.consent !== true) return send(400, { error: 'consent' });
+      if (!/^[A-Za-z0-9+/=]{1000,400000}$/.test(selfie)) return send(400, { error: 'bad_selfie' });
+      const rk = P + 'rl:dnreg:' + Math.floor(Date.now() / 3600000);
+      const [n] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 7200]]);
+      if (n > 200) return send(429, { error: 'rate_limit' });
+      const x = { s, name, disp, contact, st: 'p', t: Date.now() };
+      await redis(c, [['SET', D + 'u:' + me, JSON.stringify(x)], ['SET', D + 'selfie:' + me, selfie, 'EX', 30 * 86400], ['SADD', D + 'req:' + s, me]]);
+      return send(200, { ok: true });
+    }
+
+    if (a === 'leave') {
+      if (!reg) return send(200, { ok: true });
+      const cmds = [['DEL', D + 'u:' + me, D + 'selfie:' + me, D + 'th:t:' + me, D + 'th:a:' + me]];
+      for (const s of SIDES) cmds.push(['SREM', D + 'req:' + s, me], ['SREM', D + 'mem:' + s, me], ['HDEL', D + 'inbox:t:' + s, me]);
+      cmds.push(['HDEL', D + 'inbox:a', me]);
+      await redis(c, cmds);
+      return send(200, { ok: true });
+    }
+
+    // Fichiers : envoi en morceaux
+    if (a === 'mbegin') {
+      if (!(isAdmin || role === 'teacher' || role === 'member')) return send(403, { error: 'forbidden' });
+      const mime = String(b.mime || '').split(';')[0].toLowerCase(), size = Math.round(+b.size), scope = String(b.scope || '');
+      if (!MIME.test(mime)) return send(400, { error: 'bad_type' });
+      const kind = mime.split('/')[0];
+      if (!(size > 0 && size <= MAXM[kind])) return send(413, { error: 'too_large', max: MAXM[kind] });
+      const ok = /^feed:[fh]$/.test(scope) ? isTeacherOf(scope.slice(5)) : /^th:[ta]:[a-z0-9._@-]{3,90}$/.test(scope) ? !!(await threadAccess(scope.slice(5), scope.charAt(3))) : false;
+      if (!ok) return send(403, { error: 'forbidden' });
+      const rk = P + 'rl:dnm:' + me + ':' + Math.floor(Date.now() / 3600000);
+      const [n] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 7200]]);
+      if (n > 60) return send(429, { error: 'rate_limit' });
+      const id = rid(), m = { id, mime, size, n: Math.ceil(size / CHUNK), owner: me, scope, t: Date.now(), done: false };
+      await redis(c, [['SET', D + 'med:' + id, JSON.stringify(m), 'EX', 86400]]);
+      return send(200, { id, chunk: CHUNK, n: m.n });
+    }
+    if (a === 'mchunk' || a === 'mfin') {
+      const id = String(b.id || '');
+      if (!/^[A-Za-z0-9_-]{16,40}$/.test(id)) return send(400, { error: 'bad_id' });
+      const [raw] = await redis(c, [['GET', D + 'med:' + id]]);
+      const m = parse(raw);
+      if (!m || m.done || m.owner !== me) return send(404, { error: 'not_found' });
+      if (a === 'mchunk') {
+        const i = +b.i, d = String(b.data || '');
+        if (!(Number.isInteger(i) && i >= 0 && i < m.n) || !/^[A-Za-z0-9+/=]+$/.test(d) || d.length > Math.ceil(CHUNK / 3) * 4) return send(400, { error: 'bad_chunk' });
+        await redis(c, [['SET', D + 'mc:' + id + ':' + i, d, 'EX', 86400]]);
+        return send(200, { ok: true });
+      }
+      const keys = []; for (let i = 0; i < m.n; i++) keys.push(D + 'mc:' + id + ':' + i);
+      const r = await redis(c, keys.map(k => ['STRLEN', k]));
+      if (r.some(x => !x)) return send(400, { error: 'missing_chunks' });
+      m.done = true;
+      await redis(c, [['SET', D + 'med:' + id, JSON.stringify(m)]].concat(keys.map(k => ['PERSIST', k])));
+      return send(200, { ok: true, id });
+    }
+
+    if (a === 'post' || a === 'delpost') {
+      const s = String(b.s || '');
+      if (!SIDES.includes(s) || !isTeacherOf(s)) return send(403, { error: 'forbidden' });
+      if (a === 'delpost') {
+        const [l] = await redis(c, [['LRANGE', D + 'feed:' + s, 0, 199]]);
+        const it = (l || []).find(x => { const p = parse(x); return p && p.i === String(b.i) && (isAdmin || p.by === me); });
+        if (it) await redis(c, [['LREM', D + 'feed:' + s, 1, it]]);
+        return send(200, { ok: true });
+      }
+      const text = clean(b.text, 4000), media = await mediaList(b.media, 'feed:' + s);
+      if (!text && !media.length) return send(400, { error: 'empty' });
+      const p = { i: rid(), by: me, name: await myName(), t: Date.now(), text, media };
+      await redis(c, [['LPUSH', D + 'feed:' + s, JSON.stringify(p)], ['LTRIM', D + 'feed:' + s, 0, 299]]);
+      return send(200, { ok: true, post: p });
+    }
+
+    if (a === 'send') {
+      const u = String(b.u || me), k = b.k === 'a' ? 'a' : 't';
+      if (!(await threadAccess(u, k))) return send(403, { error: 'forbidden' });
+      if (k === 'a' && !isAdmin && u !== me) return send(403, { error: 'forbidden' });
+      const text = clean(b.text, 4000), media = await mediaList(b.media, 'th:' + k + ':' + u);
+      if (!text && !media.length) return send(400, { error: 'empty' });
+      const rk = P + 'rl:dnsend:' + me + ':' + Math.floor(Date.now() / 60000);
+      const [n] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 120]]);
+      if (n > 30) return send(429, { error: 'rate_limit' });
+      const [r] = await redis(c, [['GET', D + 'u:' + u]]);
+      const x = parse(r);
+      if (!x || x.st !== 'a') return send(400, { error: 'not_member' });
+      const mine = u === me;
+      const msg = { i: rid(), by: me, name: mine ? x.disp : await myName(), m: mine ? 1 : 0, t: Date.now(), text, media };
+      const ik = k === 'a' ? 'a' : 't:' + x.s;
+      const last = (text || (media[0] ? (/^audio/.test(media[0].mime) ? '🎤' : /^video/.test(media[0].mime) ? '🎬' : '🖼️') : '')).slice(0, 80);
+      await redis(c, [['LPUSH', D + 'th:' + k + ':' + u, JSON.stringify(msg)], ['LTRIM', D + 'th:' + k + ':' + u, 0, 499],
+        ['HSET', D + 'inbox:' + ik, u, JSON.stringify({ disp: x.disp, s: x.s, last, t: msg.t, from: mine ? 'm' : 's' })]]);
+      return send(200, { ok: true, msg });
+    }
+
+    if (!isAdmin) return send(403, { error: 'not_admin' });
+    if (a === 'decide') {
+      const u = String(b.u || '');
+      if (!ID_RE.test(u)) return send(400, { error: 'bad_user' });
+      const [r] = await redis(c, [['GET', D + 'u:' + u]]);
+      const x = parse(r);
+      if (!x) return send(404, { error: 'not_found' });
+      x.st = b.ok ? 'a' : 'r'; x.d = Date.now();
+      const cmds = [['SET', D + 'u:' + u, JSON.stringify(x)], ['DEL', D + 'selfie:' + u], ['SREM', D + 'req:' + x.s, u]];
+      if (b.ok) cmds.push(['SADD', D + 'mem:' + x.s, u]);
+      await redis(c, cmds);
+      return send(200, { ok: true, st: x.st });
+    }
+    if (a === 'remove') {
+      const u = String(b.u || '');
+      if (!ID_RE.test(u)) return send(400, { error: 'bad_user' });
+      const cmds = [['DEL', D + 'u:' + u, D + 'selfie:' + u, D + 'th:t:' + u, D + 'th:a:' + u], ['HDEL', D + 'inbox:a', u]];
+      for (const s of SIDES) cmds.push(['SREM', D + 'req:' + s, u], ['SREM', D + 'mem:' + s, u], ['HDEL', D + 'inbox:t:' + s, u]);
+      await redis(c, cmds);
+      return send(200, { ok: true });
+    }
+    if (a === 'tadd' || a === 'tdel') {
+      const s = String(b.s || ''), u = String(b.user || '').trim().toLowerCase();
+      if (!SIDES.includes(s) || !ID_RE.test(u)) return send(400, { error: 'bad_request' });
+      if (a === 'tdel') { await redis(c, [['SREM', D + 'teach:' + s, u], ['DEL', D + 'tinfo:' + u]]); return send(200, { ok: true }); }
+      const [exists, other, cnt] = await redis(c, [['EXISTS', P + 'user:' + u], ['SISMEMBER', D + 'teach:' + (s === 'f' ? 'h' : 'f'), u], ['SCARD', D + 'teach:' + s]]);
+      if (!exists) return send(404, { error: 'no_user' });
+      if (other) return send(400, { error: 'other_side' });
+      if (cnt >= 3) return send(400, { error: 'max3' });
+      const name = clean(b.name, 40) || u;
+      await redis(c, [['SADD', D + 'teach:' + s, u], ['SET', D + 'tinfo:' + u, JSON.stringify({ s, name })]]);
+      return send(200, { ok: true });
+    }
+    return send(400, { error: 'bad_action' });
+  } catch (err) {
+    return send(502, { error: 'storage' });
+  }
+};
+module.exports.config = { maxDuration: 30 };
