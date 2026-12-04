@@ -1189,7 +1189,7 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 
 <div id="reader" class="hide">
 <div class="bar"><button class="btn" id="back2"></button><span class="sp"></span>
-<button class="btn hide" id="lat" aria-label="Prononciation en lettres latines">Aa</button><button class="btn hide" id="tk" aria-label="Harakat">حَرَكات</button><button class="btn hide" id="cp" aria-label="Copy">📋</button><button class="btn" id="fnd" aria-label="Chercher dans le texte">🔎</button><button class="btn hide" id="edt" aria-label="Corriger le poème">✏️</button><button class="btn" id="fav" aria-pressed="false">♡</button><button class="btn" id="shr" aria-label="Partager">📤</button><button class="btn hide danger" id="del" aria-label="Supprimer">🗑</button><button class="btn" id="minus" aria-label="Texte plus petit">A−</button><button class="btn" id="plus" aria-label="Texte plus grand">A+</button></div>
+<button class="btn hide" id="lat" aria-label="Prononciation en lettres latines">Aa</button><button class="btn hide" id="trb" aria-label="Traduction">🌐</button><button class="btn hide" id="tk" aria-label="Harakat">حَرَكات</button><button class="btn hide" id="cp" aria-label="Copy">📋</button><button class="btn" id="fnd" aria-label="Chercher dans le texte">🔎</button><button class="btn hide" id="edt" aria-label="Corriger le poème">✏️</button><button class="btn" id="fav" aria-pressed="false">♡</button><button class="btn" id="shr" aria-label="Partager">📤</button><button class="btn hide danger" id="del" aria-label="Supprimer">🗑</button><button class="btn" id="minus" aria-label="Texte plus petit">A−</button><button class="btn" id="plus" aria-label="Texte plus grand">A+</button></div>
 <h2 id="rTitle"></h2><div id="rSub" class="ar"></div><div id="rStat" class="note hide" aria-live="polite"></div>
 <div class="cnt hide" id="cnt"><button class="big" id="tap" aria-live="polite">0</button><small id="goal"></small><button class="btn" id="reset"></button></div>
 <div id="fbar" class="fbar hide" role="search"><input id="fq" type="search" enterkeyhint="search" autocomplete="off"><span id="fc" aria-live="polite"></span><button class="btn" id="fp" aria-label="Précédent">▲</button><button class="btn" id="fn" aria-label="Suivant">▼</button><button class="btn" id="fx" aria-label="Fermer">✕</button></div>
@@ -2177,7 +2177,7 @@ function openBook(b){
  if(b.img){cur=b;$('rTitle').textContent=nm(b);$('rSub').textContent=b.ar||'';var bx=$('rText');bx.className='text';bx.innerHTML='';bx.style.fontSize='';var im=document.createElement('img');im.src=b.img;im.width=1170;im.height=1556;im.decoding='async';im.alt=b.title;im.style.cssText='width:100%;height:auto;border-radius:14px;border:1.5px solid var(--sun);box-shadow:0 4px 14px rgba(0,0,0,.12)';bx.appendChild(im);$('tk').classList.add('hide');$('cp').classList.add('hide');$('cnt').classList.add('hide');$('fav').textContent=favs.indexOf(b.id)>-1?'♥':'♡';show('reader');nav('');stopAudio();return}
  cur=b;n=0;$('rTitle').textContent=nm(b);$('rSub').textContent=b.bayts?b.au:(lang==='ar'?'':(b.ar||''));
  var box=$('rText');box.innerHTML='';box.className=b.bayts?'poem':'text';box.style.fontSize=size+'rem';box.lang=b.lang||'';
- $('tk').classList.toggle('hide',!b.bayts);$('lat').classList.toggle('hide',!(b.bayts&&latOk(b)));$('lat').classList.toggle('fill',LAT);$('cp').classList.toggle('hide',!b.bayts);
+ $('tk').classList.toggle('hide',!b.bayts);$('lat').classList.toggle('hide',!(b.bayts&&latOk(b)));$('lat').classList.toggle('fill',LAT);$('trb').classList.toggle('hide',!(b.tl&&b.tlLang&&lang!=='ar'));$('trb').classList.toggle('fill',TRB);$('cp').classList.toggle('hide',!b.bayts);
  var jv=b.lang!=='ar'&&b.cat!=='quran'&&b.lines&&b.lines.length>2&&b.lines.filter(function(x){return / \/ /.test(x)}).length>=b.lines.length*.6;box.classList.toggle('jvs',!!jv);
  if(jv){var hd=document.createElement('div');hd.className='jvh';hd.innerHTML='<span>❁</span><b></b><span>❁</span>';hd.querySelector('b').textContent=b.lines.length+' '+T('vers','verses','بيتاً');box.appendChild(hd);
   b.lines.forEach(function(x,i){var h=x.split(' / '),c=document.createElement('div');c.className='jv';var n=document.createElement('span');n.className='jn';n.textContent=i+1;c.appendChild(n);
@@ -2258,9 +2258,10 @@ function renderPoem(b,box){
  var si=0;
  b.bayts.forEach(function(v,i){
   while(si<secs.length&&secs[si][0]===i+1){box.appendChild(fasl(secs[si][1],'fasl'+si));si++}
-  var bb=bayt(v,b.secRe&&si?i+2-secs[si-1][0]:i+1);if(b._o&&(i in b._o)&&AUTH.editor)bb.classList.add('edited');if(EDT.on&&AUTH.editor){(function(bb,i){var eb=el('button','bedit','✏️ '+T('Corriger ce vers','Correct this verse','صحّح هذا البيت'));eb.type='button';eb.onclick=function(){editVerse(b,i,bb)};bb.appendChild(eb)})(bb,i)}if(LAT&&latOk(b))bb.appendChild(latLine(v));if(b.tl&&b.tl[i]&&lang!=='ar'){var tl=el('div','btl',b.tl[i]);tl.lang=b.tlLang||'en';tl.dir='ltr';bb.appendChild(tl)}box.appendChild(bb)});
+  var bb=bayt(v,b.secRe&&si?i+2-secs[si-1][0]:i+1);if(b._o&&(i in b._o)&&AUTH.editor)bb.classList.add('edited');if(EDT.on&&AUTH.editor){(function(bb,i){var eb=el('button','bedit','✏️ '+T('Corriger ce vers','Correct this verse','صحّح هذا البيت'));eb.type='button';eb.onclick=function(){editVerse(b,i,bb)};bb.appendChild(eb)})(bb,i)}if(LAT&&latOk(b))bb.appendChild(latLine(v));if(b.tl&&b.tl[i]&&lang!=='ar'&&(!b.tlLang||TRB)){var tl=el('div','btl',b.tl[i]);tl.lang=b.tlLang||'en';tl.dir='ltr';bb.appendChild(tl)}box.appendChild(bb)});
  if(b.post){box.appendChild(fasl(b.post.t,'faslP'));if(b.post.n)box.appendChild(el('p','pm-note',b.post.n));b.post.v.forEach(function(v){box.appendChild(bayt(v,0,'pre'))})}
  box.appendChild(el('div','pm-end',tx(b.end)))}
+$('trb').onclick=function(){TRB=!TRB;save('defteram_trb',TRB?1:0);toast(TRB?T('Traduction affichée','Translation shown','إظهار الترجمة'):T('Traduction cachée','Translation hidden','إخفاء الترجمة'));var y=scrollY;openBook(cur);requestAnimationFrame(function(){scrollTo(0,y)})};
 $('lat').onclick=function(){LAT=!LAT;save('defteram_lat',LAT?1:0);toast(LAT?T('Prononciation affichée','Pronunciation shown','إظهار النطق'):T('Prononciation cachée','Pronunciation hidden','إخفاء النطق'));var y=scrollY;openBook(cur);requestAnimationFrame(function(){scrollTo(0,y)})};
 $('tk').onclick=function(){tash=!tash;var y=scrollY;openBook(cur);requestAnimationFrame(function(){scrollTo(0,y)})};
 $('cp').onclick=function(){function L(v){return v.map(function(h){return tash?h:noTash(h)}).join('  ...  ')}var secs=cur.secs||[],si=0,o=[cur.bsm,''];
@@ -3883,7 +3884,7 @@ function arLatin(s){
  var i0=t.search(/[A-Za-zÂÎÛâîû]/);return i0<0?t:t.slice(0,i0)+t.charAt(i0).toUpperCase()+t.slice(i0+1);
 }
 function arSimple(t){return arLatin(t).replace(/â/g,'aa').replace(/î/g,'ii').replace(/û/g,'uu').replace(/Â/g,'Aa').replace(/Î/g,'Ii').replace(/Û/g,'Uu').replace(/[‘’]/g,"'")}
-var LAT=load('defteram_lat')!==0;
+var LAT=load('defteram_lat')!==0;var TRB=load('defteram_trb')===1;
 function vocal(t){var h=(t.match(/[ً-ْ]/g)||[]).length,l=(t.match(/[ء-ي]/g)||[]).length;return l>0&&h/l>.35}
 function latOk(b){if(lang==='ar'||b.lang!=='ar')return false;if(b._voc===undefined){var t=(b.bayts||[]).slice(0,6).map(function(v){return v.join(' ')}).join(' ');b._voc=vocal(t)}return b._voc}
 function latLine(v){var d=document.createElement('div');d.className='blat';d.lang='ar-Latn';d.textContent=v.filter(function(x){return x}).map(arSimple).join(' — ');return d}

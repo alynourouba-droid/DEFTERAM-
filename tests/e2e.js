@@ -587,7 +587,10 @@ function mockSupabase(state){
     await p.click('#lat'); await p.waitForTimeout(300); ok((await p.$$('#rText .blat')).length>10, 'bouton Aa : la remontrer');
     await p.evaluate(()=>{tash=false;openBook(bookById('mr1'))}); await p.waitForTimeout(300);
     ok(await p.evaluate(()=>view)==='reader' && (await p.$$('#rText .bayt')).length>30, 'poème sans formule de fin : s’ouvre aussi sans les voyelles (حَرَكات)');
-    await p.evaluate(()=>{tash=true});
+    await p.evaluate(()=>{tash=true;openBook(bookById('mr2'))}); await p.waitForTimeout(300);
+    ok(await p.isVisible('#trb') && (await p.$$('#rText .btl')).length===0, 'Midaadii : traduction cachée par défaut, bouton 🌐 visible');
+    await p.click('#trb'); await p.waitForTimeout(300); ok((await p.$$('#rText .btl')).length===66, 'bouton 🌐 : montrer la traduction');
+    await p.click('#trb'); await p.waitForTimeout(300); ok((await p.$$('#rText .btl')).length===0, 'bouton 🌐 : cacher la traduction');
     await ctx.close(); }
 
   console.log('\n7g. Hadiths authentiques');
