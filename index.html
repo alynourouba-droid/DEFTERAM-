@@ -1020,6 +1020,14 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 #dn.dnth-4 .dn-card{border-radius:26px 26px 8px 8px}#dn.dnth-4 .dn-post{border-color:#c9a063;border-radius:8px 22px 22px 22px}
 #dn.dnth-5{--df:#9b6fc9;--df2:#4b2d7a;--dh:#2f8f8a;--dh2:#155450;--dg:#e8d6ff;--dme:#ece4ff;--dmeI:#3a2466;--dpost:#ffffff}
 #dn.dnth-5 .dn-card{border-width:0;box-shadow:0 14px 30px rgba(75,45,122,.3)}#dn.dnth-5 .dn-post{border:0;box-shadow:0 6px 18px rgba(75,45,122,.12);border-radius:22px}#dn.dnth-5 .dn-m{border-radius:22px}
+/* Accueil en 2 pages */
+.hp-off{display:none!important}
+.hpt{position:sticky;top:0;z-index:20;margin:4px 0 12px}
+.hpt-A{display:flex;gap:8px;padding:8px 2px;background:var(--bg)}.hpt-A .hpb{flex:1;border:1.5px solid var(--sun);border-radius:999px;padding:11px 6px;font:800 .95rem inherit;font-family:inherit;background:var(--surface);color:var(--accent);cursor:pointer}.hpt-A .hpb.on{background:linear-gradient(135deg,#0f6b57,#06352c);color:#fbeec7;border-color:var(--gold2);box-shadow:0 6px 14px rgba(6,53,44,.3)}
+.hpt-B{display:flex;background:var(--surface);border:1.5px solid var(--sun);border-radius:18px;padding:5px;box-shadow:0 6px 16px rgba(0,0,0,.08)}.hpt-B .hpb{flex:1;border:0;border-radius:14px;padding:9px 4px;font:800 .9rem inherit;font-family:inherit;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}.hpt-B .hpb i{font-style:normal;font-size:1.4rem}.hpt-B .hpb.on{background:#0f6b57;color:#fbeec7}
+.hpd{display:flex;justify-content:center;gap:6px;margin:-4px 0 10px}.hpd i{width:8px;height:8px;border-radius:4px;background:#d8c79c;transition:.3s}.hpd i.on{width:22px;background:#0f6b57}
+.hpt-C{position:static;display:grid;grid-template-columns:1fr 1fr;gap:10px}.hpt-C .hpb{position:relative;height:96px;border-radius:20px;border:2px solid var(--gold2);color:#fff;font-family:inherit;text-align:left;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 8px 18px rgba(0,0,0,.18);opacity:.72;cursor:pointer}.hpt-C .hpb small{font-size:.72rem;opacity:.85}.hpt-C .hpb span{font-weight:800}.hpt-C .hpb b{font:700 1.2rem Amiri,serif;color:#f4d58d;text-align:left}.hpt-C .hpb.on{opacity:1;outline:3px solid #0f6b57;outline-offset:2px}.hpt-C .hpb1{background:linear-gradient(150deg,#0f6b57,#06352c)}.hpt-C .hpb2{background:linear-gradient(150deg,#7a4a1a,#2e1a06)}
+.hp2c{display:grid;gap:10px;margin-bottom:12px}.hp2c .lbs{width:100%}
 /* Lecture des livres : modèle « Royal vert et or » clair */
 #pg .mqt{background:#fffdf6;color:#1f2a25;border:1.5px solid #e3c77a;border-radius:20px;padding:20px 16px 12px;box-shadow:0 6px 22px rgba(10,60,40,.08);line-height:2.25;font-size:1.12rem}
 #pg .mqt .mqp{margin:0 0 1em;text-align:justify;color:#1f2a25}
@@ -1582,7 +1590,7 @@ function home(){
    var k=cnt(c[0]);b.innerHTML=(c[1].indexOf('img:')===0?'<span class="e ph"><img src="'+c[1].slice(4)+'" alt="" width="64" height="64" loading="lazy" decoding="async"></span>':'<span class="e">'+c[1]+'</span>')+'<span>'+L(c[2])+'<small>'+(k?k+' '+t('txt'):t('none'))+'</small></span>';
    b.onclick=function(){openCat(c[0])};d.appendChild(b)});
   g.appendChild(d)})
- homeTabs()
+ homeTabs();homePages()
 }
 /* ===== Section « Livres Sariha » sur l'accueil : grande carte avec photo + couvertures des livres ===== */
 var SRH_M={ib1:['المرشد المعين','لابن عاشر','نظم','#0f6b5c','#05302a'],aw1:['متن العشماوية','في مذهب الإمام مالك','فقه','#7a4a1a','#2e1a06'],iz1:['المقدمة العزية','للجماعة الأزهرية','فقه','#2a4f8f','#0f2147'],as1:['أسهل المسالك','في مذهب الإمام مالك','نظم','#9b2635','#4a0d16'],mq1:['مقامات الحريري','خمسون مقامة','أدب','#167a5c','#06362a'],k1:['مختصر الأخضري','في العبادات','فقه','#8a5d1a','#3d2606'],mh1:['دروس المقامات','صوتي · ٦٦ درسا','صوتي','#5a3d87','#24143d']};
@@ -1695,7 +1703,33 @@ function tivShelves(set){var l=$('list');l.innerHTML='';var gs=tivGuides(set),A=
 /* ===== Accueil : « Bibliothèques des guides » en bandeaux photo ===== */
 /* Modèle 2 de l'accueil : onglets Livres · Poèmes · Coran */
 var HTAB=0;try{HTAB=+(sessionStorage.getItem('defteram_htab')||0)}catch(e){}
-function homeTabs(){var g=$('groups');var old=document.querySelector('.htabs');if(old)old.remove();[].forEach.call(g.querySelectorAll('.hsec'),function(e){e.classList.remove('hsec','hoff')});if(document.documentElement.getAttribute('data-home')!=='m2')return;
+/* Accueil en 2 pages : 1 · Accueil  ·  2 · Diine e Needi (modèles A, B, C choisis par l'administrateur) */
+var HPG=1;try{HPG=+sessionStorage.getItem('defteram_hpg')||1}catch(e){}
+function homePages(){var g=$('groups'),m=(GTH&&GTH.g)||'';[].forEach.call(document.querySelectorAll('.hp2c>*'),function(e){if(e._hpP)e._hpP.appendChild(e)});var old=document.querySelectorAll('.hpt,.hpd,.hp2h,.hp2c');[].forEach.call(old,function(e){e.remove()});
+ [].forEach.call(g.children,function(e){e.classList.remove('hp-off');e.removeAttribute('data-hp')});
+ if(!/^[ABC]$/.test(m))return;
+ // répartir les blocs : page 2 = Sariha, Coran et prières, Poèmes et Anashid (Wird), Apprendre l'arabe, Diine e Needi
+ var cur=1;[].slice.call(g.children).forEach(function(e){if(e.classList.contains('srh')||/srh/.test(e.className))cur=2;else if(e.tagName==='H2')cur=/Biblioth|guides|مكتبات/i.test(e.textContent)?1:2;e.dataset.hp=String(cur)});
+ var p2=[];[].forEach.call(g.querySelectorAll('.lbs-al,.lbs-dn'),function(e){p2.push(e)});
+ var tb=document.createElement('div');tb.className='hpt hpt-'+m;tb.setAttribute('role','tablist');
+ var L=[[T('Accueil','Home','الرئيسية'),'🏠','الرَّئِيسِيَّةُ'],['Diine e Needi','📜','الدِّينُ وَالْأَدَبُ']];
+ L.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.className='hpb hpb'+(i+1);
+  if(m==='A')b.textContent=x[1]+' '+x[0];
+  else if(m==='B')b.innerHTML='<i></i><span></span>';else b.innerHTML='<small></small><span></span><b class="ar" lang="ar" dir="rtl"></b>';
+  if(m==='B'){b.querySelector('i').textContent=x[1];b.querySelector('span').textContent=x[0]}
+  if(m==='C'){b.querySelector('small').textContent=T('Page ','Page ','الصفحة ')+(i+1);b.querySelector('span').textContent=x[0];b.querySelector('b').textContent=x[2]}
+  b.onclick=function(){sel(i+1);var r=tb.getBoundingClientRect();if(r.top<0)window.scrollTo({top:r.top+scrollY-10,behavior:'smooth'})};tb.appendChild(b)});
+ g.insertBefore(tb,g.firstChild);
+ var dots=null;if(m==='B'){dots=document.createElement('div');dots.className='hpd';dots.innerHTML='<i></i><i></i>';tb.after(dots)}
+ var h2=document.createElement('h2');h2.className='gh hp2h';h2.textContent='📜 Diine e Needi · الدِّينُ وَالْأَدَبُ';(dots||tb).after(h2);
+ var box=document.createElement('div');box.className='hp2c';h2.after(box);p2.forEach(function(e){e._hpP=e.parentNode;box.appendChild(e)});
+ function sel(k){HPG=k;try{sessionStorage.setItem('defteram_hpg',k)}catch(e){}
+  [].forEach.call(tb.children,function(b,i){b.classList.toggle('on',i===k-1);b.setAttribute('aria-selected',i===k-1)});if(dots)[].forEach.call(dots.children,function(d,i){d.classList.toggle('on',i===k-1)});
+  [].forEach.call(g.children,function(e){if(e.dataset.hp)e.classList.toggle('hp-off',e.dataset.hp!==String(k))});h2.classList.toggle('hp-off',k!==2);box.classList.toggle('hp-off',k!==2)}
+ sel(HPG===2?2:1);
+ if(!g.dataset.hpsw){g.dataset.hpsw=1;var x0=null,y0=null;g.addEventListener('touchstart',function(e){var t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+  g.addEventListener('touchend',function(e){if(x0===null||!/^[ABC]$/.test((GTH&&GTH.g)||''))return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){var b=document.querySelector('.hpt .hpb'+((dx<0)===(lang!=='ar')?2:1));if(b)b.click()}},{passive:true})}}
+function homeTabs(){var g=$('groups');var old=document.querySelector('.htabs');if(old)old.remove();[].forEach.call(g.querySelectorAll('.hsec'),function(e){e.classList.remove('hsec','hoff')});if(document.documentElement.getAttribute('data-home')!=='m2'||/^[ABC]$/.test((GTH&&GTH.g)||''))return;
  var secs=[],cur=null;[].slice.call(g.children).forEach(function(e){if(e.tagName==='H2'){cur=[e];secs.push(cur)}else if(cur)cur.push(e)});
  var T3=[[T('📚 Livres','📚 Books','📚 الكتب'),[0]],[T('🖋️ Poèmes','🖋️ Poems','🖋️ القصائد'),[1,3]],[T('📖 Coran','📖 Quran','📖 القرآن'),[2]]];
  var tb=document.createElement('div');tb.className='htabs';tb.setAttribute('role','tablist');
@@ -2366,6 +2400,7 @@ var GHEAD=[['normal','Classique','L’en-tête actuel de l’accueil'],['livre',
 var GPOEM=[['normal','Normal','Les vers dans des cartes, selon le style choisi'],['papier','Papier ancien','Chaque vers sur une feuille de papier déchirée, avec du scotch']];
 var GFONT=[['nunito','Nunito','L’écriture actuelle, ronde et claire'],['poppins','Poppins','Moderne et nette'],['lora','Lora','Élégante, avec empattements'],['cairo','Cairo','Belle en arabe et en français'],['tajawal','Tajawal','Fine et légère'],['amiri','Amiri','Classique, comme un livre']];
 var GNAV=[['flottant','Flottant','La barre actuelle, qui flotte en bas'],['plein','Collé en bas','Toute la largeur, collé au bord'],['fonce','Foncé','Barre de la couleur principale, icônes dorées'],['icones','Icônes seules','Sans texte, juste les icônes'],['bulle','Bulles','Chaque bouton dans sa propre bulle']];
+var GPAGES=[['','Une seule page','L’accueil comme maintenant, sans onglets'],['A','A · Onglets ronds','2 pages : 🏠 Accueil · 📜 Diine e Needi, deux boutons arrondis'],['B','B · Onglets avec icônes','2 pages avec grandes icônes et deux petits points ● ○'],['C','C · Deux grandes cartes','2 pages : cartes « Page 1 · Accueil » et « Page 2 · Diine e Needi »']];
 var GHOME=[['tuiles','Tuiles','L’accueil actuel : 2 tuiles par ligne'],['liste','Liste','Une ligne par rubrique, icône à gauche'],['grandes','Grandes cartes','Une grande carte par rubrique'],['compact','Compact','3 petites tuiles par ligne'],['defile','Défilement','Les tuiles défilent de côté'],['m1','Modèle 1 · Compact doré','Haut réduit, guides en cases photo, rubriques en icônes'],['m2','Modèle 2 · Onglets','Livres · Poèmes · Coran : on touche un onglet'],['m3','Modèle 3 · Icônes téléphone','Tout en petites icônes, comme les applis d’un téléphone'],['m4','Modèle 4 · Rubans vert et or','Une ligne fine par rubrique, en ruban doré'],['m5','Modèle 5 · Trois colonnes','Petites arches 3 par ligne, guides 2 par ligne'],['m6','Modèle 6 · Défilement','Chaque partie défile de côté avec le doigt'],['m7','Modèle 7 · Mosaïque','Une grande case puis des petites'],['m8','Modèle 8 · Minimal','Sans cadres, lignes simples et fines'],['m9','Modèle 9 · Médaillons','Photos et icônes dans des ronds dorés'],['m10','Modèle 10 · Cartes photo','Cartes courtes 2 par ligne']];
 var GFURL={poppins:'Poppins:wght@400;600;700',lora:'Lora:wght@400;600;700',cairo:'Cairo:wght@400;600;700',tajawal:'Tajawal:wght@400;500;700'};
 var GTH=load('defteram_gtheme')||null;
@@ -2373,7 +2408,7 @@ function gThemeApply(th){th=th||{};var r=document.documentElement,c=GPAL[th.c],s
  if(!st){st=document.createElement('style');st.id='gthv';document.head.appendChild(st)}
  function v(o){return Object.keys(o).map(function(k){return '--'+k+':'+o[k]}).join(';')}
  st.textContent=c?':root{'+v(c[0])+'}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){'+v(c[1])+'}}:root[data-theme="dark"]{'+v(c[1])+'}':'';
- [['data-head',th.e,'normal'],['data-poem',th.v,'normal'],['data-style',th.s,'classique'],['data-font',th.p,'nunito'],['data-navs',th.n,'flottant'],['data-home',th.h,'tuiles']].forEach(function(x){if(x[1]&&x[1]!==x[2])r.setAttribute(x[0],x[1]);else r.removeAttribute(x[0])});if(typeof homeTabs==='function'&&$('groups'))homeTabs();
+ [['data-head',th.e,'normal'],['data-poem',th.v,'normal'],['data-style',th.s,'classique'],['data-font',th.p,'nunito'],['data-navs',th.n,'flottant'],['data-home',th.h,'tuiles']].forEach(function(x){if(x[1]&&x[1]!==x[2])r.setAttribute(x[0],x[1]);else r.removeAttribute(x[0])});if(typeof homeTabs==='function'&&$('groups')){homeTabs();homePages()}
  if((th.s==='emeraude'||th.s==='affiche'||th.e==='livre')&&!document.getElementById('gfont-ruqaa')){var lr=document.createElement('link');lr.rel='stylesheet';lr.id='gfont-ruqaa';lr.href='https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap';document.head.appendChild(lr)}
  if(GFURL[th.p]&&!document.getElementById('gfont-'+th.p)){var lk=document.createElement('link');lk.rel='stylesheet';lk.id='gfont-'+th.p;lk.href='https://fonts.googleapis.com/css2?family='+GFURL[th.p]+'&display=swap';document.head.appendChild(lk)}
  var mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=(GCOL[(th.c||1)-1]||GCOL[0])[2];
@@ -3767,7 +3802,7 @@ function adminAI(box){var d=gel('div','card mk-f');box.innerHTML='';box.appendCh
    var sv=gel('button','btn fill','💾 Ajouter dans DEFTERAM');sv.id='aiSave';sv.onclick=function(){var body=tx.value.split('\n').map(function(x){return x.replace(/\s*⁂\s*/,'   ')}).filter(function(x){return x.trim()});if(!ti.value.trim()||!body.length)return;custom.push({id:'c'+Date.now(),cat:j.kind==='histoire'||j.kind==='khutba'||j.kind==='explication'?'islam':j.kind==='douaa'?'doua':j.lang==='ff'?'jimdi':j.lang==='wo'?'wolofal':j.lang==='ar'?'parab':'pop',lang:j.lang==='en'?'fr':j.lang,title:ti.value.trim(),au:'DEFTERAM · IA',lines:body});save(KEY,custom);toast('Ajouté dans tes textes ✓')};
    var ag=gel('button','btn','🔄 Autre version');ag.onclick=function(){go.click()};br.appendChild(cp);br.appendChild(ag);br.appendChild(sv);out.appendChild(br);out.scrollIntoView({behavior:'smooth'})},
   function(e){var c=e&&e.error;er.textContent=c==='no_api_key'?'L’IA n’est pas encore branchée : ajoute la clé ANTHROPIC_API_KEY dans Vercel (Settings → Environment Variables), puis redéploie.':c==='bad_api_key'?'La clé ANTHROPIC_API_KEY n’est pas valide.':c==='rate_limit'?'Trop de demandes cette heure-ci (30 max). Réessaie plus tard.':c==='refusal'?'L’IA a refusé ce sujet. Reformule ta demande.':c==='not_admin'?'Réservé à l’administrateur.':'Erreur. Vérifie Internet et réessaie.'}).then(function(){go.disabled=false;go.textContent='✨ Écrire avec l’IA'})}}
-function adminTheme(box){var cur=JSON.parse(JSON.stringify(GTH||{}));cur.c=cur.c||1;cur.s=cur.s||'classique';cur.f=cur.f||'auto';cur.p=cur.p||'nunito';cur.n=cur.n||'flottant';cur.h=cur.h||'tuiles';cur.v=cur.v||'normal';cur.e=cur.e||'normal';
+function adminTheme(box){var cur=JSON.parse(JSON.stringify(GTH||{}));cur.c=cur.c||1;cur.s=cur.s||'classique';cur.f=cur.f||'auto';cur.p=cur.p||'nunito';cur.n=cur.n||'flottant';cur.h=cur.h||'tuiles';cur.g=cur.g||'';cur.v=cur.v||'normal';cur.e=cur.e||'normal';
  var d=gel('div');d.appendChild(gel('p','note','Choisis la couleur, le modèle de style et le fond de DEFTERAM. Tu vois l’aperçu tout de suite sur ton téléphone. Touche « Enregistrer pour tout le monde » : tous les utilisateurs auront ces couleurs.'));
  function sec(t){d.appendChild(gel('h3','ath',t))}
  sec('🎨 Couleur');var cg=gel('div','thgrid');d.appendChild(cg);
@@ -3775,7 +3810,7 @@ function adminTheme(box){var cur=JSON.parse(JSON.stringify(GTH||{}));cur.c=cur.c
  sec('✨ Modèle de style');var sg=gel('div','thsty');d.appendChild(sg);
  GSTY.forEach(function(x){var b=gel('button','ths'+(cur.s===x[0]?' on':''));b.type='button';b.dataset.s=x[0];b.appendChild(gel('b','',x[1]));b.appendChild(gel('small','',x[2]));b.onclick=function(){cur.s=x[0];draw()};sg.appendChild(b)});
  function opts(title,list,key){sec(title);var g=gel('div','thsty');g.dataset.k=key;d.appendChild(g);list.forEach(function(x){var b=gel('button','ths'+(cur[key]===x[0]?' on':''));b.type='button';b.dataset.v=x[0];b.appendChild(gel('b','',x[1]));b.appendChild(gel('small','',x[2]));if(key==='p'&&x[0]!=='nunito'){var u=GFURL[x[0]];if(u&&!document.getElementById('gfont-'+x[0])){var lk=document.createElement('link');lk.rel='stylesheet';lk.id='gfont-'+x[0];lk.href='https://fonts.googleapis.com/css2?family='+u+'&display=swap';document.head.appendChild(lk)}b.querySelector('b').style.fontFamily=x[1]+',serif'}b.onclick=function(){cur[key]=x[0];draw()};g.appendChild(b)});OPTS.push(g)}
- var OPTS=[];opts('🔤 Police (écriture)',GFONT,'p');opts('⬇️ Menu du bas',GNAV,'n');opts('🏠 Page d’accueil',GHOME,'h');opts('📖 Haut de l’accueil',GHEAD,'e');opts('📜 Poèmes',GPOEM,'v');
+ var OPTS=[];opts('🔤 Police (écriture)',GFONT,'p');opts('⬇️ Menu du bas',GNAV,'n');opts('🏠 Page d’accueil',GHOME,'h');opts('📑 Accueil en 2 pages (Diine e Needi)',GPAGES,'g');opts('📖 Haut de l’accueil',GHEAD,'e');opts('📜 Poèmes',GPOEM,'v');
  sec('🖼️ Photos du haut de l’accueil (16:9)');var phb=gel('div','card');d.appendChild(phb);cur.ph=cur.ph||[];
  function drawPh(){phb.innerHTML='';var L=cur.ph.length?cur.ph:[];phb.appendChild(gel('p','note',L.length?'Les photos défilent une par une. Touche ✕ pour enlever une photo.':'Pour l’instant, les photos de l’application défilent (Dudal, nos guides, la mosquée…). Ajoute tes propres photos ici.'));
   L.forEach(function(x,i){var r=gel('div','mk-row');var im=gel('img');im.src=x.u;im.alt='';im.style.cssText='width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px';r.appendChild(im);var ti=gel('input');ti.className='in';ti.value=x.t||'';ti.placeholder='Titre (facultatif)';ti.setAttribute('aria-label','Titre de la photo');ti.oninput=function(){x.t=ti.value};ti.style.flex='1';r.appendChild(ti);var rm=gel('button','btn danger','✕');rm.setAttribute('aria-label','Enlever la photo');rm.onclick=function(){cur.ph.splice(i,1);drawPh();draw()};r.appendChild(rm);phb.appendChild(r)});

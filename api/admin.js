@@ -136,6 +136,7 @@ module.exports = async (req, res) => {
         p: ['nunito', 'poppins', 'lora', 'cairo', 'tajawal', 'amiri'].includes(t.p) ? t.p : 'nunito',
         n: ['flottant', 'plein', 'fonce', 'icones', 'bulle'].includes(t.n) ? t.n : 'flottant',
         h: ['tuiles', 'liste', 'grandes', 'compact', 'defile', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10'].includes(t.h) ? t.h : 'tuiles',
+        g: ['A', 'B', 'C'].includes(t.g) ? t.g : '',
         v: ['normal', 'papier'].includes(t.v) ? t.v : 'normal', e: ['normal', 'livre'].includes(t.e) ? t.e : 'normal',
         ph: (Array.isArray(t.ph) ? t.ph : []).filter(x => x && (/^img\/[A-Za-z0-9._-]{1,80}$/.test(x.u) || /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\/[^\s"'<>]{1,300}$/.test(x.u))).slice(0, 12).map(x => ({ u: x.u, t: String(x.t || '').slice(0, 80), a: String(x.a || '').slice(0, 80) })),
         pt: (() => { const q = t.pt || {}, o = {}, x = {}; ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => {
