@@ -614,6 +614,8 @@ function mockSupabase(state){
     await p.click('#lat'); await p.waitForTimeout(300); ok((await p.$$('#rText .blat')).length>10, 'bouton Aa : la remontrer');
     await p.evaluate(()=>{tash=false;openBook(bookById('mr1'))}); await p.waitForTimeout(300);
     ok(await p.evaluate(()=>view)==='reader' && (await p.$$('#rText .bayt')).length>30, 'poème sans formule de fin : s’ouvre aussi sans les voyelles (حَرَكات)');
+    { const r=await p.evaluate(()=>{const o=[];[[2026,11,5,12],[2026,11,12,9],[2026,11,13,10],[2026,11,13,23.5]].forEach(function(d){window.EV_NOW=new Date(d[0],d[1],d[2],Math.floor(d[3]),d[3]%1?30:0).getTime();evBanner();var b=document.querySelector('#evB .evb');o.push(b?b.querySelector('.evj').textContent:'none')});window.EV_NOW=0;evBanner();return o});
+      ok(r[0]==='J-8'&&r[1]==='J-1'&&/Aujourd/.test(r[2])&&r[3]==='none', 'Accueil : annonce NAFAR avec J-8 … J-1, Jour J, puis disparaît après le 13/12 23h', r); }
     await p.evaluate(()=>{openBook(bookById('sd1'))}); await p.waitForTimeout(300);
     { const r=await p.evaluate(()=>{const b=bookById('sd1');return {cat:b.cat,n:b.bayts.length,lt:b.lt.length,first:(document.querySelector('#rText .blat')||{}).innerText||'',tx:document.getElementById('rText').innerText}});
       ok(r.cat==='omar'&&r.n===90&&r.lt===90&&/alhamdu lillahi rahiimil haadi\s+liman yachaa-u/.test(r.first)&&/الفوتي تال/.test(r.tx), 'Cheikh Oumar Tall : poème Sayyidu du\'aa-i (90 vers + prononciation)', r); }

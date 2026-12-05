@@ -1197,6 +1197,24 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 #dn .dn-cardf .dn-feed{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}#dn .dn-cardf .dn-post{border-radius:20px;border:0;box-shadow:0 6px 18px rgba(62,15,39,.1)}
 #dn.dns-h .dni-nx,#dn.dns-h .dnp-day.on{background:linear-gradient(135deg,#1f7a5a,#06352c)}#dn.dns-h .dnp-day.has::after{background:#1f7a5a}#dn.dns-h .dnp-day.on.has::after{background:#e2c071}
 #dn.dns-h .dn-chatf .dn-post.me{background:#06352c;border-color:#06352c}#dn.dns-h .dni-cd{background:#03241c}
+
+/* ===== Annonce d'événement (affiche + compte à rebours J-x) ===== */
+.evb{display:flex;align-items:stretch;gap:0;margin:12px 12px 6px;border-radius:20px;overflow:hidden;background:linear-gradient(120deg,#3a1d0c,#6b3a17 55%,#2a1307);color:#fff;border:1.5px solid #c9a24a;box-shadow:0 8px 22px rgba(58,29,12,.35);cursor:pointer;position:relative;text-align:left;width:calc(100% - 24px);padding:0;font:inherit}
+.evb .evp{flex:0 0 34%;max-width:150px;position:relative}
+.evb .evp img{width:100%;height:100%;object-fit:cover;display:block}
+.evb .evt{flex:1;padding:12px 12px 12px 14px;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+.evb .eva{font-family:'Amiri',serif;font-size:1.35rem;line-height:1.2;color:#f2dc9e;direction:rtl;text-align:right}
+.evb .evn{font-weight:800;letter-spacing:.06em;font-size:1.02rem;line-height:1.15}
+.evb .eve{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#e9cf8f}
+.evb .evi{font-size:.8rem;color:#f3e7d3;margin-top:2px}
+.evb .evj{position:absolute;top:10px;left:10px;background:#c9a24a;color:#2a1307;font-weight:900;border-radius:12px;padding:5px 9px;font-size:1.05rem;letter-spacing:.03em;box-shadow:0 3px 10px rgba(0,0,0,.35);animation:evjP 2.4s ease-in-out infinite}
+.evb .evj.now{background:#e53935;color:#fff}
+@keyframes evjP{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.evb .evg{font-size:.72rem;color:#f2dc9e;margin-top:4px;font-weight:700}
+.evx{position:fixed;inset:0;z-index:9999;background:rgba(10,5,2,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.evx img{max-width:100%;max-height:88vh;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.evx button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#2a1307;font-size:1.4rem;font-weight:800;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.evb .evj{animation:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f6b57">
@@ -1244,6 +1262,7 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 <div class="bk-bot">
 <span class="bk-pill bk-pill2" id="bkIn"></span><div class="bk-chips" id="bkChips"></div>
 <div class="bk-site">defteram.vercel.app</div><a class="bk-tel" id="bkTel" href="#">☎ <span></span></a></div></section>
+<div id="evB"></div>
 <div class="hero"><svg aria-hidden="true"><defs><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 4l5 10 11-1-7 9 7 9-11-1-5 10-5-10-11 1 7-9-7-9 11 1z" fill="none" stroke="#fff" stroke-width="1.2"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>
 <div class="bsm ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div id="logoH" style="margin-bottom:6px"></div><h1>DEFTERAM</h1><p id="tag"></p>
 <button class="sb" id="sb">🔍 <span id="sbt"></span></button>
@@ -1741,7 +1760,7 @@ function home(){
  var lr=lastRead();qi.push(lr?['📍',T('Reprendre','Resume','متابعة'),lr]:['🧼',T('Apprendre','Learn','تعلّم'),function(){openCat('pratique')}]);
  qi.forEach(function(x){
   var b=document.createElement('button');b.className='qk';b.innerHTML='<i>'+x[0]+'</i>'+x[1];b.onclick=x[2];q.appendChild(b)});
- bookHero();showStats();schoolCard();ptRender();waCard();pushBanner();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
+ bookHero();evBanner();showStats();schoolCard();ptRender();waCard();pushBanner();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
  sarihaSec(g);libBanners(g);
  G.forEach(function(grp){if(grp.hide)return;
   var h=document.createElement('h2');h.className='gh';h.textContent=L(grp.t);g.appendChild(h);
@@ -3229,6 +3248,21 @@ function liveUrl(lv,host){var cfg=['config.disableDeepLinking=true','config.prej
  if(!host)cfg.push('config.startWithAudioMuted=true','config.startWithVideoMuted=true','config.disableSelfView=true','config.toolbarButtons=%5B%22hangup%22%2C%22chat%22%2C%22raisehand%22%2C%22fullscreen%22%2C%22tileview%22%5D');
  return 'https://meet.jit.si/'+encodeURIComponent(lv.room)+'#'+cfg.join('&')}
 function liveOpen(lv,host){var u=liveUrl(lv,host),w=window.open(u,'_blank','noopener');if(!w)location.href=u}
+/* ===== Annonce d'événement sur l'accueil : affiche + J-x, disparaît automatiquement à la fin ===== */
+var EVENTS=[{id:'nafar4',img:'img/nafar-affiche.jpg',th:'img/nafar-thumb.jpg',ar:'مُسَابَقَةُ الْقُرْآنِ',name:'ALKHOURAN NAFAR',ed:'Concours · 4ᵉ édition',day:[2026,11,13],end:Date.UTC(2026,11,13,23,0),info:{fr:'Dim. 13 déc. 2026 · 08h00 · Dakar Arena',en:'Sun. 13 Dec 2026 · 8:00 · Dakar Arena',ar:'الأحد 13 ديسمبر 2026 · 08:00 · دكار أرينا'},by:'Al Badri (Bassirou Gueye)'}];
+function evNow(){return window.EV_NOW||Date.now()}
+function evDays(e){var n=new Date(evNow()),a=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()),b=Date.UTC(e.day[0],e.day[1],e.day[2]);return Math.round((b-a)/864e5)}
+function evShow(e){var x=document.createElement('div');x.className='evx';x.setAttribute('role','dialog');x.innerHTML='<img alt="">'+'<button type="button" aria-label="Fermer">×</button>';x.querySelector('img').src=e.img;x.querySelector('img').alt=e.name;x.onclick=function(ev){if(ev.target===x||ev.target.tagName==='BUTTON')x.remove()};document.body.appendChild(x)}
+function evBanner(){var w=$('evB');if(!w)return;w.innerHTML='';var e=EVENTS.filter(function(e){return evNow()<e.end})[0];if(!e)return;
+ var d=evDays(e),b=document.createElement('button');b.type='button';b.className='evb';b.id='evb-'+e.id;
+ var j=d>0?'J-'+d:T('Aujourd’hui','Today','اليوم');
+ b.innerHTML='<span class="evp"><img alt="" width="310" height="350" loading="lazy" decoding="async"></span><span class="evj"></span><span class="evt"><span class="eva" lang="ar"></span><span class="evn"></span><span class="eve"></span><span class="evi"></span><span class="evg"></span></span>';
+ b.querySelector('.evp img').src=e.th;var jj=b.querySelector('.evj');jj.textContent=j;if(d<=0)jj.classList.add('now');
+ b.querySelector('.eva').textContent=e.ar;b.querySelector('.evn').textContent=e.name;b.querySelector('.eve').textContent=e.ed;
+ b.querySelector('.evi').textContent=e.info[lang]||e.info.fr;
+ b.querySelector('.evg').textContent=d>1?T('Plus que '+d+' jours · Voir l’affiche','Only '+d+' days left · See the poster','بقي '+d+' أيام · شاهد الإعلان'):d===1?T('C’est demain ! · Voir l’affiche','Tomorrow! · See the poster','غدًا · شاهد الإعلان'):T('C’est aujourd’hui ! · Voir l’affiche','Today! · See the poster','اليوم · شاهد الإعلان');
+ b.setAttribute('aria-label',e.name+' · '+j);b.onclick=function(){evShow(e)};w.appendChild(b)}
+setInterval(function(){if($('evB')&&$('evB').firstChild)evBanner()},6e5);
 function liveBanner(){var h=$('home');if(!h)return;var b=$('liveB');if(!LIVE){if(b)b.remove();return}
  if(!b){b=gel('button','liveb');b.id='liveB';b.type='button';h.insertBefore(b,h.firstChild)}
  b.innerHTML='<i class="ldot"></i><span><b></b><small></small></span><em></em>';b.querySelector('b').textContent=(LIVE.mode==='audio'?'🎙️ ':'🎥 ')+T('EN DIRECT','LIVE','مباشر')+(LIVE.title?' · '+LIVE.title:'');
