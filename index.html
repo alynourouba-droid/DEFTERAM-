@@ -1122,6 +1122,13 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 #pg .mqt .txn{top:.6em;width:1.9em;height:1.9em;line-height:1.9em;border-radius:50%;background:#fbf1d4;border:1px solid #e0bd63;color:#8a6a1c;font-size:.62em}
 #pg .mqt .txv{padding-right:2.6em}
 #pg .mqau{color:#b8892a}
+#pg .np-pick{margin:8px 0}#pg .np-list{max-height:320px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:14px}
+#pg .np-it{display:block;width:100%;text-align:start;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+#pg .np-it b{display:block}#pg .np-it .ar{display:block;font-family:Amiri,serif;direction:rtl;color:var(--accent)}#pg .np-it small{color:var(--mute)}
+#pg .np-snd button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+#pg .np-prev{margin-top:12px}#pg .np-prev small{color:var(--mute)}#pg .np-n{display:flex;gap:10px;align-items:center;margin-top:6px;padding:10px;border-radius:18px;background:#fff;color:#1b1b1b;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#pg .np-n img{width:40px;height:40px;border-radius:10px;flex:none}#pg .np-n div{flex:1;min-width:0}#pg .np-n b{display:block;font-size:.95em}#pg .np-n span{display:block;font-size:.85em;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pg .np-big{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:14px;margin-top:6px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f6b57">
@@ -1910,6 +1917,10 @@ function pushToggle(){if(!pushOk()){toast(T('Ce téléphone ne permet pas les no
  if(pushIsOn()){try{localStorage.setItem('defteram_pushoff','1')}catch(e){}pushOff().then(function(){toast(T('🔕 Notifications désactivées','🔕 Notifications off','🔕 تم إيقاف الإشعارات'))},function(){});return}
  try{localStorage.removeItem('defteram_pushoff')}catch(e){}
  pushOn().then(function(){toast(T('🔔 Notifications activées ✓','🔔 Notifications on ✓','🔔 تم التفعيل ✓'))},function(e){toast(e&&e.message==='denied'?T('Notifications bloquées : autorisez-les dans les paramètres du téléphone','Notifications blocked: allow them in the phone settings','الإشعارات محظورة: اسمح بها في إعدادات الهاتف'):T('Impossible pour le moment','Not possible right now','غير ممكن الآن'))})}
+function notifImg(b){var k=Object.keys(LIBS).filter(function(k){try{return LIBS[k].img&&LIBS[k].has(b)}catch(e){return false}})[0];return b.cover&&/^img\//.test(b.cover)?b.cover:k?LIBS[k].img:'icons/notif-256.png'}
+var NSND={1:[[880,0,.5],[660,.18,.6]],2:[[523,0,.5],[659,.15,.5],[784,.3,.7]],3:[[740,0,.25],[740,.3,.25],[988,.6,.5]],4:[[1046,0,.4],[1318,.12,.4],[1568,.24,.4],[2093,.36,.7]]};
+function nSound(n){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var x=nSound.c||(nSound.c=new A());if(x.state==='suspended')x.resume();var t0=x.currentTime+.02;(NSND[n]||NSND[1]).forEach(function(z){var o=x.createOscillator(),g=x.createGain();o.type='sine';o.frequency.value=z[0];g.gain.setValueAtTime(0,t0+z[1]);g.gain.linearRampToValueAtTime(.32,t0+z[1]+.02);g.gain.exponentialRampToValueAtTime(.001,t0+z[1]+z[2]);o.connect(g);g.connect(x.destination);o.start(t0+z[1]);o.stop(t0+z[1]+z[2]+.05)})}catch(e){}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};if(d.type==='push'){nSound(d.snd||1);if(d.title)toast('🔔 '+d.title)}});
 function adminPush(box){var d=gel('div');box.innerHTML='';box.appendChild(d);
  d.appendChild(gel('p','note','Envoie une notification à toutes les personnes qui ont activé « Recevoir les nouveautés » (bouton 🔔 sur l’accueil). Elle arrive sur leur téléphone, même quand l’app est fermée.'));
  var cn=gel('p','ec-ok','…');d.appendChild(cn);
@@ -1919,12 +1930,27 @@ function adminPush(box){var d=gel('div');box.innerHTML='';box.appendChild(d);
  c.appendChild(gel('label','','Modèles rapides'));var mb=gel('div','mk-op');c.appendChild(mb);
  var ti=gel('input');ti.className='in';ti.placeholder='Titre (ex. 📜 Nouveau poème)';ti.maxLength=80;ti.setAttribute('aria-label','Titre');
  var bo=gel('textarea');bo.className='in';bo.rows=3;bo.placeholder='Message';bo.maxLength=240;bo.setAttribute('aria-label','Message');
- var ur=gel('select');ur.className='in';ur.setAttribute('aria-label','Ouvrir');[['#/','Accueil'],['#/c/sariha','Livres Sariha'],['#/c/tivaouane','Bibliothèque de Tivaouane'],['#/c/ahmad','Thierno Ahmadou Tidiane · Fass'],['#/c/habib','Thierno Mouhamadoul Habibou Ba'],['#/c/dudal','Jimɗi Dental Gounass'],['#/c/parab','Poèmes arabes'],['#/c/jimdi','Jimɗi Pulaar']].forEach(function(x){var o=gel('option','',x[1]);o.value=x[0];ur.appendChild(o)});
- M.forEach(function(x){var b=gel('button','',x[0]);b.type='button';b.onclick=function(){ti.value=x[0];bo.value=x[1];ur.value=x[2]};mb.appendChild(b)});
- c.appendChild(gel('label','','Titre'));c.appendChild(ti);c.appendChild(gel('label','','Message'));c.appendChild(bo);c.appendChild(gel('label','','En touchant la notification, ouvrir :'));c.appendChild(ur);
+ var ur=gel('select');ur.className='in';ur.setAttribute('aria-label','Ouvrir');[['#/','Accueil'],['pick','📜 Un poème ou un livre précis…'],['#/c/sariha','Livres Sariha'],['#/c/tivaouane','Bibliothèque de Tivaouane'],['#/c/ahmad','Thierno Ahmadou Tidiane · Fass'],['#/c/habib','Thierno Mouhamadoul Habibou Ba'],['#/c/dudal','Jimɗi Dental Gounass'],['#/c/parab','Poèmes arabes'],['#/c/jimdi','Jimɗi Pulaar']].forEach(function(x){var o=gel('option','',x[1]);o.value=x[0];ur.appendChild(o)});
+ var IMG='',PK=null;
+ var pk=gel('div','np-pick hide');var ps=gel('input');ps.className='in';ps.placeholder='🔎 Cherche le poème ou le livre (titre, auteur…)';ps.setAttribute('aria-label','Chercher un poème');var pl=gel('div','np-list');pk.appendChild(ps);pk.appendChild(pl);
+ var pv=gel('div','np-prev hide');
+ function plist(){var w=ps.value.trim().toLowerCase();pl.innerHTML='';var L=all().filter(function(b){return !w||((b.title||'')+' '+(b.ar||'')+' '+(b.au||'')).toLowerCase().indexOf(w)>-1});
+  L.slice(0,w?30:12).forEach(function(b){var it=gel('button','np-it');it.type='button';it.appendChild(gel('b','',b.title||''));if(b.ar)it.appendChild(gel('span','ar',b.ar));it.appendChild(gel('small','',(b.au||'')+(b.bayts?' · '+b.bayts.length+' vers':'')));it.onclick=function(){choose(b)};pl.appendChild(it)});
+  if(!L.length)pl.appendChild(gel('p','note','Aucun résultat.'))}
+ function choose(b){PK=b;IMG=notifImg(b);var o=ur.querySelector('option[data-pk]');if(!o){o=gel('option');o.setAttribute('data-pk','1');ur.insertBefore(o,ur.children[2])}o.value='#/t/'+b.id;o.textContent='📜 '+(b.title||'');ur.value=o.value;
+  var nw=(b.bayts||b.lines)?'📜 Nouveau poème':'📚 Nouveau livre';ti.value=(nw+' : '+(b.title||'')).slice(0,80);
+  bo.value=((b.ar?b.ar+' — ':'')+(b.au?b.au+'. ':'')+(b.bayts?b.bayts.length+' vers. ':'')+'Touchez pour le lire dans DEFTERAM.').slice(0,240);
+  pk.classList.add('hide');prev()}
+ function prev(){pv.innerHTML='';pv.classList.remove('hide');var n=gel('div','np-n');var ic=gel('img');ic.src='icons/notif-256.png';ic.alt='';n.appendChild(ic);var tx=gel('div');tx.appendChild(gel('b','',ti.value||'DEFTERAM'));tx.appendChild(gel('span','',bo.value));n.appendChild(tx);var ic2=gel('img');ic2.src='icons/notif-256.png';ic2.alt='';n.appendChild(ic2);pv.appendChild(gel('small','','Aperçu de la notification'));pv.appendChild(n);if(IMG&&IMG!=='icons/notif-256.png'){var im=gel('img','np-big');im.src=IMG;im.alt='';pv.appendChild(im)}}
+ ps.oninput=plist;
+ ur.onchange=function(){if(ur.value==='pick'){pk.classList.remove('hide');ps.value='';plist();ps.focus();ur.value=PK?'#/t/'+PK.id:'#/'}else if(ur.value.indexOf('#/t/')!==0){PK=null;IMG=''}};
+ var sn=gel('div','mk-op np-snd');var SND=1;[[1,'🔔 Cloche'],[2,'🎵 Douce'],[3,'📯 Double'],[4,'✨ Lumière']].forEach(function(x){var b=gel('button','',x[1]);b.type='button';b.setAttribute('aria-pressed',x[0]===SND);b.onclick=function(){SND=x[0];[].forEach.call(sn.children,function(e){e.setAttribute('aria-pressed',e===b)});nSound(SND)};sn.appendChild(b)});
+ M.forEach(function(x){var b=gel('button','',x[0]);b.type='button';b.onclick=function(){ti.value=x[0];bo.value=x[1];ur.value=x[2];PK=null;IMG='';if(/poème/.test(x[0])){pk.classList.remove('hide');ps.value='';plist()}prev()};mb.appendChild(b)});
+ ti.oninput=bo.oninput=prev;
+ c.appendChild(gel('label','','Titre'));c.appendChild(ti);c.appendChild(gel('label','','Message'));c.appendChild(bo);c.appendChild(gel('label','','En touchant la notification, ouvrir :'));c.appendChild(ur);c.appendChild(pk);c.appendChild(gel('label','','Son de la notification (touchez pour écouter)'));c.appendChild(sn);c.appendChild(pv);
  var go=gel('button','btn fill wide','🔔 Envoyer à tout le monde');go.style.marginTop='12px';c.appendChild(go);var out=gel('p','note');c.appendChild(out);
  go.onclick=function(){if(!ti.value.trim()){out.textContent='Écris au moins le titre.';return}if(!confirm('Envoyer cette notification à tous les abonnés ?'))return;go.disabled=true;out.textContent='⏳ Envoi…';
-  fetch('api/push?a=send',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+AUTH.s.tk},body:JSON.stringify({title:ti.value,body:bo.value,url:ur.value})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})
+  fetch('api/push?a=send',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+AUTH.s.tk},body:JSON.stringify({title:ti.value,body:bo.value,url:ur.value,image:IMG,snd:SND})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})
   .then(function(j){out.textContent='✅ Envoyée à '+j.sent+' téléphone(s) sur '+j.total+'.';toast('Notification envoyée ✓');lg()},function(e){out.textContent='Erreur : '+((e&&e.error)||'')}).then(function(){go.disabled=false})};
  var hl=gel('div','card');d.appendChild(hl);
  function lg(){fetch('api/push?a=log',{headers:{Authorization:'Bearer '+AUTH.s.tk}}).then(function(r){return r.json()}).then(function(j){hl.innerHTML='';hl.appendChild(gel('b','','Dernières notifications'));(j.log||[]).forEach(function(x){var p=gel('p','note','• '+x.title+' — '+x.sent+' envoi(s) · '+new Date(x.t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}));hl.appendChild(p)});if(!(j.log||[]).length)hl.appendChild(gel('p','note','Aucune pour le moment.'))},function(){})}

@@ -3,7 +3,7 @@
 // POST /api/push?a=sub   { sub }  → abonner ce téléphone / navigateur
 // POST /api/push?a=unsub { endpoint }
 // GET  /api/push?a=count          → { n }  (administrateur)
-// POST /api/push?a=send  { title, body, url }  → envoie à tous les abonnés (administrateur seul)
+// POST /api/push?a=send  { title, body, url, image, snd }  → envoie à tous les abonnés (administrateur seul)
 const webpush = require('web-push');
 const { P, cfg, redis, sha, readBody } = require('./_lib');
 
@@ -57,12 +57,14 @@ module.exports = async (req, res) => {
       const title = String(b.title || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80);
       const body = String(b.body || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 240);
       const url = /^#\/[A-Za-z0-9/_-]{0,80}$/.test(b.url || '') ? b.url : '#/';
+      const image = /^img\/[A-Za-z0-9._-]{1,80}$/.test(b.image || '') ? b.image : '';
+      const snd = [1, 2, 3, 4].includes(b.snd) ? b.snd : 1;
       if (!title) return send(400, { error: 'empty' });
       const k = await keys(c);
       webpush.setVapidDetails('https://defteram.vercel.app', k.publicKey, k.privateKey);
       const [vals] = await redis(c, [['HVALS', HK]]);
       const subs = (vals || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
-      const payload = JSON.stringify({ title, body, url, icon: 'icons/notif-256.png', t: Date.now() });
+      const payload = JSON.stringify({ title, body, url, image, snd, icon: 'icons/notif-256.png', t: Date.now() });
       let sent = 0, gone = [];
       for (let i = 0; i < subs.length; i += 50) {
         await Promise.all(subs.slice(i, i + 50).map(s => webpush.sendNotification(s, payload, { TTL: 3 * 86400 })

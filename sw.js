@@ -2,7 +2,7 @@
 // - Pages : réseau d'abord (avec délai max), donc les nouveautés du site s'affichent dès l'ouverture.
 //   Sans connexion, la dernière version enregistrée est affichée.
 // - Autres fichiers du site : affichés depuis le cache puis rafraîchis en arrière-plan.
-const V='defteram-v189';
+const V='defteram-v190';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 const OFF=["./txt/ashal.json", "./txt/ashmawiyya.json", "./txt/dwm01.json", "./txt/dwm02.json", "./txt/dwm03.json", "./txt/dwm04.json", "./txt/dwm06.json", "./txt/dwm07.json", "./txt/dwm17.json", "./txt/dwm26.json", "./txt/dwm27.json", "./txt/dwm38.json", "./txt/dwm42.json", "./txt/ibnashir.json", "./txt/izziyya.json", "./txt/khutba-eid.json", "./txt/khutba-jumua.json", "./txt/khutba-nikah.json", "./txt/safina.json", "./txt/wazifa.json", "./maq/01.json", "./maq/02.json", "./maq/03.json", "./maq/04.json", "./maq/05.json", "./maq/06.json", "./maq/07.json", "./maq/08.json", "./maq/09.json", "./maq/10.json", "./maq/11.json", "./maq/12.json", "./maq/13.json", "./maq/14.json", "./maq/15.json", "./maq/16.json", "./maq/17.json", "./maq/18.json", "./maq/19.json", "./maq/20.json", "./maq/21.json", "./maq/22.json", "./maq/23.json", "./maq/24.json", "./maq/25.json", "./maq/26.json", "./maq/27.json", "./maq/28.json", "./maq/29.json", "./maq/30.json", "./maq/31.json", "./maq/32.json", "./maq/33.json", "./maq/34.json", "./maq/35.json", "./maq/36.json", "./maq/37.json", "./maq/38.json", "./maq/39.json", "./maq/40.json", "./maq/41.json", "./maq/42.json", "./maq/43.json", "./maq/44.json", "./maq/46.json", "./maq/47.json", "./maq/48.json", "./maq/49.json", "./maq/50.json"]; // textes des livres : enregistrés d'avance pour la lecture sans connexion
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
@@ -37,8 +37,13 @@ self.addEventListener('fetch',e=>{
 // Notifications des nouveautés (envoyées par l'administrateur depuis DEFTERAM)
 self.addEventListener('push',e=>{
  let d={};try{d=e.data?e.data.json():{}}catch(x){d={title:'DEFTERAM',body:e.data?e.data.text():''}}
- const t=d.title||'DEFTERAM';
- e.waitUntil(self.registration.showNotification(t,{body:d.body||'',icon:d.icon||'icons/notif-256.png',badge:'icons/badge-96.png',data:{url:d.url||'#/'},tag:'defteram-'+(d.t||Date.now()),lang:'fr',dir:'auto'}));
+ const t=d.title||'DEFTERAM',snd=[1,2,3,4].includes(d.snd)?d.snd:1;
+ const VIB={1:[300,120,300],2:[200,100,200,100,400],3:[150,80,150,80,150,80,500],4:[100,60,100,60,100,60,100,60,600]};
+ const o={body:d.body||'',icon:d.icon||'icons/notif-256.png',badge:'icons/badge-96.png',data:{url:d.url||'#/'},tag:'defteram-'+(d.t||Date.now()),renotify:true,silent:false,vibrate:VIB[snd],timestamp:d.t||Date.now(),lang:'fr',dir:'auto',
+  actions:[{action:'open',title:(d.url||'').indexOf('#/t/')===0?'📖 Lire':'Ouvrir'}]};
+ if(d.image)o.image=d.image;
+ e.waitUntil(Promise.all([self.registration.showNotification(t,o),
+  self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>L.forEach(c=>c.postMessage({type:'push',snd,title:t})))]));
 });
 self.addEventListener('notificationclick',e=>{
  e.notification.close();const url=new URL('./'+((e.notification.data&&e.notification.data.url)||'#/'),self.registration.scope).href;
