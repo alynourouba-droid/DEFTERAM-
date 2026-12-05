@@ -21,6 +21,7 @@
 // Administrateur : GET ?a=counts → { visitors, today, members:{f,h}, pending }
 // Public : GET ?a=prog → { items:[{ i, s, d (0 = lundi), t 'HH:MM', m (minutes), ti, who }] } (programme de la semaine)
 // Enseignant(e) de ce côté ou administrateur : POST ?a=padd { s, d, t, m, ti, who } · POST ?a=pdel { i }
+// Administrateur : POST ?a=model { k: 'h' (page 2) | 's' (espaces), v: 'A' | 'B' | 'C' }
 // Public : GET ?a=status → { on } (l'administrateur active ou désactive l'espace : POST ?a=toggle { on })
 // Administrateur :
 //   GET  ?a=reqs                                → demandes en attente (avec selfie)
@@ -81,7 +82,7 @@ module.exports = async (req, res) => {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20');
       return send(200, { items: Array.isArray(L) ? L : [] });
     }
-    if (a === 'status') { const [on, th] = await redis(c, [['GET', D + 'on'], ['GET', D + 'th']]); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20'); return send(200, { on: on === '1', th: +th || 1 }); }
+    if (a === 'status') { const [on, th, mh, ms] = await redis(c, [['GET', D + 'on'], ['GET', D + 'th'], ['GET', D + 'mh'], ['GET', D + 'ms']]); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20'); return send(200, { on: on === '1', th: +th || 1, mh: /^[ABC]$/.test(mh || '') ? mh : 'C', ms: /^[ABC]$/.test(ms || '') ? ms : 'A' }); }
     if (a === 'visit' && req.method === 'POST') {
       const b = await readBody(req);
       const v = String((b && b.v) || '');
@@ -335,6 +336,12 @@ module.exports = async (req, res) => {
     }
 
     if (!isAdmin) return send(403, { error: 'not_admin' });
+    if (a === 'model') {
+      const k = b.k === 's' ? 's' : 'h', v = String(b.v || '');
+      if (!/^[ABC]$/.test(v)) return send(400, { error: 'bad_model' });
+      await redis(c, [['SET', D + 'm' + k, v]]);
+      return send(200, { ok: true, k, v });
+    }
     if (a === 'theme') { const n = Math.round(+b.th); if (!(n >= 1 && n <= 5)) return send(400, { error: 'bad_theme' }); await redis(c, [['SET', D + 'th', String(n)]]); return send(200, { ok: true, th: n }); }
     if (a === 'toggle') { await redis(c, [['SET', D + 'on', b.on ? '1' : '0']]); return send(200, { ok: true, on: !!b.on }); }
     if (a === 'decide') {
