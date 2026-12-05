@@ -1134,7 +1134,7 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .hp-p2.hp2-dark{--surface:#2c1220;--line:#4a2234;--ink:#f4e6cf;--mute:#b9a3a8;--accent:#e2c071;--bg:#1d0a14;background:#1d0a14;color:#f4e6cf;border-radius:26px;padding:10px 12px 18px}
 .hp2-dark .dn-q,.hp2-dark .dn-mal{background:#2c1220;border-color:#4a2234;border-left-color:#e2c071;color:#b9a3a8}
 .hp2-dark .gh,.hp2-dark .hp2h{color:#f4e6cf}.hp2-dark .dn-mal,.hp2-dark .note{color:#b9a3a8}.hp2-dark .dnh-q b{color:#e2c071}.hp2-dark .dnh-q span{color:#b9a3a8}
-.hp2-dark .dn-don{background:linear-gradient(135deg,#e2c071,#c99a3a);color:#3e0f27;border:0;border-radius:999px;font-weight:800}
+.hp2-dark .dn-don{background:linear-gradient(135deg,#e2c071,#c99a3a);color:#3e0f27;border:0;border-radius:999px;font-weight:800;font-size:.9rem;padding:12px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dnh.dnc{margin:4px 0 14px;border-radius:26px;border:1.5px solid #e2c071;background:radial-gradient(circle at 82% 12%,rgba(226,192,113,.28),transparent 45%),linear-gradient(160deg,#2c1220,#1d0a14);padding:18px 12px 14px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.35);color:#f4e6cf}
 .dnc .dnh-title span{background:none;-webkit-text-fill-color:#e2c071;color:#e2c071;font-size:2.9rem}.dnc .dnh-title small{color:#f4e6cf;letter-spacing:.5em}
 .dnc-pills{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px}.dnc-pills span{font-size:.75rem;padding:4px 10px;border-radius:999px;border:1px solid rgba(226,192,113,.55);background:rgba(255,255,255,.07)}
@@ -1854,7 +1854,7 @@ function homePages(){var g=$('home'),m=(GTH&&GTH.g)||'';if(!g)return;
  var h2=document.createElement('h2');h2.className='gh hp2h';h2.textContent='📜 '+T('Choisis ton espace','Choose your space','اختر فضاءك');p2.appendChild(h2);
  var box=document.createElement('div');box.className='hp2c';p2.appendChild(box);dnHomeBlock(box);dnProgHome(box);dnTopics(box);
  var q=gel('div','dn-q dnh-q');q.appendChild(gel('b','ar','﴿إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ﴾'));q.querySelector('b').lang='ar';q.querySelector('b').dir='rtl';q.appendChild(gel('span','',T('« Allah ne change pas l’état d’un peuple tant qu’il ne change pas ce qui est en lui-même. » (13:11)','“Allah does not change the condition of a people until they change what is in themselves.” (13:11)','سورة الرعد: 11')));box.appendChild(q);
- var sp=gel('button','btn wide dn-don','💚 '+T('Soutenir les enseignant(e)s · même 100 F ou 200 F','Support the teachers · even 100 F or 200 F','ادعم المدرّسين ولو بمئة فرنك'));sp.onclick=support;box.appendChild(sp);
+ var sp=gel('button','btn wide dn-don','💚 '+T('Soutenir les enseignant(e)s · même 100 F','Support the teachers · even 100 F','ادعم المدرّسين ولو بمئة فرنك'));sp.onclick=support;box.appendChild(sp);
  if(!DN.on){box.appendChild(gel('p','note','🔒 '+T('Désactivé · visible seulement par l’administrateur','Off · visible to the admin only','متوقف')))}
  var P=[p1,p2],cur=0,busy=null,W=function(){return vp.clientWidth||1};
  function mark(k){[].forEach.call(tb.children,function(b,i){b.classList.toggle('on',i===k);b.setAttribute('aria-selected',i===k)});if(dots)[].forEach.call(dots.children,function(d,i){d.classList.toggle('on',i===k)})}
@@ -3847,7 +3847,7 @@ function dnCig(w){var st={};try{st=JSON.parse(localStorage.getItem('defteram_cig
 function dnPage(){dnStop();if(!DN.on&&!AUTH.admin){toast(T('Cet espace n’est pas encore ouvert.','This space is not open yet.','هذا الفضاء غير مفتوح بعد.'));home();show('home');return}page('📜 Diine e Needi','<div id="dn"></div>');$('pg').dataset.k='dn';var w=$('dn');dnTh(w);
  w.appendChild(gel('p','note',T('Le bon chemin vers Allah, pour les femmes et pour les hommes : leçons, conseils et questions avec des enseignant(e)s, dans un espace privé.','The right path to Allah, for women and men: lessons, advice and questions with teachers, in a private space.','الطريق إلى الله للنساء والرجال: دروس ونصائح وأسئلة مع المدرّسين في فضاء خاص.')));
  dnHomeBlock(w);
- var sp=gel('button','btn wide dn-don','💚 '+T('Soutenir les enseignant(e)s · même 100 F ou 200 F','Support the teachers · even 100 F or 200 F','ادعم المدرّسين ولو بمئة فرنك'));sp.onclick=support;w.appendChild(sp);
+ var sp=gel('button','btn wide dn-don','💚 '+T('Soutenir les enseignant(e)s · même 100 F','Support the teachers · even 100 F','ادعم المدرّسين ولو بمئة فرنك'));sp.onclick=support;w.appendChild(sp);
  w.appendChild(gel('p','note',T('Tout est gratuit. Les dons (Wave, Orange Money) aident les enseignant(e)s à continuer leur travail.','Everything is free. Donations help the teachers continue their work.','كل شيء مجاني، والتبرعات تساعد المدرّسين.')));
  if(AUTH.admin){var ad=gel('button','btn wide','🛠️ '+T('Administration de Diine e Needi','Diine e Needi admin','إدارة الدين والأدب'));ad.onclick=function(){ADM.tab='dn';admin()};w.appendChild(ad)}}
 function dnSpace(s){dnStop();page(s==='f'?'🧕 '+T('Pour les femmes','For women','للنساء'):'🧔 '+T('Pour les hommes','For men','للرجال'),'<div id="dn"></div>');$('pg').dataset.k='dn';$('pgB').onclick=bk(function(){HPG=2;try{sessionStorage.setItem('defteram_hpg',2)}catch(e){}home();show('home')});var w=$('dn');dnTh(w);
