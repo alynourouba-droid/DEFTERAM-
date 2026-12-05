@@ -6,9 +6,9 @@
 <title>DEFTERAM – Bibliothèque islamique : Coran, douaou, poèmes, Wird Tijani</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito:wght@400;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito:wght@400;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito:wght@400;700&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@900&family=Nunito:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@900&family=Nunito:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@900&family=Nunito:wght@400;700&display=swap"></noscript>
 <style>
 :root{--bg:#f4ecd8;--surface:#fffaf0;--ink:#12332c;--mute:#5f6f66;--accent:#0e5a49;--sun:#b8892e;--gold2:#e2c071;--line:#e1d3ac;--hero:#0f6b57;--hero2:#06352c;--onhero:#fbeec7;--sunInk:#8a6516;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
@@ -1198,38 +1198,37 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 #dn.dns-h .dni-nx,#dn.dns-h .dnp-day.on{background:linear-gradient(135deg,#1f7a5a,#06352c)}#dn.dns-h .dnp-day.has::after{background:#1f7a5a}#dn.dns-h .dnp-day.on.has::after{background:#e2c071}
 #dn.dns-h .dn-chatf .dn-post.me{background:#06352c;border-color:#06352c}#dn.dns-h .dni-cd{background:#03241c}
 
-/* ===== Annonce d'événement : bannière large (style affiche) · couleurs DEFTERAM ===== */
-.evb{position:relative;display:block;width:calc(100% - 24px);margin:8px 12px 4px;padding:0;border:1.5px solid rgba(224,180,76,.75);border-radius:16px;overflow:hidden;cursor:pointer;font:inherit;color:#fff;aspect-ratio:2.9/1;background:radial-gradient(70% 120% at 30% 50%,#17785a 0%,#0b5f47 45%,#06382b 100%);box-shadow:0 10px 26px rgba(7,62,48,.45)}
-.evb .evbg{position:absolute;inset:0;opacity:.16;background:repeating-linear-gradient(90deg,transparent 0 9%,rgba(242,220,158,.0) 9% 10%),radial-gradient(40% 70% at 12% 100%,transparent 60%,rgba(242,220,158,.5) 61%,transparent 63%),radial-gradient(40% 70% at 88% 100%,transparent 60%,rgba(242,220,158,.5) 61%,transparent 63%),radial-gradient(30% 55% at 50% 100%,transparent 60%,rgba(242,220,158,.45) 61%,transparent 63%)}
-.evb .evbg::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 4l5 10 11-1-7 9 7 9-11-1-5 10-5-10-11 1 7-9-7-9 11 1z' fill='none' stroke='%23f2dc9e' stroke-width='1'/%3E%3C/svg%3E")}
-.evb .evp{position:absolute;left:0;top:0;bottom:0;width:36%;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 100%);mask-image:linear-gradient(90deg,#000 55%,transparent 100%)}
-.evb .evp img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;animation:evKB 10s ease-in-out infinite alternate}
+/* ===== Annonce d'événement : bannière « Cinéma + arche » · couleurs DEFTERAM ===== */
+.evb{position:relative;display:block;width:calc(100% - 24px);margin:10px 12px 6px;padding:0;border:0;border-radius:18px;overflow:hidden;cursor:pointer;font:inherit;color:#fff;aspect-ratio:2.15/1;background:#02150f;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.evb .evbg{position:absolute;inset:0;background:url(img/dakar-arena.jpg) 50% 40%/cover;filter:saturate(1.15) brightness(.55)}
+.evb .evbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,21,15,.35) 0%,rgba(2,21,15,.7) 40%,rgba(2,21,15,.93) 65%),linear-gradient(0deg,rgba(2,21,15,.85),transparent 55%)}
+.evb .evry{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 28% 62%,rgba(242,220,158,.10) 0 6deg,transparent 6deg 18deg);mix-blend-mode:screen;animation:evRy 40s linear infinite}
+@keyframes evRy{to{transform:rotate(360deg)}}
+.evb .evar{position:absolute;left:5%;bottom:0;width:38%;height:90%;border-radius:999px 999px 0 0;overflow:hidden;border:2.5px solid #e0b44c;border-bottom:0;box-shadow:0 0 0 5px rgba(224,180,76,.18),0 0 26px rgba(242,220,158,.45);background:url(img/dakar-arena.jpg) 50% 40%/cover;z-index:2}
+.evb .evar::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(2,21,15,.85),transparent 55%)}
+.evb .evp{position:absolute;left:calc(5% + 6%);bottom:0;width:26%;height:73%;border-radius:999px 999px 0 0;overflow:hidden;border:2px solid #fff3c4;border-bottom:0;z-index:3;box-shadow:0 -4px 16px rgba(0,0,0,.45)}
+.evb .evp img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block;animation:evKB 10s ease-in-out infinite alternate}
 @keyframes evKB{from{transform:scale(1.02)}to{transform:scale(1.12)}}
-.evb .evt{position:absolute;left:33%;right:2%;top:22px;bottom:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2}
-.evb .evk{display:flex;align-items:center;gap:6px;white-space:nowrap;font-family:Georgia,serif;font-size:.55rem;letter-spacing:.22em;color:#f2dc9e;text-transform:uppercase}
-.evb .evk::before,.evb .evk::after{content:"";width:18px;height:1px;background:#e0b44c}
-.evb .evn{font-family:Georgia,'Times New Roman',serif;font-weight:900;line-height:.95;margin:2px 0 0}
-.evb .evn b{display:block;font-size:1.05rem;letter-spacing:.02em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
-.evb .evn b+b{font-size:1.35rem;background:linear-gradient(90deg,#fff3c4,#e0b44c,#fff3c4);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:evGd 4s linear infinite;text-shadow:none}
-@keyframes evGd{to{background-position:200% 0}}
-.evb .eva{font-family:'Amiri',serif;font-size:.78rem;color:#f2dc9e;direction:rtl;line-height:1.3;margin-top:7px}
-.evb .evr{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:1px;white-space:nowrap;font-size:.5rem;font-weight:800;letter-spacing:.06em;color:#fff3c4;text-transform:uppercase}
-.evb .evr span{display:flex;align-items:center;gap:4px}
-.evb .evr svg{width:14px;height:14px;flex:none}
-.evb .evr i{width:1px;height:14px;background:rgba(242,220,158,.6)}
-.evb .eve{position:absolute;top:9px;right:12px;z-index:3;text-align:center;font-family:Georgia,serif;color:#f2dc9e;line-height:1}
-.evb .eve b{font-size:1.25rem;display:block}.evb .eve small{font-size:.45rem;letter-spacing:.2em}
-.evb .evj{position:absolute;top:6px;left:6px;z-index:3;background:linear-gradient(135deg,#fff3c4,#e0b44c 55%,#a87a22);color:#073e30;font-weight:900;border-radius:8px;padding:2px 6px;font-size:.78rem;animation:evGl 2s ease-in-out infinite}
-.evb .evj.now{background:linear-gradient(135deg,#ff6b5e,#d32f2f);color:#fff}
-@keyframes evGl{0%,100%{box-shadow:0 0 0 0 rgba(242,220,158,.75)}50%{box-shadow:0 0 0 7px rgba(242,220,158,0)}}
-.evb .evl{position:absolute;right:6px;top:6px;transform:scale(.68);transform-origin:top right;z-index:3;display:flex;align-items:center;gap:5px;background:rgba(6,56,43,.8);border:1px solid rgba(224,180,76,.7);border-radius:999px;padding:3px 9px 3px 3px;font-size:.55rem;font-weight:800;letter-spacing:.14em;color:#f2dc9e}
-.evb .evl img{width:20px;height:20px;border-radius:50%}
-.evb::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-50%;z-index:4;background:linear-gradient(100deg,transparent,rgba(255,243,196,.22),transparent);transform:skewX(-18deg);animation:evSh 4.2s ease-in-out infinite;pointer-events:none}
+.evb .evt{position:absolute;left:45%;right:3%;top:0;bottom:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:4}
+.evb .evk{font-size:.5rem;letter-spacing:.3em;color:#f2dc9e;font-weight:800;white-space:nowrap}
+.evb .evn{font-family:'Cinzel',Georgia,'Times New Roman',serif;font-weight:900;line-height:1;margin-top:1px}
+.evb .evn b{display:block;font-size:.95rem;letter-spacing:.03em;color:#fff;text-shadow:0 0 14px rgba(242,210,122,.35)}
+.evb .evn b+b{font-size:2.65rem;line-height:.95;letter-spacing:.01em;background:linear-gradient(180deg,#fff7d6 0%,#f2d27a 45%,#b8862b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45));animation:evGl2 3s ease-in-out infinite;text-shadow:none}
+@keyframes evGl2{0%,100%{filter:drop-shadow(0 2px 0 rgba(0,0,0,.45)) drop-shadow(0 0 0 rgba(242,210,122,0))}50%{filter:drop-shadow(0 2px 0 rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(242,210,122,.65))}}
+.evb .eva{font-family:'Amiri',serif;font-size:.85rem;color:#f2dc9e;direction:rtl;line-height:1.3;margin-top:2px}
+.evb .evr{display:flex;gap:5px;margin-top:4px;white-space:nowrap}
+.evb .evr span{display:flex;align-items:center;gap:3px;font-size:.5rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase;border:1px solid rgba(242,220,158,.6);border-radius:999px;padding:2px 7px;background:rgba(2,21,15,.55)}
+.evb .evr svg{width:11px;height:11px;flex:none}
+.evb .evj{position:absolute;top:10px;left:-30px;z-index:6;transform:rotate(-40deg);background:linear-gradient(90deg,#b8862b,#f2d27a,#b8862b);color:#073e30;font-weight:900;font-size:.72rem;padding:3px 34px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.evb .evj.now{background:linear-gradient(90deg,#b71c1c,#ff6b5e,#b71c1c);color:#fff}
+.evb .evl{position:absolute;right:8px;bottom:6px;z-index:5;display:flex;align-items:center;gap:4px;font-size:.48rem;font-weight:900;letter-spacing:.16em;color:#f2dc9e}
+.evb .evl img{width:16px;height:16px;border-radius:4px;box-shadow:0 0 0 1px #e0b44c}
+.evb::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-50%;z-index:7;background:linear-gradient(100deg,transparent,rgba(255,243,196,.22),transparent);transform:skewX(-18deg);animation:evSh 4.2s ease-in-out infinite;pointer-events:none}
 @keyframes evSh{0%,40%{left:-50%}80%,100%{left:130%}}
-.evb .evd{position:absolute;inset:0;pointer-events:none;z-index:1}
+.evb .evd{position:absolute;inset:0;pointer-events:none;z-index:5}
 .evb .evd i{position:absolute;bottom:-6px;width:3px;height:3px;border-radius:50%;background:#f2dc9e;box-shadow:0 0 6px #f2dc9e;opacity:0;animation:evUp 5s linear infinite}
-@keyframes evUp{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-140px);opacity:0}}
-@media (min-width:480px){.evb .evn b{font-size:1.6rem}.evb .evn b+b{font-size:2rem}.evb .eva{font-size:1rem}.evb .evr{font-size:.75rem}.evb .evk{font-size:.7rem}}
+@keyframes evUp{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-150px);opacity:0}}
+@media (min-width:480px){.evb .evn b{font-size:1.3rem}.evb .evn b+b{font-size:3.6rem}.evb .eva{font-size:1.1rem}.evb .evk,.evb .evr span{font-size:.68rem}}
 .evx{position:fixed;inset:0;z-index:9999;background:rgba(4,30,23,.9);display:flex;align-items:center;justify-content:center;padding:16px;animation:evFd .3s ease}
 .evx img{max-width:100%;max-height:88vh;border-radius:14px;border:2px solid #e0b44c;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 30px rgba(242,220,158,.3);animation:evZm .45s cubic-bezier(.2,.9,.3,1.2)}
 .evx button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:2px solid #e0b44c;background:#0b5f47;color:#fff3c4;font-size:1.4rem;font-weight:800;cursor:pointer}
@@ -3275,11 +3274,11 @@ function evDays(e){var n=new Date(evNow()),a=Date.UTC(n.getFullYear(),n.getMonth
 function evShow(e){var x=document.createElement('div');x.className='evx';x.setAttribute('role','dialog');x.innerHTML='<img alt="">'+'<button type="button" aria-label="Fermer">×</button>';x.querySelector('img').src=e.img;x.querySelector('img').alt=e.name;x.onclick=function(ev){if(ev.target===x||ev.target.tagName==='BUTTON')x.remove()};document.body.appendChild(x)}
 function evBanner(){var w=$('evB');if(!w)return;w.innerHTML='';var e=EVENTS.filter(function(e){return evNow()<e.end})[0];if(!e)return;
  var d=evDays(e),b=document.createElement('button');b.type='button';b.className='evb';b.id='evb-'+e.id;
- var j=d>0?'J-'+d:T('Aujourd’hui','Today','اليوم'),dots='';for(var k=0;k<9;k++)dots+='<i style="left:'+(36+k*7)+'%;animation-delay:'+(k*0.6).toFixed(2)+'s"></i>';
- var cal='<svg viewBox="0 0 24 24" fill="none" stroke="#e0b44c" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',pin='<svg viewBox="0 0 24 24" fill="#e0b44c"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
- b.innerHTML='<span class="evbg"></span><span class="evd">'+dots+'</span><span class="evp"><img alt="" width="372" height="420" loading="lazy" decoding="async"></span><span class="evj"></span><span class="evt"><span class="evk">'+T('Concours · 4ᵉ édition','Contest · 4th edition','مسابقة · الطبعة 4')+'</span><span class="evn"><b>ALKHOURAN</b><b>NAFAR</b></span><span class="eva" lang="ar"></span><span class="evr"><span>'+cal+'<em></em></span><i></i><span>'+pin+'Dakar Arena</span></span></span><span class="evl"><img src="icons/icon-192.png" alt="" width="20" height="20">DEFTERAM</span>';
+ var j=d>0?'J-'+d:T('Aujourd’hui','Today','اليوم'),dots='';for(var k=0;k<9;k++)dots+='<i style="left:'+(46+k*6)+'%;animation-delay:'+(k*0.6).toFixed(2)+'s"></i>';
+ var cal='<svg viewBox="0 0 24 24" fill="none" stroke="#e0b44c" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',pin='<svg viewBox="0 0 24 24" fill="#e0b44c"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+ b.innerHTML='<span class="evbg"></span><span class="evry"></span><span class="evar"></span><span class="evp"><img alt="" width="372" height="420" loading="lazy" decoding="async"></span><span class="evd">'+dots+'</span><span class="evj"></span><span class="evt"><span class="evk">'+T('CONCOURS · 4ᵉ ÉDITION','CONTEST · 4TH EDITION','مسابقة · الطبعة 4')+'</span><span class="evn"><b>ALKHOURAN</b><b>NAFAR</b></span><span class="eva" lang="ar"></span><span class="evr"><span>'+cal+'<em></em></span><span>'+pin+'Dakar Arena</span></span></span><span class="evl"><img src="icons/icon-192.png" alt="" width="16" height="16">DEFTERAM</span>';
  b.querySelector('.evp img').src=e.th;var jj=b.querySelector('.evj');jj.textContent=j;if(d<=0)jj.classList.add('now');
- b.querySelector('.eva').textContent=e.ar;b.querySelector('.evr em').textContent=T('Dim. 13 déc. 2026','Sun. 13 Dec 2026','الأحد 13 ديسمبر 2026');b.querySelector('.evr em').style.fontStyle='normal';
+ b.querySelector('.eva').textContent=e.ar;var em=b.querySelector('.evr em');em.textContent=T('13 déc. 2026','13 Dec 2026','13 ديسمبر 2026');em.style.fontStyle='normal';
  b.setAttribute('aria-label',e.name+' · '+(e.info[lang]||e.info.fr)+' · '+j);b.onclick=function(){evShow(e)};w.appendChild(b)}
 setInterval(function(){if($('evB')&&$('evB').firstChild)evBanner()},6e5);
 function liveBanner(){var h=$('home');if(!h)return;var b=$('liveB');if(!LIVE){if(b)b.remove();return}
