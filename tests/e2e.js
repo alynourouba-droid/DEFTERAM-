@@ -536,6 +536,10 @@ function mockSupabase(state){
     r=await N(pm,'pdel',{i:pg.items[0].i}); ok(!r.ok, 'programme : un membre ne peut pas supprimer');
     r=await N(pt,'pdel',{i:pg.items[1].i}); ok(r.err==='forbidden', 'programme : l’enseignante ne supprime pas un cours des hommes');
     r=await N(pt,'pdel',{i:pg.items[0].i}); ok(r.ok && r.j.items.length===1, 'programme : l’enseignante supprime son cours');
+    r=await N(pm,'info',null,'&s=f'); ok(r.ok && r.j.members===1 && r.j.teachers[0]==='Oustaza Mariama' && r.j.posts>=1, 'espace : détails (membres, enseignante, messages)', r.j);
+    r=await N(pm,'info',null,'&s=h'); ok(r.err==='forbidden', 'espace : une femme ne voit pas les détails de l’espace des hommes');
+    const tp=await pm.evaluate(async()=>{DN.me={role:'member',me:'aissa.ba'};dnTopic({i:'x',by:'oustaza.m',name:'Oustaza Mariama',t:Date.now(),text:'Ligne 1\nLigne 2'},'f');await new Promise(x=>setTimeout(x,200));return {tx:document.querySelector('.dnt-tx').textContent,q:/en privé/.test(document.querySelector('#dn').textContent)}});
+    ok(/Ligne 2/.test(tp.tx) && tp.q, 'sujet : message complet + bouton question en privé', tp);
     r=await N(pm,'post',{s:'f',text:'x'}); ok(r.err==='forbidden', 'membre : ne publie pas dans le groupe');
     r=await N(pm,'feed',null,'&s=f'); ok(r.ok && r.j.posts[0].text==='Leçon : les étapes du ghusl' && r.j.posts[0].name==='Oustaza Mariama', 'membre : lit la leçon');
     r=await N(ph,'register',{s:'h',name:'Moussa Diallo',disp:'Moussa',contact:'780000000',age:true,consent:true,selfie:SELF}); await N(pa,'decide',{u:'moussa.d',ok:true});

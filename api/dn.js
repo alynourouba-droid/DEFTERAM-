@@ -10,6 +10,7 @@
 //   POST ?a=register { s, name, disp, contact, age, consent, selfie }
 //   POST ?a=leave                               → supprime mon inscription et mes conversations
 //   GET  ?a=feed&s=                             → leçons du groupe (membre / enseignant(e) / administrateur)
+//   GET  ?a=info&s=                             → { members, posts, teachers:[nom] } (mêmes personnes que feed)
 //   POST ?a=post { s, text, media:[id] }        (enseignant(e) ou administrateur) · POST ?a=delpost { s, i }
 //   GET  ?a=thread&u=&k=t|a                     → messages (k=t : avec les enseignant(e)s · k=a : avec l'administrateur)
 //   POST ?a=send { u, k, text, media:[id] }
@@ -139,6 +140,14 @@ module.exports = async (req, res) => {
       return send(200, { role, side, reg: reg ? { st: reg.st, s: reg.s, disp: reg.disp } : null, teachers, me, on: onv === '1' });
     }
 
+    if (req.method === 'GET' && a === 'info') {
+      const s = String(q.s || side || '');
+      if (!SIDES.includes(s) || !canSide(s)) return send(403, { error: 'forbidden' });
+      const [nm, np, ids] = await redis(c, [['SCARD', D + 'mem:' + s], ['LLEN', D + 'feed:' + s], ['SMEMBERS', D + 'teach:' + s]]);
+      const teachers = [];
+      for (const u of ids || []) teachers.push((await tname(u)) || u);
+      return send(200, { members: +nm || 0, posts: +np || 0, teachers });
+    }
     if (req.method === 'GET' && a === 'feed') {
       const s = String(q.s || side || '');
       if (!SIDES.includes(s) || !canSide(s)) return send(403, { error: 'forbidden' });
