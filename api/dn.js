@@ -18,6 +18,8 @@
 //   GET  ?a=m&id=                               → le fichier (lien secret, en-têtes Range acceptés)
 // Public : POST ?a=visit { v } → compte un appareil une seule fois (page 2)
 // Administrateur : GET ?a=counts → { visitors, today, members:{f,h}, pending }
+// Public : GET ?a=prog → { items:[{ i, s, d (0 = lundi), t 'HH:MM', m (minutes), ti, who }] } (programme de la semaine)
+// Enseignant(e) de ce côté ou administrateur : POST ?a=padd { s, d, t, m, ti, who } · POST ?a=pdel { i }
 // Public : GET ?a=status → { on } (l'administrateur active ou désactive l'espace : POST ?a=toggle { on })
 // Administrateur :
 //   GET  ?a=reqs                                → demandes en attente (avec selfie)
@@ -72,6 +74,12 @@ module.exports = async (req, res) => {
       return res.end(buf);
     }
 
+    if (a === 'prog' && req.method === 'GET') {
+      const [r] = await redis(c, [['GET', D + 'prog']]);
+      const L = parse(r);
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20');
+      return send(200, { items: Array.isArray(L) ? L : [] });
+    }
     if (a === 'status') { const [on, th] = await redis(c, [['GET', D + 'on'], ['GET', D + 'th']]); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20'); return send(200, { on: on === '1', th: +th || 1 }); }
     if (a === 'visit' && req.method === 'POST') {
       const b = await readBody(req);
@@ -270,6 +278,30 @@ module.exports = async (req, res) => {
       const p = { i: rid(), by: me, name: await myName(), t: Date.now(), text, media };
       await redis(c, [['LPUSH', D + 'feed:' + s, JSON.stringify(p)], ['LTRIM', D + 'feed:' + s, 0, 299]]);
       return send(200, { ok: true, post: p });
+    }
+
+    if (a === 'padd' || a === 'pdel') {
+      const [r] = await redis(c, [['GET', D + 'prog']]);
+      let L = parse(r); if (!Array.isArray(L)) L = [];
+      if (a === 'pdel') {
+        const it = L.find(x => x.i === String(b.i || ''));
+        if (!it) return send(404, { error: 'not_found' });
+        if (!isTeacherOf(it.s)) return send(403, { error: 'forbidden' });
+        L = L.filter(x => x !== it);
+      } else {
+        const s = String(b.s || '');
+        if (!SIDES.includes(s) || !isTeacherOf(s)) return send(403, { error: 'forbidden' });
+        const d = Math.round(+b.d), t = String(b.t || ''), m = Math.round(+b.m) || 30;
+        if (!(d >= 0 && d <= 6)) return send(400, { error: 'bad_day' });
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) return send(400, { error: 'bad_time' });
+        const ti = clean(b.ti, 80);
+        if (!ti) return send(400, { error: 'empty' });
+        if (L.length >= 60) return send(400, { error: 'full' });
+        L.push({ i: rid().slice(0, 12), s, d, t, m: Math.min(240, Math.max(5, m)), ti, who: clean(b.who, 60) || await myName() });
+      }
+      L.sort((x, y) => x.d - y.d || (x.t < y.t ? -1 : x.t > y.t ? 1 : 0));
+      await redis(c, [['SET', D + 'prog', JSON.stringify(L)]]);
+      return send(200, { ok: true, items: L });
     }
 
     if (a === 'send') {

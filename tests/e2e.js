@@ -525,6 +525,17 @@ function mockSupabase(state){
     ok(/visites/.test(cn) && /inscrits/.test(cn), 'compteur : affiché pour l’administrateur', cn);
     r=await N(pa,'tadd',{s:'f',user:'oustaza.m',name:'Oustaza Mariama'}); ok(r.ok, 'enseignante ajoutée');
     r=await N(pt,'post',{s:'f',text:'Leçon : les étapes du ghusl'}); ok(r.ok, 'enseignante : publie une leçon');
+    r=await N(pm,'padd',{s:'f',d:1,t:'20:30',m:30,ti:'Le ghusl'}); ok(r.err==='forbidden', 'programme : un membre ne peut pas ajouter de cours');
+    r=await N(pt,'padd',{s:'h',d:1,t:'20:30',m:30,ti:'X'}); ok(r.err==='forbidden', 'programme : une enseignante n’ajoute pas dans l’espace des hommes');
+    r=await N(pt,'padd',{s:'f',d:1,t:'25:00',m:30,ti:'X'}); ok(r.err==='bad_time', 'programme : heure incorrecte refusée');
+    r=await N(pt,'padd',{s:'f',d:1,t:'20:30',m:30,ti:'Les étapes du ghusl'}); ok(r.ok && r.j.items.length===1 && r.j.items[0].who==='Oustaza Mariama', 'programme : l’enseignante ajoute un cours (son nom par défaut)', r.j);
+    r=await N(pa,'padd',{s:'h',d:4,t:'13:00',m:45,ti:'Préparer la Joumoua',who:'Oustaz Ibrahima'}); ok(r.ok && r.j.items.length===2, 'programme : l’administrateur ajoute un cours');
+    const pg=await pm.evaluate(()=>fetch('api/dn?a=prog').then(x=>x.json())); ok(pg.items.length===2 && pg.items[0].d===1, 'programme : visible par tout le monde, trié par jour', pg);
+    const ph2=await pm.evaluate(async()=>{var w=document.createElement('div');document.body.appendChild(w);dnProgHome(w);await new Promise(x=>setTimeout(x,600));var r={days:w.querySelectorAll('.dnp-wd').length,dots:w.querySelectorAll('.dnp-dot').length,next:!!w.querySelector('.dnp-next b')};w.remove();return r});
+    ok(ph2.days===7 && ph2.dots===2 && ph2.next, 'programme : calendrier de la semaine + prochain cours sur la page 2', ph2);
+    r=await N(pm,'pdel',{i:pg.items[0].i}); ok(!r.ok, 'programme : un membre ne peut pas supprimer');
+    r=await N(pt,'pdel',{i:pg.items[1].i}); ok(r.err==='forbidden', 'programme : l’enseignante ne supprime pas un cours des hommes');
+    r=await N(pt,'pdel',{i:pg.items[0].i}); ok(r.ok && r.j.items.length===1, 'programme : l’enseignante supprime son cours');
     r=await N(pm,'post',{s:'f',text:'x'}); ok(r.err==='forbidden', 'membre : ne publie pas dans le groupe');
     r=await N(pm,'feed',null,'&s=f'); ok(r.ok && r.j.posts[0].text==='Leçon : les étapes du ghusl' && r.j.posts[0].name==='Oustaza Mariama', 'membre : lit la leçon');
     r=await N(ph,'register',{s:'h',name:'Moussa Diallo',disp:'Moussa',contact:'780000000',age:true,consent:true,selfie:SELF}); await N(pa,'decide',{u:'moussa.d',ok:true});
