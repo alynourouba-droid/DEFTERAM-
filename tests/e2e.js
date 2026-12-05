@@ -516,6 +516,13 @@ function mockSupabase(state){
     r=await N(pm,'reqs'); ok(r.err==='not_admin', 'les demandes ne sont visibles que par l’administrateur');
     r=await N(pa,'reqs'); ok(r.ok && r.j.reqs.length===1 && r.j.reqs[0].selfie===SELF, 'administrateur : voit la demande avec le selfie');
     r=await N(pa,'decide',{u:'aissa.ba',ok:true}); ok(r.ok && !REDIS['defteram:dn:selfie:aissa.ba'], 'demande acceptée : selfie supprimé');
+    await pm.evaluate(()=>{localStorage.removeItem('defteram_vsent');dnVisit.done=0;dnVisit()}); await pm.waitForTimeout(300);
+    await pm.evaluate(()=>{dnVisit.done=0;dnVisit()}); await pm.waitForTimeout(300);
+    await ph.evaluate(()=>{dnVisit.done=0;dnVisit()}); await pm.waitForTimeout(300);
+    r=await N(pm,'counts'); ok(!r.ok, 'compteur : invisible pour un membre');
+    r=await N(pa,'counts'); ok(r.ok && r.j.visitors===2 && r.j.today===2 && r.j.members.f===1 && r.j.members.h===0, 'compteur : 2 appareils comptés une seule fois + 1 inscrite', r.j);
+    const cn=await pa.evaluate(async()=>{var w=document.createElement('div');document.body.appendChild(w);dnCounts(w);await new Promise(x=>setTimeout(x,500));return w.textContent});
+    ok(/Visiteurs/.test(cn) && /Inscrits/.test(cn), 'compteur : affiché pour l’administrateur', cn);
     r=await N(pa,'tadd',{s:'f',user:'oustaza.m',name:'Oustaza Mariama'}); ok(r.ok, 'enseignante ajoutée');
     r=await N(pt,'post',{s:'f',text:'Leçon : les étapes du ghusl'}); ok(r.ok, 'enseignante : publie une leçon');
     r=await N(pm,'post',{s:'f',text:'x'}); ok(r.err==='forbidden', 'membre : ne publie pas dans le groupe');

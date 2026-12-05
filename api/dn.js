@@ -16,6 +16,8 @@
 //   GET  ?a=inbox                               → conversations (enseignant(e) : son côté · administrateur : tout)
 //   POST ?a=mbegin { mime, size, scope } → { id, chunk, n } · ?a=mchunk { id, i, data } · ?a=mfin { id }
 //   GET  ?a=m&id=                               → le fichier (lien secret, en-têtes Range acceptés)
+// Public : POST ?a=visit { v } → compte un appareil une seule fois (page 2)
+// Administrateur : GET ?a=counts → { visitors, today, members:{f,h}, pending }
 // Public : GET ?a=status → { on } (l'administrateur active ou désactive l'espace : POST ?a=toggle { on })
 // Administrateur :
 //   GET  ?a=reqs                                → demandes en attente (avec selfie)
@@ -71,6 +73,18 @@ module.exports = async (req, res) => {
     }
 
     if (a === 'status') { const [on, th] = await redis(c, [['GET', D + 'on'], ['GET', D + 'th']]); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20'); return send(200, { on: on === '1', th: +th || 1 }); }
+    if (a === 'visit' && req.method === 'POST') {
+      const b = await readBody(req);
+      const v = String((b && b.v) || '');
+      if (!/^[A-Za-z0-9_-]{16,64}$/.test(v)) return send(400, { error: 'bad_id' });
+      const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || 'x').split(',')[0].trim();
+      const rk = D + 'vrl:' + sha(ip);
+      const [n] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 3600]]);
+      if (n > 40) return send(429, { error: 'rate_limited' });
+      const day = new Date().toISOString().slice(0, 10), h = sha('v:' + v);
+      await redis(c, [['SADD', D + 'vis', h], ['SADD', D + 'visd:' + day, h], ['EXPIRE', D + 'visd:' + day, 3 * 86400]]);
+      return send(200, { ok: true });
+    }
     const hm = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
     if (!hm) return send(401, { error: 'not_signed_in' });
     const [me, admin, onv] = await redis(c, [['GET', P + 'sess:' + sha(hm[1])], ['GET', P + 'admin'], ['GET', D + 'on']]);
@@ -144,6 +158,11 @@ module.exports = async (req, res) => {
       return send(200, { list: out.slice(0, 300) });
     }
 
+    if (isAdmin && req.method === 'GET' && a === 'counts') {
+      const day = new Date().toISOString().slice(0, 10);
+      const [vis, td, mf, mh, rf, rh] = await redis(c, [['SCARD', D + 'vis'], ['SCARD', D + 'visd:' + day], ['SCARD', D + 'mem:f'], ['SCARD', D + 'mem:h'], ['SCARD', D + 'req:f'], ['SCARD', D + 'req:h']]);
+      return send(200, { visitors: +vis || 0, today: +td || 0, members: { f: +mf || 0, h: +mh || 0 }, pending: (+rf || 0) + (+rh || 0) });
+    }
     if (isAdmin && req.method === 'GET' && a === 'reqs') {
       const out = [];
       for (const s of SIDES) {
