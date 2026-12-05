@@ -614,6 +614,9 @@ function mockSupabase(state){
     await p.click('#lat'); await p.waitForTimeout(300); ok((await p.$$('#rText .blat')).length>10, 'bouton Aa : la remontrer');
     await p.evaluate(()=>{tash=false;openBook(bookById('mr1'))}); await p.waitForTimeout(300);
     ok(await p.evaluate(()=>view)==='reader' && (await p.$$('#rText .bayt')).length>30, 'poème sans formule de fin : s’ouvre aussi sans les voyelles (حَرَكات)');
+    await p.evaluate(()=>{openBook(bookById('sd1'))}); await p.waitForTimeout(300);
+    { const r=await p.evaluate(()=>{const b=bookById('sd1');return {cat:b.cat,n:b.bayts.length,lt:b.lt.length,first:(document.querySelector('#rText .blat')||{}).innerText||'',tx:document.getElementById('rText').innerText}});
+      ok(r.cat==='omar'&&r.n===90&&r.lt===90&&/alhamdu lillahi rahiimil haadi\s+liman yachaa-u/.test(r.first)&&/الفوتي تال/.test(r.tx), 'Cheikh Oumar Tall : poème Sayyidu du\'aa-i (90 vers + prononciation)', r); }
     await p.evaluate(()=>{tash=true;openBook(bookById('mr2'))}); await p.waitForTimeout(300);
     ok(await p.isVisible('#trb') && (await p.$$('#rText .btl')).length===0, 'Midaadii : traduction cachée par défaut, bouton 🌐 visible');
     await p.click('#trb'); await p.waitForTimeout(300); ok((await p.$$('#rText .btl')).length===66, 'bouton 🌐 : montrer la traduction');
