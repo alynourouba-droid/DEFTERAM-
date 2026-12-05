@@ -617,6 +617,9 @@ function mockSupabase(state){
     await p.evaluate(()=>{openBook(bookById('sd1'))}); await p.waitForTimeout(300);
     { const r=await p.evaluate(()=>{const b=bookById('sd1');return {cat:b.cat,n:b.bayts.length,lt:b.lt.length,first:(document.querySelector('#rText .blat')||{}).innerText||'',tx:document.getElementById('rText').innerText}});
       ok(r.cat==='omar'&&r.n===90&&r.lt===90&&/alhamdu lillahi rahiimil haadi\s+liman yachaa-u/.test(r.first)&&/الفوتي تال/.test(r.tx), 'Cheikh Oumar Tall : poème Sayyidu du\'aa-i (90 vers + prononciation)', r); }
+    { const r=await p.evaluate(()=>{const b=bookById('ss1');openCat('saidou');const inS=!!document.querySelector('#main')&&document.body.innerText.includes('Silsila');openBook(b);return {cat:b.cat,n:b.lines.length,inS,tw:LIBS.tawassul.has(b),sd:LIBS.saidou.has(b),tx:document.getElementById('rText').innerText}});
+      ok(r.cat==='tawassul'&&r.tw&&r.sd&&r.n===18&&/مَاجِيرُولَ/.test(r.tx)&&/الْحَاجَّ مُحَمَّدَ بْنَ سَعِيدٍ/.test(r.tx), 'Tawassul : prière de la Silsila Saʿdiyya + page Thierno Mouhamadou Saïdou Ba', r); }
+    await p.evaluate(()=>{openBook(bookById('sd1'))}); await p.waitForTimeout(300);
     await p.evaluate(()=>{tash=true;openBook(bookById('mr2'))}); await p.waitForTimeout(300);
     ok(await p.isVisible('#trb') && (await p.$$('#rText .btl')).length===0, 'Midaadii : traduction cachée par défaut, bouton 🌐 visible');
     await p.click('#trb'); await p.waitForTimeout(300); ok((await p.$$('#rText .btl')).length===66, 'bouton 🌐 : montrer la traduction');
