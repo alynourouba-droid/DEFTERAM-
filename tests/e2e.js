@@ -522,7 +522,7 @@ function mockSupabase(state){
     r=await N(pm,'counts'); ok(!r.ok, 'compteur : invisible pour un membre');
     r=await N(pa,'counts'); ok(r.ok && r.j.visitors===2 && r.j.today===2 && r.j.members.f===1 && r.j.members.h===0, 'compteur : 2 appareils comptés une seule fois + 1 inscrite', r.j);
     const cn=await pa.evaluate(async()=>{var w=document.createElement('div');document.body.appendChild(w);dnCounts(w);await new Promise(x=>setTimeout(x,500));return w.textContent});
-    ok(/Visiteurs/.test(cn) && /Inscrits/.test(cn), 'compteur : affiché pour l’administrateur', cn);
+    ok(/visites/.test(cn) && /inscrits/.test(cn), 'compteur : affiché pour l’administrateur', cn);
     r=await N(pa,'tadd',{s:'f',user:'oustaza.m',name:'Oustaza Mariama'}); ok(r.ok, 'enseignante ajoutée');
     r=await N(pt,'post',{s:'f',text:'Leçon : les étapes du ghusl'}); ok(r.ok, 'enseignante : publie une leçon');
     r=await N(pm,'post',{s:'f',text:'x'}); ok(r.err==='forbidden', 'membre : ne publie pas dans le groupe');

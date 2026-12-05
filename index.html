@@ -1129,9 +1129,8 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 #pg .np-prev{margin-top:12px}#pg .np-prev small{color:var(--mute)}#pg .np-n{display:flex;gap:10px;align-items:center;margin-top:6px;padding:10px;border-radius:18px;background:#fff;color:#1b1b1b;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 #pg .np-n img{width:40px;height:40px;border-radius:10px;flex:none}#pg .np-n div{flex:1;min-width:0}#pg .np-n b{display:block;font-size:.95em}#pg .np-n span{display:block;font-size:.85em;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pg .np-big{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:14px;margin-top:6px}
-.dn-cnt{margin:8px 0 12px;padding:10px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.08)}
-.dn-cnt-h{font-size:.8em;color:var(--mute);margin-bottom:6px}.dn-cnt-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.dn-cnt-t{text-align:center;padding:8px 4px;border-radius:14px;background:var(--bg)}.dn-cnt-t i{display:block;font-style:normal;font-size:1.2em}.dn-cnt-t b{display:block;font-size:1.35em;color:var(--accent)}.dn-cnt-t small{display:block;font-size:.72em;color:var(--mute);line-height:1.2}
+.dn-cnt{display:flex;align-items:center;justify-content:safe center;gap:4px;margin:4px 0 8px;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.72em;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.dn-cnt::-webkit-scrollbar{display:none}
+.dn-cnt-l{color:var(--mute)}.dn-cnt-t{color:var(--mute)}.dn-cnt-t b{color:var(--accent);font-size:1.1em}.dn-cnt-t+.dn-cnt-t:before{content:'·';margin-inline-end:4px;color:var(--line)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f6b57">
@@ -3593,10 +3592,10 @@ function dnVisit(){if(dnVisit.done||!/^https?:/.test(location.protocol)||!window
  if(typeof v!=='string'||!/^[A-Za-z0-9_-]{16,64}$/.test(v)){var a=new Uint8Array(18);crypto.getRandomValues(a);v=btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');save('defteram_dnvid',v)}
  if(load('defteram_vsent')===v)return;fetch('api/dn?a=visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:v}),cache:'no-store'}).then(function(r){if(r.ok)save('defteram_vsent',v)}).catch(function(){})}
 // Compteur visible seulement par l'administrateur, en haut de la page 2
-function dnCounts(w){w.innerHTML='';var t=gel('div','dn-cnt-h','🔒 '+T('Seulement toi (administrateur)','Only you (admin)','أنت فقط'));w.appendChild(t);var g=gel('div','dn-cnt-g');w.appendChild(g);
- function tile(ic,n,l){var d=gel('div','dn-cnt-t');d.appendChild(gel('i','',ic));d.appendChild(gel('b','',n));d.appendChild(gel('small','',l));g.appendChild(d)}
- tile('👁️','…',T('Visiteurs','Visitors','الزوار'));
- apiDn('counts').then(function(j){g.innerHTML='';var m=j.members||{};tile('👁️',j.visitors,T('Visiteurs (1 fois chacun)','Visitors (once each)','الزوار'));tile('📅',j.today,T('Aujourd’hui','Today','اليوم'));tile('📝',(m.f||0)+(m.h||0),T('Inscrits','Registered','المسجلون'));tile('🧕',m.f||0,T('Femmes','Women','النساء'));tile('🧔',m.h||0,T('Hommes','Men','الرجال'));tile('⏳',j.pending||0,T('En attente','Pending','قيد الانتظار'))}).catch(function(){g.innerHTML='';g.appendChild(gel('p','note',T('Compteur indisponible','Counter unavailable','غير متاح')))})}
+function dnCounts(w){w.innerHTML='';w.title=T('Seulement toi (administrateur)','Only you (admin)','أنت فقط');w.appendChild(gel('span','dn-cnt-l','🔒'));
+ function tile(ic,n,l){var d=gel('span','dn-cnt-t');d.title=l;d.appendChild(document.createTextNode(ic+' '));d.appendChild(gel('b','',String(n)));d.appendChild(gel('small','',' '+l));w.appendChild(d)}
+ tile('👁️','…',T('visiteurs','visitors','زوار'));
+ apiDn('counts').then(function(j){w.innerHTML='';var m=j.members||{};tile('👁️',j.visitors,T('visites','visits','زيارات'));tile('📅',j.today,T('auj.','today','اليوم'));tile('📝',(m.f||0)+(m.h||0),T('inscrits','registered','مسجلون'));tile('🧕',m.f||0,'');tile('🧔',m.h||0,'');if(j.pending)tile('⏳',j.pending,'')}).catch(function(){w.innerHTML='';w.appendChild(gel('span','dn-cnt-l','🔒 '+T('Compteur indisponible','Counter unavailable','غير متاح')))})}
 function apiDn(a,o){o=o||{};var h={};if(AUTH.s&&AUTH.s.tk)h.Authorization='Bearer '+AUTH.s.tk;if(o.body)h['Content-Type']='application/json';
  return fetch('api/dn?a='+a+(o.q||''),{method:o.body?'POST':'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){var er=new Error((j&&j.error)||('HTTP '+r.status));er.code=(j&&j.error)||String(r.status);throw er}return j})})}
 function dnStop(){if(DN.timer){clearInterval(DN.timer);DN.timer=null}}
