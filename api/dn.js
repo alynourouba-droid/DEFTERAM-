@@ -29,7 +29,10 @@
 //   GET  ?a=members&s=                          · POST ?a=remove { u }
 //   GET  ?a=teachers                            · POST ?a=tadd { s, c, user, name } · POST ?a=tdel { s, user }
 // Sections : c = 'j' (Jàng · cours en ligne, 4 enseignant(e)s au plus) ou 'l' (Laaj sa diine, 3 répondant(e)s au plus).
-// Langues : g = 'p' (Pulaar) ou 'w' (Wolof). Chaque côté a un groupe par section et par langue (feed&s=&c=&g=).
+// Langues : g = 'p' (Pulaar), 'w' (Wolof), 'f' (Français) ou 'a' (Arabe).
+// Chaque enseignant(e) indique ses langues (tadd { l:[...] }). L'administrateur principal enseigne et répond partout
+// (POST ?a=aname { name } : son nom affiché). Direct : POST ?a=live { s, c, g, on, title } → salle Jitsi du groupe.
+// Annonces : post { ann:true }. Documents PDF acceptés (8 Mo). Chaque côté a un groupe par section et par langue (feed&s=&c=&g=).
 // Le membre choisit sa section et sa langue à l'inscription (register { c, g }) et peut changer : POST ?a=pref { c, g }.
 // Il voit seulement le groupe de sa section et de sa langue ; l'enseignant(e) voit les deux langues de sa section.
 const crypto = require('crypto');
@@ -38,16 +41,17 @@ const { P, cfg, redis, sha, readBody } = require('./_lib');
 const D = P + 'dn:';
 const SIDES = ['f', 'h'];
 const CHUNK = 700 * 1024;
-const MAXM = { image: 2 * 1024 * 1024, audio: 4 * 1024 * 1024, video: 12 * 1024 * 1024 };
-const MIME = /^(image\/(jpeg|png|webp)|audio\/(webm|ogg|mp4|mpeg|aac|x-m4a|wav)|video\/(mp4|webm|quicktime|3gpp))(;[ a-z0-9=.,-]*)?$/i;
+const MAXM = { image: 2 * 1024 * 1024, audio: 4 * 1024 * 1024, video: 12 * 1024 * 1024, application: 8 * 1024 * 1024 };
+const MIME = /^(application\/pdf|image\/(jpeg|png|webp)|audio\/(webm|ogg|mp4|mpeg|aac|x-m4a|wav)|video\/(mp4|webm|quicktime|3gpp))(;[ a-z0-9=.,-]*)?$/i;
 const ID_RE = /^[a-z0-9._@-]{3,90}$/;
 const parse = x => { try { return x ? JSON.parse(x) : null; } catch (e) { return null; } };
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ').trim().slice(0, n);
-const SECS = ['j', 'l'], LANGS = ['p', 'w'], TMAX = { j: 4, l: 3 };
+const SECS = ['j', 'l'], LANGS = ['p', 'w', 'f', 'a'], TMAX = { j: 4, l: 3 };
 // Groupe d'une section et d'une langue (Jàng · Pulaar garde l'ancienne clé feed:<s>)
 const fkey = (s, c, g) => 'feed:' + s + (c === 'j' && g === 'p' ? '' : ':' + c + ':' + g);
 const secOf = x => (x && SECS.includes(x.c) ? x.c : 'j');
 const lngOf = x => (x && LANGS.includes(x.g) ? x.g : 'p');
+const langsOf = x => (x && Array.isArray(x.l) ? x.l.filter(g => LANGS.includes(g)) : []);
 const rid = () => crypto.randomBytes(15).toString('base64url');
 
 module.exports = async (req, res) => {
@@ -136,7 +140,7 @@ module.exports = async (req, res) => {
     async function tname(u) { const [r] = await redis(c, [['GET', D + 'tinfo:' + u]]); const x = parse(r); return x ? x.name : null; }
     async function myName() {
       if (role === 'teacher') return (await tname(me)) || me;
-      if (isAdmin) return 'Administration DEFTERAM';
+      if (isAdmin) { const [n] = await redis(c, [['GET', D + 'aname']]); return n || 'Administration DEFTERAM'; }
       return reg ? reg.disp : me;
     }
     async function mediaList(ids, scope) {
@@ -152,10 +156,11 @@ module.exports = async (req, res) => {
 
     if (a === 'me') {
       const [tfl, thl] = await redis(c, [['SMEMBERS', D + 'teach:f'], ['SMEMBERS', D + 'teach:h']]);
-      const list = side === 'f' ? tfl : side === 'h' ? thl : [];
+      const list = isAdmin ? (tfl || []).concat(thl || []) : side === 'f' ? tfl : side === 'h' ? thl : [];
       const teachers = [];
-      for (const u of list || []) { const [r] = await redis(c, [['GET', D + 'tinfo:' + u]]); const x = parse(r); teachers.push({ name: (x && x.name) || '…', c: secOf(x) }); }
-      return send(200, { role, side, sec: role === 'teacher' ? tSec : reg ? secOf(reg) : null, lng: reg ? lngOf(reg) : null, reg: reg ? { st: reg.st, s: reg.s, disp: reg.disp, c: secOf(reg), g: lngOf(reg) } : null, teachers, me, on: onv === '1' });
+      for (const u of list || []) { const [r] = await redis(c, [['GET', D + 'tinfo:' + u]]); const x = parse(r); teachers.push({ name: (x && x.name) || '…', s: (x && x.s) || side, c: secOf(x), l: langsOf(x) }); }
+      const [an] = await redis(c, [['GET', D + 'aname']]);
+      return send(200, { chief: an || null, tl: role === 'teacher' ? langsOf(parse(tiRaw)) : null, role, side, sec: role === 'teacher' ? tSec : reg ? secOf(reg) : null, lng: reg ? lngOf(reg) : null, reg: reg ? { st: reg.st, s: reg.s, disp: reg.disp, c: secOf(reg), g: lngOf(reg) } : null, teachers, me, on: onv === '1' });
     }
 
     if (req.method === 'GET' && a === 'info') {
@@ -170,7 +175,8 @@ module.exports = async (req, res) => {
       const r = room(q);
       if (!canRoom(r)) return send(403, { error: 'forbidden' });
       const [l] = await redis(c, [['LRANGE', D + r.k, 0, 199]]);
-      return send(200, { posts: (l || []).map(parse).filter(Boolean), c: r.c, g: r.g });
+      const [lv] = await redis(c, [['GET', D + 'live:' + r.s + ':' + r.c + ':' + r.g]]);
+      return send(200, { posts: (l || []).map(parse).filter(Boolean), c: r.c, g: r.g, live: parse(lv) });
     }
 
     if (req.method === 'GET' && a === 'thread') {
@@ -221,7 +227,7 @@ module.exports = async (req, res) => {
     }
     if (isAdmin && req.method === 'GET' && a === 'teachers') {
       const out = [];
-      for (const s of SIDES) { const [ids] = await redis(c, [['SMEMBERS', D + 'teach:' + s]]); for (const u of ids || []) { const [t] = await redis(c, [['GET', D + 'tinfo:' + u]]); const x = parse(t); out.push({ u, s, c: secOf(x), name: (x && x.name) || u }); } }
+      for (const s of SIDES) { const [ids] = await redis(c, [['SMEMBERS', D + 'teach:' + s]]); for (const u of ids || []) { const [t] = await redis(c, [['GET', D + 'tinfo:' + u]]); const x = parse(t); out.push({ u, s, c: secOf(x), l: langsOf(x), name: (x && x.name) || u }); } }
       return send(200, { teachers: out });
     }
 
@@ -276,7 +282,7 @@ module.exports = async (req, res) => {
       if (!MIME.test(mime)) return send(400, { error: 'bad_type' });
       const kind = mime.split('/')[0];
       if (!(size > 0 && size <= MAXM[kind])) return send(413, { error: 'too_large', max: MAXM[kind] });
-      const fm = /^feed:([fh])(?::([jl]):([pw]))?$/.exec(scope);
+      const fm = /^feed:([fh])(?::([jl]):([pwfa]))?$/.exec(scope);
       const ok = fm ? (fm[2] ? fkey(fm[1], fm[2], fm[3]) === scope && isTeacherOf(fm[1], fm[2]) : isTeacherOf(fm[1], 'j')) : /^th:[ta]:[a-z0-9._@-]{3,90}$/.test(scope) ? !!(await threadAccess(scope.slice(5), scope.charAt(3))) : false;
       if (!ok) return send(403, { error: 'forbidden' });
       const rk = P + 'rl:dnm:' + me + ':' + Math.floor(Date.now() / 3600000);
@@ -318,8 +324,19 @@ module.exports = async (req, res) => {
       const text = clean(b.text, 4000), media = await mediaList(b.media, r.k);
       if (!text && !media.length) return send(400, { error: 'empty' });
       const p = { i: rid(), by: me, name: await myName(), t: Date.now(), text, media };
+      if (b.ann === true) p.ann = 1;
       await redis(c, [['LPUSH', D + r.k, JSON.stringify(p)], ['LTRIM', D + r.k, 0, 299]]);
       return send(200, { ok: true, post: p });
+    }
+
+    if (a === 'live') {
+      const r = room(b);
+      if (!SIDES.includes(r.s) || !isTeacherOf(r.s, r.c)) return send(403, { error: 'forbidden' });
+      const lk = D + 'live:' + r.s + ':' + r.c + ':' + r.g;
+      if (!b.on) { await redis(c, [['DEL', lk]]); return send(200, { ok: true, live: null }); }
+      const lv = { room: 'defteram-dn-' + rid().replace(/[^A-Za-z0-9]/g, '').slice(0, 16), title: clean(b.title, 100), by: me, name: await myName(), t: Date.now() };
+      await redis(c, [['SET', lk, JSON.stringify(lv), 'EX', 6 * 3600]]);
+      return send(200, { ok: true, live: lv });
     }
 
     if (a === 'padd' || a === 'pdel') {
@@ -339,7 +356,10 @@ module.exports = async (req, res) => {
         const ti = clean(b.ti, 80);
         if (!ti) return send(400, { error: 'empty' });
         if (L.length >= 60) return send(400, { error: 'full' });
-        L.push({ i: rid().slice(0, 12), s, d, t, m: Math.min(240, Math.max(5, m)), ti, who: clean(b.who, 60) || await myName() });
+        const it = { i: rid().slice(0, 12), s, d, t, m: Math.min(240, Math.max(5, m)), ti, who: clean(b.who, 60) || await myName() };
+        if (SECS.includes(b.c)) it.c = b.c;
+        if (LANGS.includes(b.g)) it.g = b.g;
+        L.push(it);
       }
       L.sort((x, y) => x.d - y.d || (x.t < y.t ? -1 : x.t > y.t ? 1 : 0));
       await redis(c, [['SET', D + 'prog', JSON.stringify(L)]]);
@@ -374,6 +394,7 @@ module.exports = async (req, res) => {
       await redis(c, [['SET', D + 'm' + k, v]]);
       return send(200, { ok: true, k, v });
     }
+    if (a === 'aname') { const n = clean(b.name, 40); await redis(c, n ? [['SET', D + 'aname', n]] : [['DEL', D + 'aname']]); return send(200, { ok: true, name: n || null }); }
     if (a === 'theme') { const n = Math.round(+b.th); if (!(n >= 1 && n <= 5)) return send(400, { error: 'bad_theme' }); await redis(c, [['SET', D + 'th', String(n)]]); return send(200, { ok: true, th: n }); }
     if (a === 'toggle') { await redis(c, [['SET', D + 'on', b.on ? '1' : '0']]); return send(200, { ok: true, on: !!b.on }); }
     if (a === 'decide') {
@@ -407,7 +428,8 @@ module.exports = async (req, res) => {
       for (const t of ids || []) { if (t === u) continue; const [r] = await redis(c, [['GET', D + 'tinfo:' + t]]); if (secOf(parse(r)) === sc) cnt++; }
       if (cnt >= TMAX[sc]) return send(400, { error: sc === 'j' ? 'max4' : 'max3' });
       const name = clean(b.name, 40) || u;
-      await redis(c, [['SADD', D + 'teach:' + s, u], ['SET', D + 'tinfo:' + u, JSON.stringify({ s, c: sc, name })]]);
+      const l = (Array.isArray(b.l) ? b.l : []).map(String).filter((g, i, A) => LANGS.includes(g) && A.indexOf(g) === i);
+      await redis(c, [['SADD', D + 'teach:' + s, u], ['SET', D + 'tinfo:' + u, JSON.stringify({ s, c: sc, name, l })]]);
       return send(200, { ok: true });
     }
     return send(400, { error: 'bad_action' });

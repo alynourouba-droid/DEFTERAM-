@@ -575,6 +575,23 @@ function mockSupabase(state){
     r=await N(pa,'post',{s:'h',c:'l',g:'w',text:'Laaj yi ci wolof'}); ok(r.ok && REDIS['defteram:dn:feed:h:l:w'].length===1, 'groupe Laaj · Wolof : message publié à part');
     r=await N(ph,'feed',null,'&s=h'); ok(r.ok && r.j.c==='l' && r.j.g==='w' && r.j.posts[0].text==='Laaj yi ci wolof', 'membre : lit le groupe de sa section et de sa langue', r.j);
     r=await N(ph,'info',null,'&s=h&c=l&g=w'); ok(r.ok && r.j.teachers.length===3, 'Laaj sa diine : 3 répondants affichés', r.j);
+    // Étape 1 : 4 langues, langues des enseignants, administrateur enseignant, direct, annonces, documents
+    r=await N(pa,'tadd',{s:'h',c:'l',user:'rep1',name:'Répondant rep1',l:['p','f','x']}); ok(r.ok && JSON.parse(REDIS['defteram:dn:tinfo:rep1']).l.join()==='p,f', 'enseignant : langues maîtrisées enregistrées (Pulaar, Français)');
+    r=await N(pa,'teachers'); ok(r.ok && r.j.teachers.find(x=>x.u==='rep1').l.length===2, 'administrateur : voit les langues des répondants');
+    r=await N(ph,'pref',{c:'l',g:'a'}); ok(r.ok && JSON.parse(REDIS['defteram:dn:u:moussa.d']).g==='a', 'membre : choisit l’arabe');
+    r=await N(ph,'pref',{c:'l',g:'f'}); ok(r.ok, 'membre : choisit le français');
+    r=await N(pa,'aname',{name:'Oustaz Chef'}); ok(r.ok, 'administrateur : son nom d’enseignant');
+    r=await N(ph,'aname',{name:'X'}); ok(!r.ok, 'un membre ne change pas le nom de l’administrateur');
+    r=await N(pa,'post',{s:'h',c:'l',g:'f',text:'Annonce : cours vendredi',ann:true}); ok(r.ok && r.j.post.ann===1 && r.j.post.name==='Oustaz Chef', 'administrateur : publie une annonce en français dans l’espace des hommes');
+    r=await N(pa,'post',{s:'f',c:'j',g:'a',text:'درس'}); ok(r.ok, 'administrateur : publie aussi dans l’espace des femmes (arabe)');
+    r=await N(ph,'live',{s:'h',c:'l',g:'f',on:true}); ok(r.err==='forbidden', 'membre : ne lance pas de direct');
+    r=await N(pa,'live',{s:'h',c:'l',g:'f',on:true,title:'Tafsir'}); ok(r.ok && /^defteram-dn-/.test(r.j.live.room), 'administrateur : lance un cours en direct');
+    r=await N(ph,'feed',null,'&s=h'); ok(r.ok && r.j.g==='f' && r.j.live && r.j.live.title==='Tafsir' && r.j.posts[0].ann===1, 'membre (français) : voit le direct et l’annonce', r.j);
+    r=await N(pa,'live',{s:'h',c:'l',g:'f',on:false}); ok(r.ok && !REDIS['defteram:dn:live:h:l:f'], 'administrateur : arrête le direct');
+    r=await N(pa,'mbegin',{mime:'application/pdf',size:300000,scope:'feed:h:l:f'}); ok(r.ok, 'document PDF accepté dans le groupe');
+    r=await N(ph,'mbegin',{mime:'application/pdf',size:300000,scope:'feed:h:l:f'}); ok(r.err==='forbidden', 'membre : ne dépose pas de document dans le groupe');
+    r=await N(pa,'padd',{s:'h',c:'l',g:'w',d:2,t:'21:00',m:30,ti:'Laaj ci wolof'}); ok(r.ok && r.j.items.some(x=>x.g==='w'&&x.c==='l'), 'programme : cours programmé avec section et langue');
+    await N(ph,'pref',{c:'l',g:'w'});
     await ph.evaluate(()=>localStorage.setItem('defteram_dnon','1')); await ph.goto(BASE+'#/p/diine'); await ph.reload(); await ph.waitForTimeout(800); await ph.click('.dn-card.dn-h'); await ph.waitForTimeout(1400);
     const sv=await ph.evaluate(()=>({n:document.querySelectorAll('#dn .dn-com').length,j:document.querySelectorAll('#dn .dn-com[data-c=j] .dn-t').length,l:document.querySelectorAll('#dn .dn-com[data-c=l] .dn-t').length,on:(document.querySelector('#dn .dn-com[data-c=l] .dn-comb button.on')||{}).dataset,bar:document.querySelector('#dn .dn-room').textContent,feed:document.querySelector('#dn').textContent.includes('Laaj yi ci wolof')}));
     ok(sv.n===2 && sv.j===4 && sv.l===3 && sv.on && sv.on.g==='w' && /Wolof/.test(sv.bar) && sv.feed, 'page des hommes : Cours en ligne (4) + Laaj sa diine (3), Pulaar / Wolof', sv);
@@ -582,7 +599,7 @@ function mockSupabase(state){
     r=await N(pm,'leave',{}); ok(r.ok && !REDIS['defteram:dn:u:aissa.ba'] && !REDIS['defteram:dn:th:t:aissa.ba'], 'supprimer mon inscription : données effacées');
     r=await N(pm,'register',{s:'f',c:'z',g:'p',name:'Aïssatou Ba',disp:'Aïssatou',contact:'770000000',age:true,consent:true,selfie:SELF}); ok(r.err==='bad_choice', 'inscription : choix Jàng / Laaj obligatoire et correct');
     await pm.goto(BASE+'#/p/diine'); await pm.reload(); await pm.waitForTimeout(800); await pm.click('.dn-card.dn-f'); await pm.waitForTimeout(1200);
-    ok(await pm.locator('#dn .dn-reg .dnr-opt').count()===4 && await pm.locator('#dn .dn-com').count()===2, 'inscription : choisir Jàng / Laaj et Pulaar / Wolof');
+    ok(await pm.locator('#dn .dn-reg .dnr-opt').count()===6 && await pm.locator('#dn .dn-com').count()===2 && await pm.locator('#dn .dn-com[data-c=j] .dn-comb button').count()===4, 'inscription : choisir Jàng / Laaj et Pulaar / Wolof / Français / Arabe');
     await pm.click('#dn .dn-com[data-c=l] .dn-comb button[data-g=w]'); await pm.waitForTimeout(300);
     ok(await pm.evaluate(()=>[...document.querySelectorAll('#dn .dnr-opt.on')].map(b=>b.dataset.c||b.dataset.g).join())==='l,w', 'bouton Laaj · Wolof : choix déjà coché dans le formulaire');
     REDIS['defteram:admin']=old; await ca.close(); await cm.close(); await ct.close(); await ch.close();
