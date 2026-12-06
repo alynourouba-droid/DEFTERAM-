@@ -8,8 +8,12 @@
 // Administrateur :
 //   GET  /api/edits?a=editors · ?a=log
 //   POST /api/edits?a=editor_add { user } · ?a=editor_del { user } · ?a=undo { i }
+// Traductions de l'application (menus, boutons, messages) gérées par l'administrateur :
+//   GET  /api/edits?a=tr                            → { ff:{ texteFrançais: traduction }, wo:{…}, fr:{…}, ar:{…}, en:{…} }   (public)
+//   POST /api/edits?a=trsave { lang, items:[{ k, v }] }  → enregistre (v vide = revenir au texte d'origine)
 const { P, cfg, redis, sha, readBody } = require('./_lib');
 const parse = x => { try { return x ? JSON.parse(x) : null; } catch (e) { return null; } };
+const TRL = ['ff', 'wo', 'fr', 'ar', 'en'];
 const ID_RE = /^[a-z0-9._-]{3,30}$/, EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,80}\.[^\s@]{2,20}$/;
 
 module.exports = async (req, res) => {
@@ -26,6 +30,13 @@ module.exports = async (req, res) => {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       return send(200, { map });
     }
+    if (a === 'tr') {
+      const r = await redis(c, TRL.map(l => ['HGETALL', P + 'tr:' + l]));
+      const out = {};
+      TRL.forEach((l, i) => { const h = r[i] || [], o = {}; for (let k = 0; k < h.length; k += 2) o[h[k]] = h[k + 1]; out[l] = o; });
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
+      return send(200, out);
+    }
     const hm = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
     if (!hm) return send(401, { error: 'not_signed_in' });
     const [me, admin] = await redis(c, [['GET', P + 'sess:' + sha(hm[1])], ['GET', P + 'admin']]);
@@ -39,6 +50,22 @@ module.exports = async (req, res) => {
 
     if (req.method !== 'POST') return send(400, { error: 'bad_action' });
     const b = await readBody(req) || {};
+    if (a === 'trsave') {
+      if (!isAdmin) return send(403, { error: 'not_admin' });
+      const lg = String(b.lang || '');
+      if (!TRL.includes(lg) || !Array.isArray(b.items) || !b.items.length || b.items.length > 60) return send(400, { error: 'bad_request' });
+      const set = [], del = [];
+      for (const it of b.items) {
+        const k = String((it && it.k) || ''), v = String((it && it.v) || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim();
+        if (!k || k.length > 400 || v.length > 600) return send(400, { error: 'bad_item' });
+        if (v) set.push(k, v); else del.push(k);
+      }
+      const cmds = [];
+      if (set.length) cmds.push(['HSET', P + 'tr:' + lg, ...set]);
+      if (del.length) cmds.push(['HDEL', P + 'tr:' + lg, ...del]);
+      await redis(c, cmds);
+      return send(200, { ok: true, saved: set.length / 2, removed: del.length });
+    }
     const item = String(b.item || ''), idx = parseInt(b.idx, 10);
     const okItem = /^[A-Za-z0-9_-]{1,40}$/.test(item) && idx >= 0 && idx < 5000;
 

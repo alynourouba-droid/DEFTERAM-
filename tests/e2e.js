@@ -39,7 +39,7 @@ global.fetch = async (u, o) => {
       if(op==='LLEN') return {result:(REDIS[k]||[]).length};
       if(op==='LSET'){ REDIS[k][+a[0]]=a[1]; return {result:'OK'}; }
       if(op==='LREM'){ const L=REDIS[k]||[]; const i=L.indexOf(a[1]); if(i>-1) L.splice(i,1); return {result:i>-1?1:0}; }
-      if(op==='HSET'){ const H=REDIS[k]=REDIS[k]||{}; H[a[0]]=a[1]; return {result:1}; }
+      if(op==='HSET'){ const H=REDIS[k]=REDIS[k]||{}; for(let i=0;i+1<a.length;i+=2) H[a[i]]=a[i+1]; return {result:1}; }
       if(op==='HLEN') return {result:Object.keys(REDIS[k]||{}).length};
       if(op==='HDEL'){ const H=REDIS[k]; if(H&&typeof H==='object') a.forEach(x=>delete H[x]); return {result:1}; }
       if(op==='SCAN'){ const pre=a[1].replace(/\*$/,''); return {result:['0',Object.keys(REDIS).filter(x=>x.startsWith(pre))]}; }
@@ -601,6 +601,23 @@ function mockSupabase(state){
     await pa.evaluate(()=>{ADM.dn='dash';var b=document.createElement('div');b.id='dsh';document.body.appendChild(b);adminDn(b)}); await pa.waitForTimeout(1200);
     ok(await pa.locator('#dsh .dnd-t').count()===12 && /Dernières inscriptions/.test(await pa.textContent('#dsh')), 'tableau de bord : affiché dans l’administration');
     await pa.evaluate(()=>document.getElementById('dsh').remove());
+    // Étape 3 : langues et traductions
+    const E2=(pg,a,body)=>pg.evaluate(([a,body])=>apiEd(a,body).then(j=>({ok:1,j}),e=>({err:e.code})),[a,body]);
+    r=await E2(ph,'trsave',{lang:'ff',items:[{k:'Pas encore de message.',v:'X'}]}); ok(r.err==='not_admin', 'traductions : seul l’administrateur publie');
+    r=await E2(pa,'trsave',{lang:'xx',items:[{k:'a',v:'b'}]}); ok(r.err==='bad_request', 'traductions : langue inconnue refusée');
+    r=await E2(pa,'trsave',{lang:'ff',items:[{k:'Pas encore de message.',v:'Alaa mesaas tawo.'},{k:'Groupe',v:'Fedde'}]}); ok(r.ok && r.j.saved===2, 'traductions : 2 traductions pulaar publiées');
+    r=await E2(pa,'trsave',{lang:'ar',items:[{k:'Groupe',v:'الجماعة'}]}); ok(r.ok, 'traductions : correction de l’arabe');
+    const trj=await pm.evaluate(()=>fetch('api/edits?a=tr').then(x=>x.json())); ok(trj.ff['Groupe']==='Fedde' && trj.ar['Groupe']==='الجماعة' && trj.wo, 'traductions : visibles par tout le monde', trj);
+    const tv=await pm.evaluate(async()=>{loadTr();await new Promise(x=>setTimeout(x,500));var o=lang;lang='ff';var a=T('Groupe','Group','المجموعة'),b=T('Pas encore de message.','No message yet.','لا رسائل بعد.'),c=T('Leçons','Lessons','الدروس');lang='ar';var d=T('Groupe','Group','المجموعة');lang=o;return [a,b,c,d]});
+    ok(tv[0]==='Fedde' && tv[1]==='Alaa mesaas tawo.' && tv[2]==='Leçons' && tv[3]==='الجماعة', 'traductions : l’application affiche la langue choisie (sinon le texte d’origine)', tv);
+    r=await pa.evaluate(()=>fetch('api/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+AUTH.s.tk},body:JSON.stringify({mode:'tr',lang:'wo',items:['Groupe']})}).then(x=>x.json().then(j=>[x.status,j.error])));
+    ok(r[0]===503 || r[0]===200 || r[0]===502, 'traductions : proposition de l’IA réservée à l’administrateur (clé sur le serveur)', r);
+    r=await ph.evaluate(()=>fetch('api/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+AUTH.s.tk},body:JSON.stringify({mode:'tr',lang:'wo',items:['Groupe']})}).then(x=>x.status)); ok(r===403, 'traductions : un membre ne peut pas utiliser l’IA');
+    const ta=await pa.evaluate(async()=>{var b=document.createElement('div');b.id='trw0';document.body.appendChild(b);TRV.f='all';adminTr(b);await new Promise(x=>setTimeout(x,1500));var r={tabs:b.querySelectorAll('.tr-l button').length,rows:b.querySelectorAll('.tr-row').length,n:TRS.length,fedde:[].some.call(b.querySelectorAll('.tr-row textarea'),t=>t.value==='Fedde')};
+     var t0=b.querySelector('.tr-row textarea');t0.value='Essai';t0.dispatchEvent(new Event('input'));r.pub=/Publier 1/.test(b.querySelector('.tr-pub').textContent);TRD={};TRV.f='todo';b.remove();return r});
+    ok(ta.tabs===5 && ta.rows===30 && ta.n>500 && ta.pub, 'gestion des langues : 5 langues, liste de tous les textes, publier après vérification', ta);
+    await E2(pa,'trsave',{lang:'ff',items:[{k:'Pas encore de message.',v:''},{k:'Groupe',v:''}]}); await E2(pa,'trsave',{lang:'ar',items:[{k:'Groupe',v:''}]});
+    ok(!REDIS['defteram:tr:ff']['Groupe'], 'traductions : retour au texte d’origine');
     await ph.evaluate(()=>localStorage.setItem('defteram_dnon','1')); await ph.goto(BASE+'#/p/diine'); await ph.reload(); await ph.waitForTimeout(800); await ph.click('.dn-card.dn-h'); await ph.waitForTimeout(1400);
     const sv=await ph.evaluate(()=>({n:document.querySelectorAll('#dn .dn-com').length,j:document.querySelectorAll('#dn .dn-com[data-c=j] .dn-t').length,l:document.querySelectorAll('#dn .dn-com[data-c=l] .dn-t').length,on:(document.querySelector('#dn .dn-com[data-c=l] .dn-comb button.on')||{}).dataset,bar:document.querySelector('#dn .dn-room').textContent,feed:document.querySelector('#dn').textContent.includes('Laaj yi ci wolof')}));
     ok(sv.n===2 && sv.j===4 && sv.l===3 && sv.on && sv.on.g==='w' && /Wolof/.test(sv.bar) && sv.feed, 'page des hommes : Cours en ligne (4) + Laaj sa diine (3), Pulaar / Wolof', sv);

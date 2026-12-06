@@ -25,6 +25,17 @@ Pour la poésie arabe, garde un mètre (bahr) régulier et une rime unique (qâf
 Pour les autres langues, écris un vers par ligne.
 Réponds uniquement avec le titre sur la première ligne, précédé de « # », puis une ligne vide, puis le texte. Pas d'autre commentaire.`;
 
+// Traduction des textes de l'application (proposition à vérifier par l'administrateur)
+const TRSYS = `Tu traduis les textes de l'interface de DEFTERAM, une application islamique (bibliothèque de poèmes, Coran, cours, questions religieuses) utilisée au Sénégal.
+Règles :
+- Traduis fidèlement et simplement, pour des gens qui lisent peu : mots courants, phrases courtes.
+- Garde les émojis, les nombres, les noms propres (DEFTERAM, Diine e Needi, Laaj sa diine, Jàng, noms de personnes) et la ponctuation.
+- Ne traduis jamais un verset du Coran ni un hadith cité en arabe : recopie-le tel quel. N'ajoute aucune explication religieuse.
+- Pulaar : pulaar du Fouta Tooro en écriture latine (ɓ, ɗ, ŋ, ƴ). Wolof : orthographe officielle du Sénégal (à, é, ë, ñ, ŋ). Arabe : arabe standard simple.
+Réponds uniquement avec un tableau JSON de chaînes, dans le même ordre et de la même longueur que la liste reçue.`;
+const MODEL = 'claude-opus-5-5';
+const TRN = { ff: 'pulaar (écriture latine)', wo: 'wolof (écriture latine)', ar: 'arabe', fr: 'français', en: 'anglais' };
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const send = (code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(obj)); };
@@ -43,6 +54,21 @@ module.exports = async (req, res) => {
     if (n > 30) return send(429, { error: 'rate_limit' });
 
     const b = await readBody(req) || {};
+    if (b.mode === 'tr') {
+      const lg = TRN[b.lang] ? b.lang : null, items = Array.isArray(b.items) ? b.items.map(x => String(x || '').slice(0, 400)).slice(0, 40) : [];
+      if (!lg || !items.length || items.some(x => !x)) return send(400, { error: 'bad_request' });
+      const client = new Anthropic();
+      const msg = await client.beta.messages.create({
+        model: MODEL, max_tokens: 8000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'low' },
+        system: TRSYS,
+        messages: [{ role: 'user', content: 'Traduis en ' + TRN[lg] + ' chaque texte de cette liste JSON (écrite en français) :\n' + JSON.stringify(items) }],
+      });
+      if (msg.stop_reason === 'refusal') return send(422, { error: 'refusal' });
+      const raw = msg.content.filter(x => x.type === 'text').map(x => x.text).join('').trim();
+      let arr = null; try { arr = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)); } catch (e) { arr = null; }
+      if (!Array.isArray(arr) || arr.length !== items.length) return send(502, { error: 'ai_format' });
+      return send(200, { out: arr.map(x => String(x || '').slice(0, 600)), lang: lg });
+    }
     const kind = KINDS[b.kind] ? b.kind : 'poeme', lang = LANGS[b.lang] ? b.lang : 'ar', len = LENGTHS[b.length] ? b.length : 'moyen';
     const clean = (s, m) => String(s || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, m);
     const topic = clean(b.topic, 300), style = clean(b.style, 200), notes = clean(b.notes, 4000);
@@ -53,7 +79,7 @@ ${style ? 'Style ou modèle souhaité : ' + style + '\n' : ''}${notes ? 'Notes /
 
     const client = new Anthropic();
     const msg = await client.beta.messages.create({
-      model: 'claude-opus-5-5',
+      model: MODEL,
       max_tokens: 8000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
