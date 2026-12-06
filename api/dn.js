@@ -27,7 +27,11 @@
 //   GET  ?a=reqs                                → demandes en attente (avec selfie)
 //   POST ?a=decide { u, ok }                    → accepter / refuser (le selfie est supprimé)
 //   GET  ?a=members&s=                          · POST ?a=remove { u }
-//   GET  ?a=teachers                            · POST ?a=tadd { s, user, name } · POST ?a=tdel { s, user }
+//   GET  ?a=teachers                            · POST ?a=tadd { s, c, user, name } · POST ?a=tdel { s, user }
+// Sections : c = 'j' (Jàng · cours en ligne, 4 enseignant(e)s au plus) ou 'l' (Laaj sa diine, 3 répondant(e)s au plus).
+// Langues : g = 'p' (Pulaar) ou 'w' (Wolof). Chaque côté a un groupe par section et par langue (feed&s=&c=&g=).
+// Le membre choisit sa section et sa langue à l'inscription (register { c, g }) et peut changer : POST ?a=pref { c, g }.
+// Il voit seulement le groupe de sa section et de sa langue ; l'enseignant(e) voit les deux langues de sa section.
 const crypto = require('crypto');
 const { P, cfg, redis, sha, readBody } = require('./_lib');
 
@@ -39,6 +43,11 @@ const MIME = /^(image\/(jpeg|png|webp)|audio\/(webm|ogg|mp4|mpeg|aac|x-m4a|wav)|
 const ID_RE = /^[a-z0-9._@-]{3,90}$/;
 const parse = x => { try { return x ? JSON.parse(x) : null; } catch (e) { return null; } };
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ').trim().slice(0, n);
+const SECS = ['j', 'l'], LANGS = ['p', 'w'], TMAX = { j: 4, l: 3 };
+// Groupe d'une section et d'une langue (Jàng · Pulaar garde l'ancienne clé feed:<s>)
+const fkey = (s, c, g) => 'feed:' + s + (c === 'j' && g === 'p' ? '' : ':' + c + ':' + g);
+const secOf = x => (x && SECS.includes(x.c) ? x.c : 'j');
+const lngOf = x => (x && LANGS.includes(x.g) ? x.g : 'p');
 const rid = () => crypto.randomBytes(15).toString('base64url');
 
 module.exports = async (req, res) => {
@@ -101,19 +110,27 @@ module.exports = async (req, res) => {
     if (!me) return send(401, { error: 'not_signed_in' });
     const isAdmin = admin === me;
     if (onv !== '1' && !isAdmin && a !== 'leave' && a !== 'me') return send(403, { error: 'closed' });
-    const [regRaw, tf, th] = await redis(c, [['GET', D + 'u:' + me], ['SISMEMBER', D + 'teach:f', me], ['SISMEMBER', D + 'teach:h', me]]);
+    const [regRaw, tf, th, tiRaw] = await redis(c, [['GET', D + 'u:' + me], ['SISMEMBER', D + 'teach:f', me], ['SISMEMBER', D + 'teach:h', me], ['GET', D + 'tinfo:' + me]]);
     const reg = parse(regRaw);
     const tSide = tf ? 'f' : th ? 'h' : null;
+    const tSec = tSide ? secOf(parse(tiRaw)) : null;
     const role = isAdmin ? 'admin' : tSide ? 'teacher' : reg && reg.st === 'a' ? 'member' : reg && reg.st === 'p' ? 'pending' : reg && reg.st === 'r' ? 'refused' : 'none';
     const side = tSide || (reg && reg.s) || null;
     const canSide = s => isAdmin || (SIDES.includes(s) && s === side && (role === 'teacher' || role === 'member'));
-    const isTeacherOf = s => isAdmin || (role === 'teacher' && tSide === s);
+    const isTeacherOf = (s, sc) => isAdmin || (role === 'teacher' && tSide === s && (!sc || sc === tSec));
+    // Section et langue demandées (par défaut : celles du membre)
+    const room = (o) => {
+      const s = String(o.s || side || ''), cc = SECS.includes(o.c) ? o.c : (role === 'teacher' ? tSec : secOf(reg)), g = LANGS.includes(o.g) ? o.g : lngOf(reg);
+      return { s, c: cc, g, k: fkey(s, cc, g) };
+    };
+    // Lire le groupe : administrateur, enseignant(e) de la section, ou membre de cette section et de cette langue
+    const canRoom = r => SIDES.includes(r.s) && (isAdmin || (role === 'teacher' && tSide === r.s && tSec === r.c) || (role === 'member' && side === r.s && secOf(reg) === r.c && lngOf(reg) === r.g));
     // Qui peut voir la conversation d'un membre u (k = 't' enseignant(e)s, 'a' administrateur)
     async function threadAccess(u, k) {
       if (!ID_RE.test(u) || (k !== 't' && k !== 'a')) return null;
       if (isAdmin) return true;
       if (u === me) return role === 'member' ? true : null;
-      if (k === 't' && role === 'teacher') { const [r] = await redis(c, [['GET', D + 'u:' + u]]); const x = parse(r); return x && x.st === 'a' && x.s === tSide ? true : null; }
+      if (k === 't' && role === 'teacher') { const [r] = await redis(c, [['GET', D + 'u:' + u]]); const x = parse(r); return x && x.st === 'a' && x.s === tSide && secOf(x) === tSec ? true : null; }
       return null;
     }
     async function tname(u) { const [r] = await redis(c, [['GET', D + 'tinfo:' + u]]); const x = parse(r); return x ? x.name : null; }
@@ -137,23 +154,23 @@ module.exports = async (req, res) => {
       const [tfl, thl] = await redis(c, [['SMEMBERS', D + 'teach:f'], ['SMEMBERS', D + 'teach:h']]);
       const list = side === 'f' ? tfl : side === 'h' ? thl : [];
       const teachers = [];
-      for (const u of list || []) teachers.push({ name: (await tname(u)) || '…' });
-      return send(200, { role, side, reg: reg ? { st: reg.st, s: reg.s, disp: reg.disp } : null, teachers, me, on: onv === '1' });
+      for (const u of list || []) { const [r] = await redis(c, [['GET', D + 'tinfo:' + u]]); const x = parse(r); teachers.push({ name: (x && x.name) || '…', c: secOf(x) }); }
+      return send(200, { role, side, sec: role === 'teacher' ? tSec : reg ? secOf(reg) : null, lng: reg ? lngOf(reg) : null, reg: reg ? { st: reg.st, s: reg.s, disp: reg.disp, c: secOf(reg), g: lngOf(reg) } : null, teachers, me, on: onv === '1' });
     }
 
     if (req.method === 'GET' && a === 'info') {
-      const s = String(q.s || side || '');
-      if (!SIDES.includes(s) || !canSide(s)) return send(403, { error: 'forbidden' });
-      const [nm, np, ids] = await redis(c, [['SCARD', D + 'mem:' + s], ['LLEN', D + 'feed:' + s], ['SMEMBERS', D + 'teach:' + s]]);
+      const r = room(q);
+      if (!SIDES.includes(r.s) || !canSide(r.s)) return send(403, { error: 'forbidden' });
+      const [nm, np, ids] = await redis(c, [['SCARD', D + 'mem:' + r.s], ['LLEN', D + r.k], ['SMEMBERS', D + 'teach:' + r.s]]);
       const teachers = [];
-      for (const u of ids || []) teachers.push((await tname(u)) || u);
-      return send(200, { members: +nm || 0, posts: +np || 0, teachers });
+      for (const u of ids || []) { const [t] = await redis(c, [['GET', D + 'tinfo:' + u]]); const x = parse(t); if (secOf(x) === r.c) teachers.push((x && x.name) || u); }
+      return send(200, { members: +nm || 0, posts: +np || 0, teachers, c: r.c, g: r.g });
     }
     if (req.method === 'GET' && a === 'feed') {
-      const s = String(q.s || side || '');
-      if (!SIDES.includes(s) || !canSide(s)) return send(403, { error: 'forbidden' });
-      const [l] = await redis(c, [['LRANGE', D + 'feed:' + s, 0, 199]]);
-      return send(200, { posts: (l || []).map(parse).filter(Boolean) });
+      const r = room(q);
+      if (!canRoom(r)) return send(403, { error: 'forbidden' });
+      const [l] = await redis(c, [['LRANGE', D + r.k, 0, 199]]);
+      return send(200, { posts: (l || []).map(parse).filter(Boolean), c: r.c, g: r.g });
     }
 
     if (req.method === 'GET' && a === 'thread') {
@@ -170,7 +187,7 @@ module.exports = async (req, res) => {
       const out = [];
       for (const k of keys) {
         const [h] = await redis(c, [['HGETALL', D + 'inbox:' + k]]);
-        for (let i = 0; h && i < h.length; i += 2) { const v = parse(h[i + 1]); if (v) out.push(Object.assign({ u: h[i], k: k.charAt(0), s: k.slice(2) || v.s }, v)); }
+        for (let i = 0; h && i < h.length; i += 2) { const v = parse(h[i + 1]); if (v && (isAdmin || secOf(v) === tSec)) out.push(Object.assign({ u: h[i], k: k.charAt(0), s: k.slice(2) || v.s }, v)); }
       }
       out.sort((x, y) => y.t - x.t);
       return send(200, { list: out.slice(0, 300) });
@@ -188,7 +205,7 @@ module.exports = async (req, res) => {
         for (const u of ids || []) {
           const [r, sf] = await redis(c, [['GET', D + 'u:' + u], ['GET', D + 'selfie:' + u]]);
           const x = parse(r);
-          if (x && x.st === 'p') out.push({ u, s, name: x.name, disp: x.disp, contact: x.contact, t: x.t, selfie: sf || null });
+          if (x && x.st === 'p') out.push({ u, s, c: secOf(x), g: lngOf(x), name: x.name, disp: x.disp, contact: x.contact, t: x.t, selfie: sf || null });
         }
       }
       out.sort((x, y) => x.t - y.t);
@@ -198,13 +215,13 @@ module.exports = async (req, res) => {
       const out = [];
       for (const s of SIDES) {
         const [ids] = await redis(c, [['SMEMBERS', D + 'mem:' + s]]);
-        for (const u of ids || []) { const [r] = await redis(c, [['GET', D + 'u:' + u]]); const x = parse(r); if (x) out.push({ u, s, name: x.name, disp: x.disp, contact: x.contact, t: x.t }); }
+        for (const u of ids || []) { const [r] = await redis(c, [['GET', D + 'u:' + u]]); const x = parse(r); if (x) out.push({ u, s, c: secOf(x), g: lngOf(x), name: x.name, disp: x.disp, contact: x.contact, t: x.t }); }
       }
       return send(200, { members: out });
     }
     if (isAdmin && req.method === 'GET' && a === 'teachers') {
       const out = [];
-      for (const s of SIDES) { const [ids] = await redis(c, [['SMEMBERS', D + 'teach:' + s]]); for (const u of ids || []) out.push({ u, s, name: (await tname(u)) || u }); }
+      for (const s of SIDES) { const [ids] = await redis(c, [['SMEMBERS', D + 'teach:' + s]]); for (const u of ids || []) { const [t] = await redis(c, [['GET', D + 'tinfo:' + u]]); const x = parse(t); out.push({ u, s, c: secOf(x), name: (x && x.name) || u }); } }
       return send(200, { teachers: out });
     }
 
@@ -218,15 +235,29 @@ module.exports = async (req, res) => {
       if (reg && (reg.st === 'a' || reg.st === 'p')) return send(400, { error: 'already' });
       const s = String(b.s || ''), name = clean(b.name, 80), disp = clean(b.disp, 30), contact = clean(b.contact, 80), selfie = String(b.selfie || '');
       if (!SIDES.includes(s)) return send(400, { error: 'bad_side' });
+      const sc = b.c == null ? 'j' : String(b.c), g = b.g == null ? 'p' : String(b.g);
+      if (!SECS.includes(sc) || !LANGS.includes(g)) return send(400, { error: 'bad_choice' });
       if (name.length < 3 || disp.length < 2 || contact.length < 5) return send(400, { error: 'missing' });
       if (b.age !== true || b.consent !== true) return send(400, { error: 'consent' });
       if (!/^[A-Za-z0-9+/=]{1000,400000}$/.test(selfie)) return send(400, { error: 'bad_selfie' });
       const rk = P + 'rl:dnreg:' + Math.floor(Date.now() / 3600000);
       const [n] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 7200]]);
       if (n > 200) return send(429, { error: 'rate_limit' });
-      const x = { s, name, disp, contact, st: 'p', t: Date.now() };
+      const x = { s, c: sc, g, name, disp, contact, st: 'p', t: Date.now() };
       await redis(c, [['SET', D + 'u:' + me, JSON.stringify(x)], ['SET', D + 'selfie:' + me, selfie, 'EX', 30 * 86400], ['SADD', D + 'req:' + s, me]]);
       return send(200, { ok: true });
+    }
+
+    if (a === 'pref') {
+      if (!reg || reg.st !== 'a' || role !== 'member') return send(403, { error: 'forbidden' });
+      const sc = String(b.c || secOf(reg)), g = String(b.g || lngOf(reg));
+      if (!SECS.includes(sc) || !LANGS.includes(g)) return send(400, { error: 'bad_choice' });
+      reg.c = sc; reg.g = g;
+      const cmds = [['SET', D + 'u:' + me, JSON.stringify(reg)]];
+      const [iv] = await redis(c, [['HGET', D + 'inbox:t:' + reg.s, me]]);
+      const ix = parse(iv); if (ix) { ix.c = sc; ix.g = g; cmds.push(['HSET', D + 'inbox:t:' + reg.s, me, JSON.stringify(ix)]); }
+      await redis(c, cmds);
+      return send(200, { ok: true, c: sc, g });
     }
 
     if (a === 'leave') {
@@ -245,7 +276,8 @@ module.exports = async (req, res) => {
       if (!MIME.test(mime)) return send(400, { error: 'bad_type' });
       const kind = mime.split('/')[0];
       if (!(size > 0 && size <= MAXM[kind])) return send(413, { error: 'too_large', max: MAXM[kind] });
-      const ok = /^feed:[fh]$/.test(scope) ? isTeacherOf(scope.slice(5)) : /^th:[ta]:[a-z0-9._@-]{3,90}$/.test(scope) ? !!(await threadAccess(scope.slice(5), scope.charAt(3))) : false;
+      const fm = /^feed:([fh])(?::([jl]):([pw]))?$/.exec(scope);
+      const ok = fm ? (fm[2] ? fkey(fm[1], fm[2], fm[3]) === scope && isTeacherOf(fm[1], fm[2]) : isTeacherOf(fm[1], 'j')) : /^th:[ta]:[a-z0-9._@-]{3,90}$/.test(scope) ? !!(await threadAccess(scope.slice(5), scope.charAt(3))) : false;
       if (!ok) return send(403, { error: 'forbidden' });
       const rk = P + 'rl:dnm:' + me + ':' + Math.floor(Date.now() / 3600000);
       const [n] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 7200]]);
@@ -275,18 +307,18 @@ module.exports = async (req, res) => {
     }
 
     if (a === 'post' || a === 'delpost') {
-      const s = String(b.s || '');
-      if (!SIDES.includes(s) || !isTeacherOf(s)) return send(403, { error: 'forbidden' });
+      const r = room(b), s = r.s;
+      if (!SIDES.includes(s) || !isTeacherOf(s, r.c)) return send(403, { error: 'forbidden' });
       if (a === 'delpost') {
-        const [l] = await redis(c, [['LRANGE', D + 'feed:' + s, 0, 199]]);
+        const [l] = await redis(c, [['LRANGE', D + r.k, 0, 199]]);
         const it = (l || []).find(x => { const p = parse(x); return p && p.i === String(b.i) && (isAdmin || p.by === me); });
-        if (it) await redis(c, [['LREM', D + 'feed:' + s, 1, it]]);
+        if (it) await redis(c, [['LREM', D + r.k, 1, it]]);
         return send(200, { ok: true });
       }
-      const text = clean(b.text, 4000), media = await mediaList(b.media, 'feed:' + s);
+      const text = clean(b.text, 4000), media = await mediaList(b.media, r.k);
       if (!text && !media.length) return send(400, { error: 'empty' });
       const p = { i: rid(), by: me, name: await myName(), t: Date.now(), text, media };
-      await redis(c, [['LPUSH', D + 'feed:' + s, JSON.stringify(p)], ['LTRIM', D + 'feed:' + s, 0, 299]]);
+      await redis(c, [['LPUSH', D + r.k, JSON.stringify(p)], ['LTRIM', D + r.k, 0, 299]]);
       return send(200, { ok: true, post: p });
     }
 
@@ -331,7 +363,7 @@ module.exports = async (req, res) => {
       const ik = k === 'a' ? 'a' : 't:' + x.s;
       const last = (text || (media[0] ? (/^audio/.test(media[0].mime) ? '🎤' : /^video/.test(media[0].mime) ? '🎬' : '🖼️') : '')).slice(0, 80);
       await redis(c, [['LPUSH', D + 'th:' + k + ':' + u, JSON.stringify(msg)], ['LTRIM', D + 'th:' + k + ':' + u, 0, 499],
-        ['HSET', D + 'inbox:' + ik, u, JSON.stringify({ disp: x.disp, s: x.s, last, t: msg.t, from: mine ? 'm' : 's' })]]);
+        ['HSET', D + 'inbox:' + ik, u, JSON.stringify({ disp: x.disp, s: x.s, c: secOf(x), g: lngOf(x), last, t: msg.t, from: mine ? 'm' : 's' })]]);
       return send(200, { ok: true, msg });
     }
 
@@ -365,15 +397,17 @@ module.exports = async (req, res) => {
       return send(200, { ok: true });
     }
     if (a === 'tadd' || a === 'tdel') {
-      const s = String(b.s || ''), u = String(b.user || '').trim().toLowerCase();
-      if (!SIDES.includes(s) || !ID_RE.test(u)) return send(400, { error: 'bad_request' });
+      const s = String(b.s || ''), u = String(b.user || '').trim().toLowerCase(), sc = b.c == null ? 'j' : String(b.c);
+      if (!SIDES.includes(s) || !ID_RE.test(u) || !SECS.includes(sc)) return send(400, { error: 'bad_request' });
       if (a === 'tdel') { await redis(c, [['SREM', D + 'teach:' + s, u], ['DEL', D + 'tinfo:' + u]]); return send(200, { ok: true }); }
-      const [exists, other, cnt] = await redis(c, [['EXISTS', P + 'user:' + u], ['SISMEMBER', D + 'teach:' + (s === 'f' ? 'h' : 'f'), u], ['SCARD', D + 'teach:' + s]]);
+      const [exists, other, ids] = await redis(c, [['EXISTS', P + 'user:' + u], ['SISMEMBER', D + 'teach:' + (s === 'f' ? 'h' : 'f'), u], ['SMEMBERS', D + 'teach:' + s]]);
       if (!exists) return send(404, { error: 'no_user' });
       if (other) return send(400, { error: 'other_side' });
-      if (cnt >= 3) return send(400, { error: 'max3' });
+      let cnt = 0;
+      for (const t of ids || []) { if (t === u) continue; const [r] = await redis(c, [['GET', D + 'tinfo:' + t]]); if (secOf(parse(r)) === sc) cnt++; }
+      if (cnt >= TMAX[sc]) return send(400, { error: sc === 'j' ? 'max4' : 'max3' });
       const name = clean(b.name, 40) || u;
-      await redis(c, [['SADD', D + 'teach:' + s, u], ['SET', D + 'tinfo:' + u, JSON.stringify({ s, name })]]);
+      await redis(c, [['SADD', D + 'teach:' + s, u], ['SET', D + 'tinfo:' + u, JSON.stringify({ s, c: sc, name })]]);
       return send(200, { ok: true });
     }
     return send(400, { error: 'bad_action' });

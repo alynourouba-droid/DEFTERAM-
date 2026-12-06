@@ -562,7 +562,29 @@ function mockSupabase(state){
     r=await ph.evaluate(()=>apiDn('mbegin',{body:{mime:'audio/webm',size:100,scope:'th:t:aissa.ba'}}).then(()=>({ok:1}),e=>({err:e.code}))); ok(r.err==='forbidden', 'un autre membre ne peut pas envoyer dans cette conversation');
     await pm.goto(BASE+'#/p/diine'); await pm.reload(); await pm.waitForTimeout(800); await pm.click('.dn-card.dn-f'); await pm.waitForTimeout(1200); ok(/Groupe/.test(await pm.textContent('#dn .dn-tabs')) && /Privé/.test(await pm.textContent('#dn .dn-tabs')) && /Leçons/.test(await pm.textContent('#dn .dn-tabs')), 'membre accepté : groupe, privé et leçons');
     ok(/Leçon : les étapes du ghusl/.test(await pm.textContent('#dn')), 'membre : la page affiche les leçons');
+    // Sections Jàng (cours en ligne) / Laaj sa diine et langues Pulaar / Wolof
+    r=await N(ph,'me'); ok(r.ok && r.j.sec==='j' && r.j.lng==='p', 'ancien membre : Cours en ligne · Pulaar par défaut', r.j);
+    r=await N(ph,'pref',{c:'x',g:'w'}); ok(r.err==='bad_choice', 'changer de section : choix incorrect refusé');
+    r=await N(ph,'pref',{c:'l',g:'w'}); ok(r.ok && JSON.parse(REDIS['defteram:dn:u:moussa.d']).c==='l', 'membre : passe à Laaj sa diine · Wolof');
+    r=await N(ph,'feed',null,'&s=h&c=j&g=p'); ok(r.err==='forbidden', 'membre Laaj · Wolof : ne voit pas le groupe Cours · Pulaar');
+    for(const u of ['rep1','rep2','rep3','rep4','jg1','jg2','jg3','jg4','jg5']) REDIS['defteram:user:'+u]='{}';
+    for(const u of ['rep1','rep2','rep3']){ r=await N(pa,'tadd',{s:'h',c:'l',user:u,name:'Répondant '+u}); ok(r.ok, 'répondant ajouté : '+u); }
+    r=await N(pa,'tadd',{s:'h',c:'l',user:'rep4'}); ok(r.err==='max3', 'Laaj sa diine : 3 répondants au maximum');
+    for(const u of ['jg1','jg2','jg3','jg4']){ r=await N(pa,'tadd',{s:'h',c:'j',user:u,name:'Oustaz '+u}); ok(r.ok, 'enseignant ajouté : '+u); }
+    r=await N(pa,'tadd',{s:'h',c:'j',user:'jg5'}); ok(r.err==='max4', 'Cours en ligne : 4 enseignants au maximum');
+    r=await N(pa,'post',{s:'h',c:'l',g:'w',text:'Laaj yi ci wolof'}); ok(r.ok && REDIS['defteram:dn:feed:h:l:w'].length===1, 'groupe Laaj · Wolof : message publié à part');
+    r=await N(ph,'feed',null,'&s=h'); ok(r.ok && r.j.c==='l' && r.j.g==='w' && r.j.posts[0].text==='Laaj yi ci wolof', 'membre : lit le groupe de sa section et de sa langue', r.j);
+    r=await N(ph,'info',null,'&s=h&c=l&g=w'); ok(r.ok && r.j.teachers.length===3, 'Laaj sa diine : 3 répondants affichés', r.j);
+    await ph.evaluate(()=>localStorage.setItem('defteram_dnon','1')); await ph.goto(BASE+'#/p/diine'); await ph.reload(); await ph.waitForTimeout(800); await ph.click('.dn-card.dn-h'); await ph.waitForTimeout(1400);
+    const sv=await ph.evaluate(()=>({n:document.querySelectorAll('#dn .dn-com').length,j:document.querySelectorAll('#dn .dn-com[data-c=j] .dn-t').length,l:document.querySelectorAll('#dn .dn-com[data-c=l] .dn-t').length,on:(document.querySelector('#dn .dn-com[data-c=l] .dn-comb button.on')||{}).dataset,bar:document.querySelector('#dn .dn-room').textContent,feed:document.querySelector('#dn').textContent.includes('Laaj yi ci wolof')}));
+    ok(sv.n===2 && sv.j===4 && sv.l===3 && sv.on && sv.on.g==='w' && /Wolof/.test(sv.bar) && sv.feed, 'page des hommes : Cours en ligne (4) + Laaj sa diine (3), Pulaar / Wolof', sv);
+    for(const u of ['rep1','rep2','rep3','jg1','jg2','jg3','jg4']) await N(pa,'tdel',{s:'h',user:u});
     r=await N(pm,'leave',{}); ok(r.ok && !REDIS['defteram:dn:u:aissa.ba'] && !REDIS['defteram:dn:th:t:aissa.ba'], 'supprimer mon inscription : données effacées');
+    r=await N(pm,'register',{s:'f',c:'z',g:'p',name:'Aïssatou Ba',disp:'Aïssatou',contact:'770000000',age:true,consent:true,selfie:SELF}); ok(r.err==='bad_choice', 'inscription : choix Jàng / Laaj obligatoire et correct');
+    await pm.goto(BASE+'#/p/diine'); await pm.reload(); await pm.waitForTimeout(800); await pm.click('.dn-card.dn-f'); await pm.waitForTimeout(1200);
+    ok(await pm.locator('#dn .dn-reg .dnr-opt').count()===4 && await pm.locator('#dn .dn-com').count()===2, 'inscription : choisir Jàng / Laaj et Pulaar / Wolof');
+    await pm.click('#dn .dn-com[data-c=l] .dn-comb button[data-g=w]'); await pm.waitForTimeout(300);
+    ok(await pm.evaluate(()=>[...document.querySelectorAll('#dn .dnr-opt.on')].map(b=>b.dataset.c||b.dataset.g).join())==='l,w', 'bouton Laaj · Wolof : choix déjà coché dans le formulaire');
     REDIS['defteram:admin']=old; await ca.close(); await cm.close(); await ct.close(); await ch.close();
   }
   console.log('\n7f. Correcteurs des poèmes');
