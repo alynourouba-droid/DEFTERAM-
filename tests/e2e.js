@@ -584,14 +584,23 @@ function mockSupabase(state){
     r=await N(ph,'aname',{name:'X'}); ok(!r.ok, 'un membre ne change pas le nom de l’administrateur');
     r=await N(pa,'post',{s:'h',c:'l',g:'f',text:'Annonce : cours vendredi',ann:true}); ok(r.ok && r.j.post.ann===1 && r.j.post.name==='Oustaz Chef', 'administrateur : publie une annonce en français dans l’espace des hommes');
     r=await N(pa,'post',{s:'f',c:'j',g:'a',text:'درس'}); ok(r.ok, 'administrateur : publie aussi dans l’espace des femmes (arabe)');
-    r=await N(ph,'live',{s:'h',c:'l',g:'f',on:true}); ok(r.err==='forbidden', 'membre : ne lance pas de direct');
-    r=await N(pa,'live',{s:'h',c:'l',g:'f',on:true,title:'Tafsir'}); ok(r.ok && /^defteram-dn-/.test(r.j.live.room), 'administrateur : lance un cours en direct');
-    r=await N(ph,'feed',null,'&s=h'); ok(r.ok && r.j.g==='f' && r.j.live && r.j.live.title==='Tafsir' && r.j.posts[0].ann===1, 'membre (français) : voit le direct et l’annonce', r.j);
-    r=await N(pa,'live',{s:'h',c:'l',g:'f',on:false}); ok(r.ok && !REDIS['defteram:dn:live:h:l:f'], 'administrateur : arrête le direct');
+    r=await N(ph,'feed',null,'&s=h'); ok(r.ok && r.j.g==='f' && r.j.posts[0].ann===1, 'membre (français) : voit l’annonce', r.j);
+    r=await N(pa,'live',{s:'h',c:'l',g:'f',on:true}); ok(r.err==='bad_action', 'pas de cours en direct dans Diine e Needi');
     r=await N(pa,'mbegin',{mime:'application/pdf',size:300000,scope:'feed:h:l:f'}); ok(r.ok, 'document PDF accepté dans le groupe');
     r=await N(ph,'mbegin',{mime:'application/pdf',size:300000,scope:'feed:h:l:f'}); ok(r.err==='forbidden', 'membre : ne dépose pas de document dans le groupe');
     r=await N(pa,'padd',{s:'h',c:'l',g:'w',d:2,t:'21:00',m:30,ti:'Laaj ci wolof'}); ok(r.ok && r.j.items.some(x=>x.g==='w'&&x.c==='l'), 'programme : cours programmé avec section et langue');
     await N(ph,'pref',{c:'l',g:'w'});
+    // Étape 2 : tableau de bord et notifications de l'administrateur
+    r=await N(ph,'stats'); ok(!r.ok, 'tableau de bord : réservé à l’administrateur');
+    r=await N(pa,'stats'); ok(r.ok && r.j.members.h===1 && r.j.members.f===1 && r.j.resp.h===3 && r.j.teachers.h===4 && r.j.posts>=3 && r.j.ann===1 && r.j.langs.w===1 && r.j.last.length>=2, 'tableau de bord : élèves, enseignants, répondants, cours, langues, dernières inscriptions', r.j);
+    r=await N(ph,'send',{u:'moussa.d',k:'t',text:'Question sur la prière'}); r=await N(pa,'stats'); ok(r.j.qWait>=1, 'tableau de bord : question en attente');
+    r=await N(pa,'notifs'); ok(r.ok && r.j.list.some(x=>x.k==='q') && r.j.list.some(x=>x.k==='reg'), 'notifications : nouvelle inscription et nouvelle question', r.j.list.map(x=>x.k));
+    r=await N(pa,'asub',{sub:{endpoint:'http://x',keys:{p256dh:'a',auth:'b'}}}); ok(r.err==='bad_sub', 'notifications : abonnement incorrect refusé');
+    r=await N(pa,'asub',{sub:{endpoint:'https://push.example/abc',keys:{p256dh:'a',auth:'b'}}}); ok(r.ok, 'notifications : téléphone de l’administrateur abonné');
+    r=await N(pa,'notifs'); ok(r.j.phones===1, 'notifications : 1 téléphone abonné'); await N(pa,'asub',{off:true,sub:{endpoint:'https://push.example/abc',keys:{p256dh:'a',auth:'b'}}});
+    await pa.evaluate(()=>{ADM.dn='dash';var b=document.createElement('div');b.id='dsh';document.body.appendChild(b);adminDn(b)}); await pa.waitForTimeout(1200);
+    ok(await pa.locator('#dsh .dnd-t').count()===12 && /Dernières inscriptions/.test(await pa.textContent('#dsh')), 'tableau de bord : affiché dans l’administration');
+    await pa.evaluate(()=>document.getElementById('dsh').remove());
     await ph.evaluate(()=>localStorage.setItem('defteram_dnon','1')); await ph.goto(BASE+'#/p/diine'); await ph.reload(); await ph.waitForTimeout(800); await ph.click('.dn-card.dn-h'); await ph.waitForTimeout(1400);
     const sv=await ph.evaluate(()=>({n:document.querySelectorAll('#dn .dn-com').length,j:document.querySelectorAll('#dn .dn-com[data-c=j] .dn-t').length,l:document.querySelectorAll('#dn .dn-com[data-c=l] .dn-t').length,on:(document.querySelector('#dn .dn-com[data-c=l] .dn-comb button.on')||{}).dataset,bar:document.querySelector('#dn .dn-room').textContent,feed:document.querySelector('#dn').textContent.includes('Laaj yi ci wolof')}));
     ok(sv.n===2 && sv.j===4 && sv.l===3 && sv.on && sv.on.g==='w' && /Wolof/.test(sv.bar) && sv.feed, 'page des hommes : Cours en ligne (4) + Laaj sa diine (3), Pulaar / Wolof', sv);

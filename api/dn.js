@@ -31,7 +31,9 @@
 // Sections : c = 'j' (Jàng · cours en ligne, 4 enseignant(e)s au plus) ou 'l' (Laaj sa diine, 3 répondant(e)s au plus).
 // Langues : g = 'p' (Pulaar), 'w' (Wolof), 'f' (Français) ou 'a' (Arabe).
 // Chaque enseignant(e) indique ses langues (tadd { l:[...] }). L'administrateur principal enseigne et répond partout
-// (POST ?a=aname { name } : son nom affiché). Direct : POST ?a=live { s, c, g, on, title } → salle Jitsi du groupe.
+// (POST ?a=aname { name } : son nom affiché). Les cours se font par messages écrits et vocaux (pas de direct).
+// Tableau de bord (administrateur) : GET ?a=stats · notifications : GET ?a=notifs · POST ?a=asub { sub } (ce téléphone
+// reçoit une notification quand un élève s'inscrit, quand une question arrive ou quand un cours est programmé).
 // Annonces : post { ann:true }. Documents PDF acceptés (8 Mo). Chaque côté a un groupe par section et par langue (feed&s=&c=&g=).
 // Le membre choisit sa section et sa langue à l'inscription (register { c, g }) et peut changer : POST ?a=pref { c, g }.
 // Il voit seulement le groupe de sa section et de sa langue ; l'enseignant(e) voit les deux langues de sa section.
@@ -53,6 +55,21 @@ const secOf = x => (x && SECS.includes(x.c) ? x.c : 'j');
 const lngOf = x => (x && LANGS.includes(x.g) ? x.g : 'p');
 const langsOf = x => (x && Array.isArray(x.l) ? x.l.filter(g => LANGS.includes(g)) : []);
 const rid = () => crypto.randomBytes(15).toString('base64url');
+
+// Notification pour l'administrateur : gardée dans la liste du tableau de bord + envoyée sur ses téléphones abonnés
+async function notifyAdmin(c, n) {
+  const rec = Object.assign({ t: Date.now() }, n);
+  await redis(c, [['LPUSH', D + 'notif', JSON.stringify(rec)], ['LTRIM', D + 'notif', 0, 59]]);
+  try {
+    const [kv, vals] = await redis(c, [['GET', P + 'push:vapid'], ['HVALS', D + 'apush']]);
+    const k = parse(kv), subs = (vals || []).map(parse).filter(Boolean);
+    if (!k || !subs.length) return;
+    const webpush = require('web-push');
+    webpush.setVapidDetails('https://defteram.vercel.app', k.publicKey, k.privateKey);
+    const payload = JSON.stringify({ title: rec.title, body: rec.body || '', url: '#/p/admin', icon: 'icons/notif-256.png', t: rec.t });
+    await Promise.race([Promise.all(subs.slice(0, 5).map(x => webpush.sendNotification(x, payload, { TTL: 86400 }).catch(() => null))), new Promise(ok => setTimeout(ok, 4000))]);
+  } catch (e) { /* la notification reste dans la liste */ }
+}
 
 module.exports = async (req, res) => {
   const send = (code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); if (!res.getHeader('Cache-Control')) res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(obj)); };
@@ -175,8 +192,7 @@ module.exports = async (req, res) => {
       const r = room(q);
       if (!canRoom(r)) return send(403, { error: 'forbidden' });
       const [l] = await redis(c, [['LRANGE', D + r.k, 0, 199]]);
-      const [lv] = await redis(c, [['GET', D + 'live:' + r.s + ':' + r.c + ':' + r.g]]);
-      return send(200, { posts: (l || []).map(parse).filter(Boolean), c: r.c, g: r.g, live: parse(lv) });
+      return send(200, { posts: (l || []).map(parse).filter(Boolean), c: r.c, g: r.g });
     }
 
     if (req.method === 'GET' && a === 'thread') {
@@ -203,6 +219,31 @@ module.exports = async (req, res) => {
       const day = new Date().toISOString().slice(0, 10);
       const [vis, td, mf, mh, rf, rh] = await redis(c, [['SCARD', D + 'vis'], ['SCARD', D + 'visd:' + day], ['SCARD', D + 'mem:f'], ['SCARD', D + 'mem:h'], ['SCARD', D + 'req:f'], ['SCARD', D + 'req:h']]);
       return send(200, { visitors: +vis || 0, today: +td || 0, members: { f: +mf || 0, h: +mh || 0 }, pending: (+rf || 0) + (+rh || 0) });
+    }
+    if (isAdmin && req.method === 'GET' && a === 'notifs') {
+      const [l, n] = await redis(c, [['LRANGE', D + 'notif', 0, 39], ['HLEN', D + 'apush']]);
+      return send(200, { list: (l || []).map(parse).filter(Boolean), phones: +n || 0 });
+    }
+    if (isAdmin && req.method === 'GET' && a === 'stats') {
+      const out = { members: { f: 0, h: 0 }, pending: 0, teachers: { f: 0, h: 0 }, resp: { f: 0, h: 0 }, posts: 0, ann: 0, prog: 0, qWait: 0, qDone: 0, langs: { p: 0, w: 0, f: 0, a: 0 }, secs: { j: 0, l: 0 }, last: [] };
+      const ppl = [];
+      for (const s of SIDES) {
+        const [mem, rq, tch, ib] = await redis(c, [['SMEMBERS', D + 'mem:' + s], ['SMEMBERS', D + 'req:' + s], ['SMEMBERS', D + 'teach:' + s], ['HGETALL', D + 'inbox:t:' + s]]);
+        for (const u of (mem || []).concat(rq || [])) { const [r] = await redis(c, [['GET', D + 'u:' + u]]); const x = parse(r); if (x) ppl.push(x); }
+        for (const u of tch || []) { const [r] = await redis(c, [['GET', D + 'tinfo:' + u]]); if (secOf(parse(r)) === 'l') out.resp[s]++; else out.teachers[s]++; }
+        for (let i = 0; ib && i < ib.length; i += 2) { const v = parse(ib[i + 1]); if (v) { if (v.from === 'm') out.qWait++; else out.qDone++; } }
+        for (const sc of SECS) for (const g of LANGS) {
+          const [l] = await redis(c, [['LRANGE', D + fkey(s, sc, g), 0, 299]]);
+          for (const x of l || []) { const p = parse(x); if (p) { out.posts++; if (p.ann) out.ann++; } }
+        }
+      }
+      for (const x of ppl) {
+        if (x.st === 'a') { out.members[x.s]++; out.langs[lngOf(x)]++; out.secs[secOf(x)]++; }
+        if (x.st === 'p') out.pending++;
+      }
+      out.last = ppl.sort((x, y) => y.t - x.t).slice(0, 8).map(x => ({ disp: x.disp, s: x.s, c: secOf(x), g: lngOf(x), st: x.st, t: x.t }));
+      const [pr] = await redis(c, [['GET', D + 'prog']]); const PL = parse(pr); out.prog = Array.isArray(PL) ? PL.length : 0;
+      return send(200, out);
     }
     if (isAdmin && req.method === 'GET' && a === 'reqs') {
       const out = [];
@@ -231,7 +272,7 @@ module.exports = async (req, res) => {
       return send(200, { teachers: out });
     }
 
-    if (req.method === 'GET' && ['reqs', 'members', 'teachers'].includes(a)) return send(403, { error: 'not_admin' });
+    if (req.method === 'GET' && ['reqs', 'members', 'teachers', 'stats', 'notifs'].includes(a)) return send(403, { error: 'not_admin' });
     if (req.method !== 'POST') return send(400, { error: 'bad_action' });
     const b = await readBody(req, 1200000);
     if (b === null) return send(413, { error: 'too_large' });
@@ -251,6 +292,7 @@ module.exports = async (req, res) => {
       if (n > 200) return send(429, { error: 'rate_limit' });
       const x = { s, c: sc, g, name, disp, contact, st: 'p', t: Date.now() };
       await redis(c, [['SET', D + 'u:' + me, JSON.stringify(x)], ['SET', D + 'selfie:' + me, selfie, 'EX', 30 * 86400], ['SADD', D + 'req:' + s, me]]);
+      await notifyAdmin(c, { k: 'reg', title: '📝 Nouvelle inscription', body: disp + (s === 'f' ? ' (femmes)' : ' (hommes)') + ' · ' + (sc === 'l' ? 'Laaj sa diine' : 'Cours en ligne') + ' · ' + ({ p: 'Pulaar', w: 'Wolof', f: 'Français', a: 'Arabe' })[g] });
       return send(200, { ok: true });
     }
 
@@ -329,16 +371,6 @@ module.exports = async (req, res) => {
       return send(200, { ok: true, post: p });
     }
 
-    if (a === 'live') {
-      const r = room(b);
-      if (!SIDES.includes(r.s) || !isTeacherOf(r.s, r.c)) return send(403, { error: 'forbidden' });
-      const lk = D + 'live:' + r.s + ':' + r.c + ':' + r.g;
-      if (!b.on) { await redis(c, [['DEL', lk]]); return send(200, { ok: true, live: null }); }
-      const lv = { room: 'defteram-dn-' + rid().replace(/[^A-Za-z0-9]/g, '').slice(0, 16), title: clean(b.title, 100), by: me, name: await myName(), t: Date.now() };
-      await redis(c, [['SET', lk, JSON.stringify(lv), 'EX', 6 * 3600]]);
-      return send(200, { ok: true, live: lv });
-    }
-
     if (a === 'padd' || a === 'pdel') {
       const [r] = await redis(c, [['GET', D + 'prog']]);
       let L = parse(r); if (!Array.isArray(L)) L = [];
@@ -360,6 +392,7 @@ module.exports = async (req, res) => {
         if (SECS.includes(b.c)) it.c = b.c;
         if (LANGS.includes(b.g)) it.g = b.g;
         L.push(it);
+        if (!isAdmin) await notifyAdmin(c, { k: 'prog', title: '📅 Cours programmé', body: it.ti + ' · ' + it.who + ' · ' + ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][d] + ' ' + t });
       }
       L.sort((x, y) => x.d - y.d || (x.t < y.t ? -1 : x.t > y.t ? 1 : 0));
       await redis(c, [['SET', D + 'prog', JSON.stringify(L)]]);
@@ -384,6 +417,10 @@ module.exports = async (req, res) => {
       const last = (text || (media[0] ? (/^audio/.test(media[0].mime) ? '🎤' : /^video/.test(media[0].mime) ? '🎬' : '🖼️') : '')).slice(0, 80);
       await redis(c, [['LPUSH', D + 'th:' + k + ':' + u, JSON.stringify(msg)], ['LTRIM', D + 'th:' + k + ':' + u, 0, 499],
         ['HSET', D + 'inbox:' + ik, u, JSON.stringify({ disp: x.disp, s: x.s, c: secOf(x), g: lngOf(x), last, t: msg.t, from: mine ? 'm' : 's' })]]);
+      if (mine) {
+        const nk = D + 'nq:' + u, [fresh] = await redis(c, [['SET', nk, '1', 'NX', 'EX', 1800]]);
+        if (fresh === 'OK') await notifyAdmin(c, { k: 'q', title: k === 'a' ? '✉️ Message pour toi' : '❓ Nouvelle question', body: x.disp + ' : ' + last });
+      }
       return send(200, { ok: true, msg });
     }
 
@@ -393,6 +430,13 @@ module.exports = async (req, res) => {
       if (!/^[ABC]$/.test(v)) return send(400, { error: 'bad_model' });
       await redis(c, [['SET', D + 'm' + k, v]]);
       return send(200, { ok: true, k, v });
+    }
+    if (a === 'asub') {
+      const x = b.sub || {};
+      if (!x.endpoint || !/^https:\/\//.test(x.endpoint) || String(x.endpoint).length > 600 || !x.keys || typeof x.keys.p256dh !== 'string' || typeof x.keys.auth !== 'string' || x.keys.p256dh.length > 200 || x.keys.auth.length > 100) return send(400, { error: 'bad_sub' });
+      if (b.off) { await redis(c, [['HDEL', D + 'apush', sha(x.endpoint)]]); return send(200, { ok: true }); }
+      await redis(c, [['HSET', D + 'apush', sha(x.endpoint), JSON.stringify({ endpoint: x.endpoint, keys: { p256dh: x.keys.p256dh, auth: x.keys.auth } })]]);
+      return send(200, { ok: true });
     }
     if (a === 'aname') { const n = clean(b.name, 40); await redis(c, n ? [['SET', D + 'aname', n]] : [['DEL', D + 'aname']]); return send(200, { ok: true, name: n || null }); }
     if (a === 'theme') { const n = Math.round(+b.th); if (!(n >= 1 && n <= 5)) return send(400, { error: 'bad_theme' }); await redis(c, [['SET', D + 'th', String(n)]]); return send(200, { ok: true, th: n }); }
