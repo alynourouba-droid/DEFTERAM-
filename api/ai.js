@@ -36,6 +36,27 @@ Réponds uniquement avec un tableau JSON de chaînes, dans le même ordre et de 
 const MODEL = 'claude-opus-5-5';
 const TRN = { ff: 'pulaar (écriture latine)', wo: 'wolof (écriture latine)', ar: 'arabe', fr: 'français', en: 'anglais' };
 
+// Traduction d'un cours, d'une question ou d'une réponse pour un élève (utilisée par api/dn.js)
+const XLN = { p: 'pulaar du Fouta (écriture latine : ɓ, ɗ, ŋ, ƴ)', w: 'wolof (orthographe officielle du Sénégal)', f: 'français simple', a: 'arabe standard simple' };
+const XLSYS = `Tu traduis un message d'un cours islamique ou d'une question / réponse religieuse, pour un élève au Sénégal.
+Règles :
+- Traduis fidèlement, simplement, sans rien ajouter, sans donner d'avis religieux et sans expliquer.
+- Les versets du Coran et les hadiths écrits en arabe sont recopiés exactement tels quels, sans les traduire ni les changer.
+- Garde les noms propres, les émojis, les nombres et les mots religieux courants (wuduu, salaat, ghusl…).
+- Si le texte est déjà dans la langue demandée, recopie-le tel quel.
+Réponds uniquement avec la traduction.`;
+async function translateText(text, to) {
+  if (!process.env.ANTHROPIC_API_KEY) { const e = new Error('no_api_key'); e.code = 'no_api_key'; throw e; }
+  if (!XLN[to]) { const e = new Error('bad_lang'); e.code = 'bad_lang'; throw e; }
+  const client = new Anthropic();
+  const msg = await client.beta.messages.create({
+    model: MODEL, max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'low' },
+    system: XLSYS, messages: [{ role: 'user', content: 'Traduis en ' + XLN[to] + ' :\n<texte>\n' + String(text).slice(0, 4000) + '\n</texte>' }],
+  });
+  if (msg.stop_reason === 'refusal') { const e = new Error('refusal'); e.code = 'refusal'; throw e; }
+  return msg.content.filter(x => x.type === 'text').map(x => x.text).join('').trim().slice(0, 6000);
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const send = (code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(obj)); };
@@ -99,3 +120,4 @@ ${style ? 'Style ou modèle souhaité : ' + style + '\n' : ''}${notes ? 'Notes /
   }
 };
 module.exports.config = { maxDuration: 120 };
+module.exports.translateText = translateText;

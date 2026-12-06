@@ -34,6 +34,8 @@
 // (POST ?a=aname { name } : son nom affiché). Les cours se font par messages écrits et vocaux (pas de direct).
 // Tableau de bord (administrateur) : GET ?a=stats · notifications : GET ?a=notifs · POST ?a=asub { sub } (ce téléphone
 // reçoit une notification quand un élève s'inscrit, quand une question arrive ou quand un cours est programmé).
+// Traduction pour l'élève : POST ?a=xlate { to:'p'|'w'|'f'|'a', s, c, g, i } (cours du groupe) ou { to, u, k, i } (message privé)
+//   → { text, auto, ok } (gardée en mémoire ; l'administrateur la corrige : POST ?a=xlfix { h, to, text }).
 // Annonces : post { ann:true }. Documents PDF acceptés (8 Mo). Chaque côté a un groupe par section et par langue (feed&s=&c=&g=).
 // Le membre choisit sa section et sa langue à l'inscription (register { c, g }) et peut changer : POST ?a=pref { c, g }.
 // Il voit seulement le groupe de sa section et de sa langue ; l'enseignant(e) voit les deux langues de sa section.
@@ -352,6 +354,46 @@ module.exports = async (req, res) => {
       m.done = true;
       await redis(c, [['SET', D + 'med:' + id, JSON.stringify(m)]].concat(keys.map(k => ['PERSIST', k])));
       return send(200, { ok: true, id });
+    }
+
+    if (a === 'xlate' || a === 'xlfix') {
+      const to = String(b.to || '');
+      if (!LANGS.includes(to)) return send(400, { error: 'bad_lang' });
+      if (a === 'xlfix') {
+        if (!isAdmin) return send(403, { error: 'not_admin' });
+        const h = String(b.h || ''), text = clean(b.text, 6000);
+        if (!/^[0-9a-f]{20,64}$/.test(h)) return send(400, { error: 'bad_id' });
+        if (!text) { await redis(c, [['DEL', D + 'xl:' + h + ':' + to]]); return send(200, { ok: true }); }
+        await redis(c, [['SET', D + 'xl:' + h + ':' + to, JSON.stringify({ text, ok: 1, t: Date.now() })]]);
+        return send(200, { ok: true });
+      }
+      let src = null;
+      if (b.u) {
+        const u = String(b.u), k = b.k === 'a' ? 'a' : 't';
+        if (!(await threadAccess(u, k))) return send(403, { error: 'forbidden' });
+        const [l] = await redis(c, [['LRANGE', D + 'th:' + k + ':' + u, 0, 499]]);
+        const m = (l || []).map(parse).find(x => x && x.i === String(b.i));
+        src = m && m.text;
+      } else {
+        const r = room(b);
+        if (!canRoom(r)) return send(403, { error: 'forbidden' });
+        const [l] = await redis(c, [['LRANGE', D + r.k, 0, 299]]);
+        const p = (l || []).map(parse).find(x => x && x.i === String(b.i));
+        src = p && p.text;
+      }
+      if (!src) return send(404, { error: 'not_found' });
+      const h = sha('xl:' + src).slice(0, 40), key = D + 'xl:' + h + ':' + to;
+      const [cached] = await redis(c, [['GET', key]]);
+      const cx = parse(cached);
+      if (cx) return send(200, { text: cx.text, ok: !!cx.ok, auto: !cx.ok, h });
+      const rk = P + 'rl:dnxl:' + me + ':' + Math.floor(Date.now() / 3600000);
+      const [n] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 7200]]);
+      if (n > 40 && !isAdmin) return send(429, { error: 'rate_limit' });
+      let text;
+      try { text = await require('./ai').translateText(src, to); } catch (e) { return send(e.code === 'no_api_key' ? 503 : 502, { error: e.code || 'ai_error' }); }
+      if (!text) return send(502, { error: 'ai_error' });
+      await redis(c, [['SET', key, JSON.stringify({ text, t: Date.now() }), 'EX', 90 * 86400]]);
+      return send(200, { text, ok: false, auto: true, h });
     }
 
     if (a === 'editpost') {

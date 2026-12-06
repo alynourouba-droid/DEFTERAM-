@@ -634,6 +634,25 @@ function mockSupabase(state){
     r=await N(pa,'medit',{u:'moussa.d',name:'Moussa Diallo',disp:'Moussa D.',contact:'780000001',g:'p'}); ok(r.ok && JSON.parse(REDIS['defteram:dn:u:moussa.d']).disp==='Moussa D.', 'administrateur : modifie les informations d’un élève');
     r=await N(ph,'medit',{u:'moussa.d',name:'Xxx',disp:'X',contact:'1'}); ok(!r.ok, 'un élève ne modifie pas les informations des autres');
     await N(pa,'medit',{u:'moussa.d',name:'Moussa Diallo',disp:'Moussa',contact:'780000000',g:'w'});
+    // Étape 5 : traduction des cours, questions et réponses pour l'élève
+    const XH=t=>require('crypto').createHash('sha256').update('xl:'+t).digest('hex').slice(0,40);
+    const ptxt='Laaj yi ci wolof (corrigé)';
+    r=await N(ph,'xlate',{to:'x',s:'h',c:'l',g:'w',i:pid}); ok(r.err==='bad_lang', 'traduction : langue inconnue refusée');
+    r=await N(ph,'xlate',{to:'f',s:'h',c:'j',g:'p',i:pid}); ok(r.err==='forbidden', 'traduction : pas d’accès à un autre groupe');
+    const hadKey=process.env.ANTHROPIC_API_KEY; delete process.env.ANTHROPIC_API_KEY;
+    r=await N(ph,'xlate',{to:'f',s:'h',c:'l',g:'w',i:pid}); ok(r.err==='no_api_key', 'traduction : message clair si la clé de l’IA manque');
+    REDIS['defteram:dn:xl:'+XH(ptxt)+':f']=JSON.stringify({text:'Les questions en wolof (corrigé)',t:Date.now()});
+    r=await N(ph,'xlate',{to:'f',s:'h',c:'l',g:'w',i:pid}); ok(r.ok && r.j.text==='Les questions en wolof (corrigé)' && r.j.auto && !r.j.ok, 'traduction : cours traduit en français (automatique, gardée en mémoire)', r.j);
+    r=await N(ph,'xlfix',{h:XH(ptxt),to:'f',text:'Les questions en wolof'}); ok(r.err==='not_admin', 'traduction : seul l’administrateur corrige');
+    r=await N(pa,'xlfix',{h:XH(ptxt),to:'f',text:'Les questions en wolof'}); ok(r.ok, 'traduction : l’administrateur corrige');
+    r=await N(ph,'xlate',{to:'f',s:'h',c:'l',g:'w',i:pid}); ok(r.j.text==='Les questions en wolof' && r.j.ok, 'traduction : l’élève voit la traduction vérifiée');
+    const th=await N(ph,'thread',null,'&u=moussa.d&k=t'); const mq=th.j.msgs.find(x=>x.text==='Question sur la prière');
+    REDIS['defteram:dn:xl:'+XH('Question sur la prière')+':a']=JSON.stringify({text:'سؤال عن الصلاة',t:Date.now()});
+    r=await N(pa,'xlate',{to:'a',u:'moussa.d',k:'t',i:mq.i}); ok(r.ok && r.j.text==='سؤال عن الصلاة', 'traduction : la question de l’élève traduite en arabe pour le répondant');
+    r=await N(pm,'xlate',{to:'a',u:'moussa.d',k:'t',i:mq.i}); ok(!r.ok, 'traduction : personne d’autre ne lit la question');
+    const ux=await ph.evaluate(async()=>{DN.me=await apiDn('me');var w=document.createElement('div');document.body.appendChild(w);dnFeed(w,'h',false);await new Promise(x=>setTimeout(x,700));var b=w.querySelector('.dn-xlb');var t=b&&b.textContent;b.click();await new Promise(x=>setTimeout(x,600));var o={t:t,x:(w.querySelector('.dn-xl')||{}).textContent||''};w.remove();return o});
+    ok(/Traduire en Wolof/.test(ux.t), 'traduction : bouton dans la langue de l’élève', ux);
+    if(hadKey) process.env.ANTHROPIC_API_KEY=hadKey;
     await ph.evaluate(()=>localStorage.setItem('defteram_dnon','1')); await ph.goto(BASE+'#/p/diine'); await ph.reload(); await ph.waitForTimeout(800); await ph.click('.dn-card.dn-h'); await ph.waitForTimeout(1400);
     const sv=await ph.evaluate(()=>({n:document.querySelectorAll('#dn .dn-com').length,j:document.querySelectorAll('#dn .dn-com[data-c=j] .dn-t').length,l:document.querySelectorAll('#dn .dn-com[data-c=l] .dn-t').length,on:(document.querySelector('#dn .dn-com[data-c=l] .dn-comb button.on')||{}).dataset,bar:document.querySelector('#dn .dn-room').textContent,feed:document.querySelector('#dn').textContent.includes('Laaj yi ci wolof')}));
     ok(sv.n===2 && sv.j===4 && sv.l===3 && sv.on && sv.on.g==='w' && /Wolof/.test(sv.bar) && sv.feed, 'page des hommes : Cours en ligne (4) + Laaj sa diine (3), Pulaar / Wolof', sv);
