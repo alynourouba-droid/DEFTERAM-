@@ -5,6 +5,8 @@
 //   POST /api/admin?a=msg  { stars, text, lang, name }  → enregistre un message / une note
 //   GET  /api/admin?a=theme            → couleurs et style choisis par l'administrateur
 //   (admin) POST /api/admin?a=theme_save { theme: { c, s, f } }
+//   GET /api/admin?a=site → { site } (public) · (admin) POST /api/admin?a=site_save { site }
+//     site = { f:{ fonction: false }, g:{ rubrique: { h, t } }, i:{ catégorie: { h, t } }, xt, x:[{ id, ic, t, d, body, url }] }
 // Compte connecté (Authorization: Bearer <token>) :
 //   POST /api/admin?a=claim { code }   → devient administrateur (une seule fois, code secret)
 // Administrateur seulement :
@@ -87,6 +89,13 @@ module.exports = async (req, res) => {
       let th = null; try { th = t ? JSON.parse(t) : null; } catch (e) {}
       return send(200, { theme: th });
     }
+    // ---- contenu de l'accueil modifié par l'administrateur (public, lecture) ----
+    if (a === 'site' && req.method === 'GET') {
+      const [t] = await redis(c, [['GET', P + 'site']]);
+      let st = null; try { st = t ? JSON.parse(t) : null; } catch (e) {}
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
+      return send(200, { site: st });
+    }
     // ---- live vidéo / audio de l'administrateur (public, lecture) ----
     if (a === 'live' && req.method === 'GET') {
       const [l] = await redis(c, [['GET', P + 'live']]);
@@ -126,6 +135,24 @@ module.exports = async (req, res) => {
       return send(200, { ok: true });
     }
     if (admin !== me) return send(403, { error: 'not_admin' });
+
+    if (a === 'site_save' && req.method === 'POST') {
+      const b = await readBody(req) || {}, x = b.site || {};
+      const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n);
+      const KEY = /^[a-z0-9_-]{1,30}$/;
+      const map = (o, lim) => { const r = {}; Object.keys(o && typeof o === 'object' ? o : {}).slice(0, lim).forEach(k => { if (!KEY.test(k)) return; const v = o[k] || {}, e = {}; if (v.h) e.h = 1; const t = txt(v.t, 80); if (t) e.t = t; if (e.h || e.t) r[k] = e; }); return r; };
+      const st = { f: {}, g: map(x.g, 40), i: map(x.i, 120), xt: txt(x.xt, 60), x: [] };
+      Object.keys(x.f && typeof x.f === 'object' ? x.f : {}).slice(0, 30).forEach(k => { if (KEY.test(k) && x.f[k] === false) st.f[k] = false; });
+      (Array.isArray(x.x) ? x.x : []).slice(0, 30).forEach(r => {
+        const id = String((r && r.id) || ''); if (!/^x[a-z0-9]{1,12}$/.test(id)) return;
+        const t = txt(r.t, 80); if (!t) return;
+        const url = txt(r.url, 300);
+        st.x.push({ id, ic: txt(r.ic, 8) || '📌', t, d: txt(r.d, 160), body: String(r.body || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').slice(0, 6000), url: /^(https:\/\/|#\/)/.test(url) ? url : '', h: r.h ? 1 : 0 });
+      });
+      if (JSON.stringify(st).length > 60000) return send(413, { error: 'too_large' });
+      await redis(c, [['SET', P + 'site', JSON.stringify(st)]]);
+      return send(200, { ok: true, site: st });
+    }
 
     if (a === 'theme_save' && req.method === 'POST') {
       const b = await readBody(req) || {}, t = b.theme || {};

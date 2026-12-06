@@ -354,6 +354,21 @@ module.exports = async (req, res) => {
       return send(200, { ok: true, id });
     }
 
+    if (a === 'editpost') {
+      const r = room(b);
+      if (!SIDES.includes(r.s) || !isTeacherOf(r.s, r.c)) return send(403, { error: 'forbidden' });
+      const text = clean(b.text, 4000);
+      const [l] = await redis(c, [['LRANGE', D + r.k, 0, 299]]);
+      const idx = (l || []).findIndex(x => { const p = parse(x); return p && p.i === String(b.i) && (isAdmin || p.by === me); });
+      if (idx < 0) return send(404, { error: 'not_found' });
+      const p = parse(l[idx]);
+      if (!text && !(p.media || []).length) return send(400, { error: 'empty' });
+      p.text = text; p.ed = Date.now();
+      if (b.ann != null) { if (b.ann) p.ann = 1; else delete p.ann; }
+      await redis(c, [['LSET', D + r.k, idx, JSON.stringify(p)]]);
+      return send(200, { ok: true, post: p });
+    }
+
     if (a === 'post' || a === 'delpost') {
       const r = room(b), s = r.s;
       if (!SIDES.includes(s) || !isTeacherOf(s, r.c)) return send(403, { error: 'forbidden' });
@@ -452,6 +467,20 @@ module.exports = async (req, res) => {
       if (b.ok) cmds.push(['SADD', D + 'mem:' + x.s, u]);
       await redis(c, cmds);
       return send(200, { ok: true, st: x.st });
+    }
+    if (a === 'medit') {
+      const u = String(b.u || '');
+      if (!ID_RE.test(u)) return send(400, { error: 'bad_user' });
+      const [r] = await redis(c, [['GET', D + 'u:' + u]]);
+      const x = parse(r);
+      if (!x) return send(404, { error: 'not_found' });
+      const name = clean(b.name, 80), disp = clean(b.disp, 30), contact = clean(b.contact, 80);
+      if (name.length < 3 || disp.length < 2 || contact.length < 5) return send(400, { error: 'missing' });
+      x.name = name; x.disp = disp; x.contact = contact;
+      if (SECS.includes(b.c)) x.c = b.c;
+      if (LANGS.includes(b.g)) x.g = b.g;
+      await redis(c, [['SET', D + 'u:' + u, JSON.stringify(x)]]);
+      return send(200, { ok: true });
     }
     if (a === 'remove') {
       const u = String(b.u || '');

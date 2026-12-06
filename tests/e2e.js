@@ -618,6 +618,22 @@ function mockSupabase(state){
     ok(ta.tabs===5 && ta.rows===30 && ta.n>500 && ta.pub, 'gestion des langues : 5 langues, liste de tous les textes, publier après vérification', ta);
     await E2(pa,'trsave',{lang:'ff',items:[{k:'Pas encore de message.',v:''},{k:'Groupe',v:''}]}); await E2(pa,'trsave',{lang:'ar',items:[{k:'Groupe',v:''}]});
     ok(!REDIS['defteram:tr:ff']['Groupe'], 'traductions : retour au texte d’origine');
+    // Étape 4 : contenu de l'accueil sans code, modifier un cours publié, modifier un élève
+    const AD=(pg,a,body)=>pg.evaluate(([a,body])=>apiAdmin(a,{body}).then(j=>({ok:1,j}),e=>({err:e.code})),[a,body]);
+    r=await AD(ph,'site_save',{site:{f:{wa:false}}}); ok(!r.ok, 'contenu : seul l’administrateur modifie l’accueil');
+    r=await AD(pa,'site_save',{site:{f:{wa:false,hack:true},g:{pratique:{t:'Coran et douas'}},i:{doua:{h:1}},xt:'Infos du daara',x:[{id:'xa1',ic:'🕌',t:'Horaires du daara',d:'Chaque jour',body:'Le daara ouvre à 8 h.\n\nFermé le jeudi.',url:'javascript:alert(1)'}]}});
+    ok(r.ok && r.j.site.f.wa===false && r.j.site.f.hack===undefined && r.j.site.x[0].url==='' && r.j.site.g.pratique.t==='Coran et douas', 'contenu : réglages enregistrés (lien dangereux refusé)', r.j);
+    const sv2=await ph.evaluate(async()=>{siteLoad();await new Promise(x=>setTimeout(x,600));view='home';home();var hs=[].map.call(document.querySelectorAll('#groups h2'),h=>h.textContent);var o={wa:getComputedStyle(document.getElementById('waC')).display,title:hs.includes('Coran et douas'),rub:hs.includes('Infos du daara'),doua:[].some.call(document.querySelectorAll('#groups .tile'),t=>/Douao|الأدعية/.test(t.textContent))};document.querySelector('.site-x .tile').click();await new Promise(x=>setTimeout(x,300));o.page=/Fermé le jeudi/.test(document.getElementById('sxp').textContent);return o});
+    ok(sv2.wa==='none' && sv2.title && sv2.rub && !sv2.doua && sv2.page, 'contenu : fonction masquée, titre changé, rubrique masquée, nouvelle rubrique avec sa page', sv2);
+    await AD(pa,'site_save',{site:{}}); await ph.evaluate(async()=>{siteLoad();await new Promise(x=>setTimeout(x,500))});
+    ok(await ph.evaluate(()=>getComputedStyle(document.getElementById('waC')).display!=='none'), 'contenu : retour à l’accueil d’origine');
+    const fl=await N(ph,'feed',null,'&s=h'); const pid=fl.j.posts[0].i;
+    r=await N(ph,'editpost',{s:'h',c:'l',g:'w',i:pid,text:'x'}); ok(r.err==='forbidden', 'cours publié : un membre ne le modifie pas');
+    r=await N(pa,'editpost',{s:'h',c:'l',g:'w',i:pid,text:'Laaj yi ci wolof (corrigé)'}); ok(r.ok && r.j.post.ed, 'cours publié : l’administrateur le modifie');
+    r=await N(ph,'feed',null,'&s=h'); ok(r.j.posts[0].text==='Laaj yi ci wolof (corrigé)', 'cours publié : la modification se voit');
+    r=await N(pa,'medit',{u:'moussa.d',name:'Moussa Diallo',disp:'Moussa D.',contact:'780000001',g:'p'}); ok(r.ok && JSON.parse(REDIS['defteram:dn:u:moussa.d']).disp==='Moussa D.', 'administrateur : modifie les informations d’un élève');
+    r=await N(ph,'medit',{u:'moussa.d',name:'Xxx',disp:'X',contact:'1'}); ok(!r.ok, 'un élève ne modifie pas les informations des autres');
+    await N(pa,'medit',{u:'moussa.d',name:'Moussa Diallo',disp:'Moussa',contact:'780000000',g:'w'});
     await ph.evaluate(()=>localStorage.setItem('defteram_dnon','1')); await ph.goto(BASE+'#/p/diine'); await ph.reload(); await ph.waitForTimeout(800); await ph.click('.dn-card.dn-h'); await ph.waitForTimeout(1400);
     const sv=await ph.evaluate(()=>({n:document.querySelectorAll('#dn .dn-com').length,j:document.querySelectorAll('#dn .dn-com[data-c=j] .dn-t').length,l:document.querySelectorAll('#dn .dn-com[data-c=l] .dn-t').length,on:(document.querySelector('#dn .dn-com[data-c=l] .dn-comb button.on')||{}).dataset,bar:document.querySelector('#dn .dn-room').textContent,feed:document.querySelector('#dn').textContent.includes('Laaj yi ci wolof')}));
     ok(sv.n===2 && sv.j===4 && sv.l===3 && sv.on && sv.on.g==='w' && /Wolof/.test(sv.bar) && sv.feed, 'page des hommes : Cours en ligne (4) + Laaj sa diine (3), Pulaar / Wolof', sv);
