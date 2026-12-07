@@ -1,0 +1,15 @@
+# « Xam sa diine » : chaque heure, demande au site d'envoyer le rappel d'étudier
+# aux personnes qui ont choisi cette heure. Le site n'envoie qu'une fois par heure.
+name: Rappel Xam sa diine
+on:
+  schedule:
+    - cron: '2 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  rappel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Envoyer le rappel de cette heure
+        run: curl -fsS -m 60 -X POST "https://defteram.vercel.app/api/push?a=remind" || true

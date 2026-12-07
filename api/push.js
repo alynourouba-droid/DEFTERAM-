@@ -8,6 +8,14 @@ const webpush = require('web-push');
 const { P, cfg, redis, sha, readBody } = require('./_lib');
 
 const HK = P + 'push:subs';
+const XK = P + 'push:xs';
+const XMSG = {
+  fr: ['📖 Xam sa diine', 'C’est l’heure d’étudier ta religion. Une leçon aujourd’hui ?'],
+  en: ['📖 Know your religion', 'Time to learn about your religion. One lesson today?'],
+  ar: ['📖 اعرف دينك', 'حان وقت تعلم دينك. درس واحد اليوم؟'],
+  wo: ['📖 Xam sa diine', 'Jamonoy jàng sa diine jot na. Benn njàng tey ?'],
+  ff: ['📖 Anndu diine maa', 'Waktu jaŋde diine maa yettii. Jaŋde wootere hannde ?']
+};
 async function keys(c) {
   const [v] = await redis(c, [['GET', P + 'push:vapid']]);
   if (v) { try { return JSON.parse(v); } catch (e) { /* recréer */ } }
@@ -41,6 +49,44 @@ module.exports = async (req, res) => {
       const b = await readBody(req) || {};
       if (b.endpoint) await redis(c, [['HDEL', HK, sha(String(b.endpoint))]]);
       return send(200, { ok: true });
+    }
+
+    // « Xam sa diine » : rappel d'étudier chaque jour à l'heure choisie (h = heure UTC 0-23)
+    if (a === 'xsrem' && req.method === 'POST') {
+      const b = await readBody(req) || {}, s = b.sub || {}, h = Number(b.h);
+      if (!s.endpoint || !okUrl(s.endpoint) || !s.keys || typeof s.keys.p256dh !== 'string' || typeof s.keys.auth !== 'string' || s.keys.p256dh.length > 200 || s.keys.auth.length > 100 || !Number.isInteger(h) || h < 0 || h > 23) return send(400, { error: 'bad_sub' });
+      const rk = P + 'rl:push:' + Math.floor(Date.now() / 3600000);
+      const [n] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 7200]]);
+      if (n > 5000) return send(429, { error: 'rate_limit' });
+      const rec = { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, lang: /^(fr|en|ar|ff|wo)$/.test(b.lang || '') ? b.lang : 'fr', h, t: Date.now() };
+      await redis(c, [['HSET', XK, sha(s.endpoint), JSON.stringify(rec)]]);
+      return send(200, { ok: true });
+    }
+    if (a === 'xsremoff' && req.method === 'POST') {
+      const b = await readBody(req) || {};
+      if (b.endpoint) await redis(c, [['HDEL', XK, sha(String(b.endpoint))]]);
+      return send(200, { ok: true });
+    }
+    // Appelé chaque heure (GitHub Actions) : envoie le rappel aux abonnés de cette heure, une seule fois par heure
+    if (a === 'remind') {
+      const now = new Date(), h = now.getUTCHours(), key = P + 'push:xs:sent:' + now.toISOString().slice(0, 13);
+      const [first] = await redis(c, [['SET', key, '1', 'NX', 'EX', 7200]]);
+      if (first !== 'OK') return send(200, { ok: true, skip: true });
+      const [vals] = await redis(c, [['HVALS', XK]]);
+      const subs = (vals || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(r => r && r.h === h);
+      if (!subs.length) return send(200, { ok: true, sent: 0 });
+      const k = await keys(c);
+      webpush.setVapidDetails('https://defteram.vercel.app', k.publicKey, k.privateKey);
+      let sent = 0; const gone = [];
+      for (let i = 0; i < subs.length; i += 50) {
+        await Promise.all(subs.slice(i, i + 50).map(s => {
+          const m = XMSG[s.lang] || XMSG.fr;
+          const payload = JSON.stringify({ title: m[0], body: m[1], url: '#/p/xam-sa-diine', snd: 1, icon: 'icons/notif-256.png', t: Date.now() });
+          return webpush.sendNotification(s, payload, { TTL: 6 * 3600 }).then(() => { sent++; }, e => { if (e && (e.statusCode === 404 || e.statusCode === 410)) gone.push(sha(s.endpoint)); });
+        }));
+      }
+      if (gone.length) await redis(c, [['HDEL', XK, ...gone]]);
+      return send(200, { ok: true, sent, removed: gone.length });
     }
 
     // Administrateur seulement
