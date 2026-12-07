@@ -7,6 +7,7 @@
 //   POST /api/audio?a=chunk  { id, i, data }             (base64, 700 Ko max par morceau)
 //   POST /api/audio?a=finish { id, item }                → l'audio remplace l'ancien
 //   POST /api/audio?a=del    { item }
+//   POST /api/audio?a=ytset  { item, url, title }         (lien YouTube : le son se joue dans l'application)
 //   POST /api/audio?a=pulset { k, v }                    (mot pulaar d'une leçon d'arabe ; v vide = effacer)
 // Maqâmât (fichiers sur Vercel Blob) :
 //   GET  /api/audio?a=mqlist → { map: { n: { url, size, t } } }
@@ -18,6 +19,21 @@ const CHUNK = 700 * 1024;              // octets par morceau
 const MAX = 15 * 1024 * 1024;          // 15 Mo par audio
 const PART = 2 * 1024 * 1024;          // 2 Mo maximum par réponse (limite des fonctions Vercel : 4,5 Mo)
 const MIME = /^audio\/(mpeg|mp3|mp4|x-m4a|m4a|aac|ogg|webm|wav|x-wav|3gpp|amr)(;[ a-z0-9=.,-]*)?$/i;
+// Identifiant d'une vidéo YouTube (11 caractères) à partir d'un lien youtube.com, youtu.be, shorts, live ou music
+const ytId = u => {
+  u = u.trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(u)) return u;
+  let x; try { x = new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u); } catch (e) { return null; }
+  const h = x.hostname.toLowerCase().replace(/^(www\.|m\.|music\.)/, '');
+  let id = null;
+  if (h === 'youtu.be') id = x.pathname.split('/')[1];
+  else if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+    id = x.searchParams.get('v');
+    const m = /^\/(shorts|live|embed|v)\/([^/?#]+)/.exec(x.pathname);
+    if (!id && m) id = m[2];
+  }
+  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+};
 const parse = x => { try { return x ? JSON.parse(x) : null; } catch (e) { return null; } };
 
 module.exports = async (req, res) => {
@@ -30,7 +46,7 @@ module.exports = async (req, res) => {
     if (a === 'list') {
       const [h, hp] = await redis(c, [['HGETALL', P + 'audios'], ['HGETALL', P + 'alpul']]);
       const map = {}, pul = {};
-      for (let i = 0; h && i < h.length; i += 2) { const v = parse(h[i + 1]); if (v) map[h[i]] = { id: v.id, title: v.title || '', size: v.size, m: v.m, t: v.t }; }
+      for (let i = 0; h && i < h.length; i += 2) { const v = parse(h[i + 1]); if (v) map[h[i]] = v.yt ? { yt: v.yt, title: v.title || '', t: v.t } : { id: v.id, title: v.title || '', size: v.size, m: v.m, t: v.t }; }
       for (let i = 0; hp && i < hp.length; i += 2) pul[hp[i]] = hp[i + 1];
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -89,6 +105,18 @@ module.exports = async (req, res) => {
       await redis(c, [v ? ['HSET', P + 'alpul', k, v] : ['HDEL', P + 'alpul', k]]);
       return send(200, { ok: true });
     }
+    if (a === 'ytset') {
+      if (!okItem) return send(400, { error: 'bad_item' });
+      const vid = ytId(String(b.url || ''));
+      if (!vid) return send(400, { error: 'bad_url' });
+      const title = String(b.title || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 120);
+      const v = { yt: vid, title, t: Date.now() };
+      const [old] = await redis(c, [['HGET', P + 'audios', item]]);
+      const o = parse(old), cmds = [['HSET', P + 'audios', item, JSON.stringify(v)]];
+      if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
+      await redis(c, cmds);
+      return send(200, { ok: true, audio: v });
+    }
     if (a === 'mqset' || a === 'mqdel') {
       const n = Math.round(+b.n);
       if (!(n >= 1 && n <= 200)) return send(400, { error: 'bad_n' });
@@ -132,7 +160,7 @@ module.exports = async (req, res) => {
       const [old] = await redis(c, [['HGET', P + 'audios', m.item]]);
       const cmds = [['SET', P + 'aum:' + id, JSON.stringify(m)], ['HSET', P + 'audios', m.item, JSON.stringify(m)]].concat(keys.map(k => ['PERSIST', k]));
       const o = parse(old);
-      if (o && o.id !== id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
+      if (o && o.id && o.id !== id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
       await redis(c, cmds);
       return send(200, { ok: true, audio: { id, title: m.title, size: m.size, m: m.m, t: m.t } });
     }
@@ -140,7 +168,7 @@ module.exports = async (req, res) => {
       if (!okItem) return send(400, { error: 'bad_item' });
       const [old] = await redis(c, [['HGET', P + 'audios', item]]);
       const o = parse(old), cmds = [['HDEL', P + 'audios', item]];
-      if (o) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
+      if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
       await redis(c, cmds);
       return send(200, { ok: true });
     }

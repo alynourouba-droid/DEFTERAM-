@@ -428,6 +428,7 @@ html[data-home=defile] #groups .tile{flex:0 0 42%;scroll-snap-align:start}
 .ws .wbtn{flex:1;max-width:240px;padding:12px;border-radius:999px;border:2px solid var(--sun);background:radial-gradient(circle,var(--surface),var(--bg));color:var(--accent);font:700 1.15rem Nunito,sans-serif;cursor:pointer}
 .ws .wbtn:active{transform:scale(.96)}
 .ws .wsm{padding:10px 12px;border-radius:999px;border:1.5px solid var(--sun);background:var(--surface);color:var(--accent);font:inherit;cursor:pointer}
+.ytaud{display:flex;align-items:center;gap:10px;margin:-4px 0 12px}.ytaud iframe{flex:none;width:160px;height:90px;border:0;border-radius:10px;background:#000}.ytaud small{color:var(--mute);font-size:.75rem}.ytbox{margin:12px 0;padding:12px;border:2px solid var(--sun);border-radius:14px;background:var(--surface)}.ytbox b{display:block;margin-bottom:6px}.ytbox input{width:100%;margin:4px 0 8px}
 .aud{display:flex;align-items:center;gap:10px;margin:12px 0;padding:10px 12px;border:1.5px solid var(--sun);border-radius:16px;background:linear-gradient(135deg,var(--surface),var(--bg));box-shadow:0 3px 10px rgba(0,0,0,.08)}
 .aud button{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--sun);background:linear-gradient(135deg,var(--hero),var(--hero2));color:var(--onhero);font-size:1.1rem;cursor:pointer}
 .aud button.lp{width:36px;height:36px;background:var(--surface);color:var(--accent);font-size:1rem}
@@ -2561,7 +2562,7 @@ function apiAu(a,body){var h={'Content-Type':'application/json'};if(AUTH.s&&AUTH
  return fetch('api/audio?a='+a,{method:'POST',headers:h,body:JSON.stringify(body||{}),cache:'no-store'}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){var er=new Error((j&&j.error)||('HTTP '+r.status));er.code=(j&&j.error)||String(r.status);throw er}return j})})}
 function refreshAudBar(){if(view==='reader'&&cur&&!(curAud&&!curAud.paused))audioBar(cur)}
 function audioBar(b){
- stopAudio();var ov=AUD[b.id],src=ov?'api/audio?a=get&id='+encodeURIComponent(ov.id):b.audio;
+ stopAudio();var ov=AUD[b.id],src=ov?(ov.yt?'yt':'api/audio?a=get&id='+encodeURIComponent(ov.id)):b.audio;
  if(!b.aud&&!src&&!AUTH.admin)return;
  var wrap=document.createElement('div');wrap.id='aud';
  var d=document.createElement('div');d.className='aud';wrap.appendChild(d);
@@ -2577,6 +2578,7 @@ function audioBar(b){
  if(AUTH.admin)audAdmin(b,wrap,!!ov);
  if(!src){tt.textContent=AUTH.admin&&!b.aud?T('Pas encore d’audio pour ce texte','No audio for this text yet','لا يوجد صوت بعد'):T('Audio bientôt disponible','Audio coming soon','الصوت قريبًا');pb.disabled=true;lp.disabled=true;rg.disabled=true;return}
  tt.textContent=(ov&&ov.title)||b.audioTitle||T('Écouter','Listen','استمع');
+ if(ov&&ov.yt){ytAudio(ov.yt,wrap,pb,rg,tm,lp);return}
  var a=new Audio(src);a.preload='metadata';curAud=a;
  pb.onclick=function(){if(a.paused){a.play().catch(function(){toast(T('Lecture impossible pour le moment.','Cannot play right now.','تعذّر التشغيل الآن.'))})}else a.pause()};
  a.onplay=function(){pb.textContent='⏸'};a.onpause=function(){pb.textContent='▶'};
@@ -2586,6 +2588,20 @@ function audioBar(b){
  rg.oninput=function(){if(a.duration&&isFinite(a.duration))a.currentTime=rg.value/1000*a.duration};
  lp.onclick=function(){a.loop=!a.loop;lp.classList.toggle('on',a.loop)};
 }
+// Audio venant d'un lien YouTube : petite fenêtre YouTube visible (règles de YouTube) + nos boutons ▶ ⏸, barre et 🔁
+var YTP=null;
+function ytApi(){return YTP||(YTP=new Promise(function(ok,no){if(window.YT&&YT.Player)return ok(YT);var prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(prev)try{prev()}catch(e){}ok(YT)};var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=function(){YTP=null;no()};document.head.appendChild(s)}))}
+function ytAudio(id,wrap,pb,rg,tm,lp){var box=gel('div','ytaud'),hold=gel('div');box.appendChild(hold);box.appendChild(gel('small','','▶️ '+T('Son de la vidéo YouTube','Sound from the YouTube video','صوت من فيديو يوتيوب')));wrap.appendChild(box);
+ var pl=null,tk=null,ready=false,want=false,sh={paused:true,loop:false,pause:function(){clearInterval(tk);if(pl&&ready)try{pl.pauseVideo()}catch(e){}}};curAud=sh;
+ function upd(){if(!pl||!ready)return;var d=pl.getDuration()||0,c=pl.getCurrentTime()||0;if(d)rg.value=Math.round(c/d*1000);tm.textContent=fmtT(c)+(d?' / '+fmtT(d):'')}
+ pb.onclick=function(){if(!ready){want=true;pb.textContent='⏳';return}if(sh.paused)pl.playVideo();else pl.pauseVideo()};
+ rg.oninput=function(){if(!ready)return;var d=pl.getDuration();if(d)pl.seekTo(rg.value/1000*d,true)};
+ lp.onclick=function(){sh.loop=!sh.loop;lp.classList.toggle('on',sh.loop)};
+ ytApi().then(function(YT){if(curAud!==sh)return;pl=new YT.Player(hold,{videoId:id,width:160,height:90,host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0},events:{
+  onReady:function(){ready=true;if(pb.textContent==='⏳')pb.textContent='▶';upd();if(want)pl.playVideo()},
+  onStateChange:function(e){var S=YT.PlayerState;if(e.data===S.PLAYING){sh.paused=false;pb.textContent='⏸';clearInterval(tk);tk=setInterval(upd,500)}else if(e.data===S.PAUSED){sh.paused=true;pb.textContent='▶';clearInterval(tk);upd()}else if(e.data===S.ENDED){sh.paused=true;clearInterval(tk);if(sh.loop){pl.seekTo(0,true);pl.playVideo()}else{pb.textContent='▶';rg.value=0}}},
+  onError:function(){pb.disabled=true;pb.textContent='▶';toast(T('Cette vidéo YouTube ne peut pas être lue ici (privée ou bloquée).','This YouTube video cannot be played here (private or blocked).','لا يمكن تشغيل فيديو يوتيوب هذا هنا.'))}}})},
+ function(){pb.textContent='▶';toast(T('YouTube ne répond pas. Vérifie ta connexion.','YouTube is not responding. Check your connection.','يوتيوب لا يستجيب. تحقق من الاتصال.'))})}
 // Outil de l'administrateur : enregistrer ou choisir un audio, l'envoyer par morceaux, le supprimer
 function audAdmin(b,wrap,has){
  var bt=gel('button','btn wide audbtn','🎙️ '+(has?T('Remplacer l’audio','Replace the audio','استبدال الصوت'):T('Ajouter un audio à ce texte','Add audio to this text','أضف صوتا لهذا النص'))+' · '+T('administration','admin','الإدارة'));
@@ -2599,6 +2615,14 @@ function audAdmin(b,wrap,has){
   var fb=gel('button','btn','📁 '+T('Choisir un fichier audio','Choose an audio file','اختر ملفا صوتيا'));
   var fi=gel('input');fi.type='file';fi.accept='audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.amr,.3gp';fi.className='hide';
   row.appendChild(rb);row.appendChild(fb);box.appendChild(row);box.appendChild(fi);
+  var yb=gel('div','ytbox');yb.appendChild(gel('b','','🔗 '+T('Ou colle un lien YouTube','Or paste a YouTube link','أو الصق رابط يوتيوب')));
+  var yi=gel('input');yi.type='url';yi.inputMode='url';yi.placeholder='https://youtu.be/…';yi.setAttribute('aria-label',T('Lien YouTube','YouTube link','رابط يوتيوب'));if(AUD[b.id]&&AUD[b.id].yt)yi.value='https://youtu.be/'+AUD[b.id].yt;yb.appendChild(yi);
+  var ys=gel('button','btn fill wide','✅ '+T('Utiliser ce lien YouTube','Use this YouTube link','استعمل رابط يوتيوب هذا'));yb.appendChild(ys);
+  yb.appendChild(gel('p','note',T('Le son de la vidéo se joue dans DEFTERAM. La vidéo doit être publique ou « non répertoriée ».','The video’s sound plays inside DEFTERAM. The video must be public or unlisted.','يُشغَّل صوت الفيديو داخل التطبيق. يجب أن يكون الفيديو عامًا أو غير مدرج.')));
+  ys.onclick=function(){var u=yi.value.trim();if(!/(youtu\.be\/|youtube\.com\/|^[A-Za-z0-9_-]{11}$)/i.test(u)){st.textContent='⚠️ '+T('Colle un lien YouTube (youtube.com/… ou youtu.be/…).','Paste a YouTube link (youtube.com/… or youtu.be/…).','الصق رابط يوتيوب.');return}ys.disabled=true;st.textContent='⏳';
+   apiAu('ytset',{item:b.id,url:u,title:ti.value}).then(function(r){AUD[b.id]=r.audio;try{localStorage.setItem('defteram_aud',JSON.stringify(AUD))}catch(e){}toast(T('Audio YouTube enregistré ✓','YouTube audio saved ✓','تم حفظ صوت يوتيوب ✓'));audioBar(b)},
+   function(e){ys.disabled=false;st.textContent='⚠️ '+(e&&e.code==='bad_url'?T('Ce lien YouTube n’est pas reconnu.','This YouTube link is not recognised.','لم يُتعرّف على هذا الرابط.'):e&&e.code==='not_admin'?T('Réservé à l’administrateur.','Admin only.','للإدارة فقط.'):T('Échec, réessaie.','Failed, try again.','فشل، أعد المحاولة.'))})};
+  box.appendChild(yb);
   var st=gel('div','audst');box.appendChild(st);
   var pv=gel('div','');box.appendChild(pv);
   box.appendChild(gel('p','note',T('Fichiers acceptés : MP3, M4A, AAC, OGG, OPUS (vocal WhatsApp), WAV · 15 Mo maximum (environ 30 minutes enregistrées ici).','Accepted files: MP3, M4A, AAC, OGG, OPUS (WhatsApp voice), WAV · 15 MB max (about 30 minutes recorded here).','الملفات المقبولة: MP3 وM4A وAAC وOGG وOPUS وWAV · 15 ميغابايت كحد أقصى.')));

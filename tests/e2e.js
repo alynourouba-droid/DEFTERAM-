@@ -477,6 +477,21 @@ function mockSupabase(state){
     ok(await pa.isVisible('#aud .audbtn') && /Pas encore d’audio/.test(await pa.textContent('#aud')), 'administrateur : outil aussi sur les poèmes sans audio');
     await pa.goto(BASE+'#/t/p2'); await pa.waitForTimeout(700); await pa.click('#aud .audbtn'); pa.once('dialog',d=>d.accept()); await pa.click('#aud .audm .btn.danger'); await pa.waitForTimeout(1200);
     ok(!(REDIS['defteram:audios']||{}).p2 && !REDIS['defteram:auc:'+rec.id+':0'], 'audio supprimé (et ses morceaux)');
+    // Lien YouTube comme audio d'un poème
+    await pa.route('**/www.youtube.com/iframe_api',r=>r.fulfill({contentType:'text/javascript',body:'window.YT={PlayerState:{PLAYING:1,PAUSED:2,ENDED:0},Player:function(el,o){this.getDuration=function(){return 100};this.getCurrentTime=function(){return 0};setTimeout(function(){o.events.onReady()},50)}};setTimeout(function(){onYouTubeIframeAPIReady()},10)'}));
+    await pa.goto(BASE+'#/t/p2'); await pa.waitForTimeout(700); await pa.click('#aud .audbtn'); await pa.waitForTimeout(200);
+    await pa.fill('#aud .ytbox input','https://youtu.be/dQw4w9WgXcQ?si=abc'); await pa.click('#aud .ytbox .btn'); await pa.waitForTimeout(1200);
+    const yr=JSON.parse((REDIS['defteram:audios']||{}).p2||'null');
+    ok(yr && yr.yt==='dQw4w9WgXcQ' && !yr.id, 'lien YouTube enregistré comme audio du poème', yr);
+    ok(await pa.isVisible('#aud .ytaud') && /0:00 \/ 1:40/.test(await pa.textContent('#aud .tm')), 'lecteur YouTube prêt dans le poème');
+    const yl=await pv.evaluate(()=>fetch('api/audio?a=list').then(r=>r.json()));
+    ok(yl.map.p2 && yl.map.p2.yt==='dQw4w9WgXcQ', 'liste publique : audio YouTube', yl.map.p2);
+    const ys=await pa.evaluate(()=>Promise.all(['https://www.youtube.com/shorts/dQw4w9WgXcQ','https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=5','https://evil.com/watch?v=dQw4w9WgXcQ','https://youtu.be/abc'].map(u=>fetch('api/audio?a=ytset',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+AUTH.s.tk},body:JSON.stringify({item:'p2',url:u})}).then(r=>r.status))));
+    ok(ys.join()==='200,200,400,400', 'liens YouTube : shorts et mobile acceptés, autres sites refusés', ys);
+    const yd=await pv.evaluate(()=>fetch('api/audio?a=ytset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"item":"p2","url":"https://youtu.be/dQw4w9WgXcQ"}'}).then(r=>r.status));
+    ok(yd===403, 'visiteur : ne peut pas mettre un lien YouTube');
+    await pa.goto(BASE+'#/t/p2'); await pa.waitForTimeout(700); await pa.click('#aud .audbtn'); pa.once('dialog',d=>d.accept()); await pa.click('#aud .audm .btn.danger'); await pa.waitForTimeout(1000);
+    ok(!(REDIS['defteram:audios']||{}).p2, 'audio YouTube supprimé');
     // Leçons d'arabe : voix de l'administrateur + mots pulaar
     await pa.evaluate(()=>{ADM.tab='ar';ADM.al='doigts';admin()}); await pa.waitForTimeout(500);
     ok((await pa.$$('#adm .alad')).length===6, 'admin arabe : 6 mots de la leçon des doigts');
