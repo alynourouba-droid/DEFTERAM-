@@ -966,8 +966,12 @@ function mockSupabase(state){
   console.log('\n12a. Xam sa diine ~ Anndu diine maa');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'xam'});
     await p.goto(BASE); await p.waitForTimeout(900);
-    ok(await p.isVisible('.lbs-xs'), 'accueil : carte « Xam sa diine »');
-    await p.click('.lbs-xs'); await p.waitForTimeout(400);
+    ok(!(await p.$('#home .lbn-sm .xs-card')), 'accueil : plus de carte « Xam sa diine » dans la bibliothèque');
+    await p.evaluate(()=>{DN.on=true;dnPage()}); await p.waitForTimeout(400);
+    ok(await p.isVisible('#dn .xs-card'), 'Diine e Needi : carte « Xam sa diine »');
+    await p.evaluate(()=>dnSpace('f')); await p.waitForTimeout(500); ok(await p.isVisible('#dn .dn-f ~ .xs-card, #dn .xs-card'), 'espace des femmes : carte « Xam sa diine »');
+    await p.evaluate(()=>dnSpace('h')); await p.waitForTimeout(500); ok(await p.isVisible('#dn .xs-card'), 'espace des hommes : carte « Xam sa diine »');
+    await p.click('#dn .xs-card'); await p.waitForTimeout(400);
     ok((await p.$$('.xsp')).length===14, '14 parties affichées');
     await p.evaluate(()=>{XS[0].ls=[{id:'l1',t:{fr:'Leçon A',wo:'Njàng A'},b:[{k:'f',t:{fr:'Farata'},it:[{fr:'un',wo:'benn'}]}],q:[{q:{fr:'Q ?',wo:'Laaj ?'},o:[{fr:'Oui',wo:'Waaw'},{fr:'Non'}],a:0}]},{id:'l2',t:{fr:'Leçon B'}}]});
     await p.click('.xsp[data-id=p1]'); await p.waitForTimeout(300); ok((await p.$$('.xsl')).length===2, 'partie : liste des leçons');

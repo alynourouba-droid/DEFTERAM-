@@ -940,7 +940,9 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .alC .op.ok{background:#06d6a0;color:#fff}.alC .op.no{background:#ef476f;color:#fff}.alC .op:disabled{opacity:.9}
 .alC .end .big{font-size:3rem}.alC .end .sc{font-size:1.5rem;font-weight:700;color:#ffd166;margin:6px 0}.alC .go{background:#ffd166;color:#3a1c71}
 .lbs.lbs-al{grid-column:1/-1}
-.lbs.lbs-xs{grid-column:1/-1}
+.xs-card{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:12px;border-radius:18px;border:1.5px solid #e2c071;color:#fff;font:inherit;text-align:start;cursor:pointer;background:radial-gradient(circle at 88% 15%,rgba(244,213,141,.3),transparent 55%),linear-gradient(140deg,#7a5310,#3d2a08);box-shadow:0 5px 12px rgba(0,0,0,.2)}
+.xs-ci{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.4rem;background:rgba(0,0,0,.25);border:1.5px solid #e2c071}
+.xs-ct{flex:1;min-width:0;display:flex;flex-direction:column}.xs-ct b{font:700 1.15rem/1.4 Amiri,serif;color:#f4d58d;text-align:start}.xs-ct strong{font-size:.9rem}.xs-ct small{opacity:.85;font-size:.72rem}
 .xs{padding-bottom:20px}.xsh{position:relative;overflow:hidden;border-radius:22px;padding:16px;margin-bottom:12px;color:#fff;background:radial-gradient(circle at 90% 10%,rgba(226,192,113,.35),transparent 55%),linear-gradient(150deg,#0f5a44,#073a2c);border:2px solid #e2c071}
 .xsh-ar{font:700 1.8rem/1.6 Amiri,serif;color:#f4d58d}.xsh-t{font-weight:800;font-size:1.2rem;line-height:1.3}.xsh-k,.xsh-s{opacity:.85;font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;margin:2px 0}
 .xsh-n{display:flex;gap:24px;margin-top:10px}.xsh-n b{display:block;font-size:1.2rem}.xsh-n small{opacity:.8;font-size:.72rem}
@@ -2174,10 +2176,6 @@ function libBanners(g){var B=[
  ab.innerHTML='<i class="lbs-ic">🖐️</i><span class="lbs-tx"><b class="ar" lang="ar" dir="rtl">تَعَلَّمِ الْعَرَبِيَّةَ</b><span></span><small></small></span>';
  ab.querySelector('.lbs-tx span').textContent=T('Apprendre l’arabe','Learn Arabic','تعلم العربية');ab.querySelector('small').textContent=ALS.length+' '+T('leçons','lessons','دروس');
  ab.onclick=arabPage;sm.appendChild(ab);
- var xb=document.createElement('button');xb.type='button';xb.className='lbs lbs-al lbs-xs';xb.style.setProperty('--c','#7a5310');
- xb.innerHTML='<i class="lbs-ic">🕌</i><span class="lbs-tx"><b class="ar" lang="ar" dir="rtl">اِعْرِفْ دِينَكَ</b><span>Xam sa diine ~ Anndu diine maa</span><small></small></span>';
- xb.querySelector('small').textContent=X5('Connais ta religion','Know your religion','اعرف دينك','Anndu diine maa','Xam sa diine')+' · '+XS.length+' '+X5('parties','parts','أجزاء','pecce','pàcc');
- xb.onclick=xsPage;sm.appendChild(xb);
  w.appendChild(sm);
  g.appendChild(w)}
 /* ===== Apprendre l'arabe : leçons illustrées (A apprendre · B récap · C quiz) ===== */
@@ -2301,6 +2299,8 @@ function xsK(P,L){return P.id+'_'+L.id}
 function xsDone(P){var d=xsSt().d;return P.ls.filter(function(L){return d[xsK(P,L)]}).length}
 function xsAll(){return XS.reduce(function(a,P){return a+P.ls.length},0)}
 function xsHead(box,top,title,sub,extra){var h=gel('div','xsh');if(top)h.appendChild(gel('div','xsh-k',top));var b=gel('div','xsh-t',title);h.appendChild(b);if(sub)h.appendChild(gel('div','xsh-s',sub));if(extra)h.appendChild(extra);box.appendChild(h);return h}
+function xsCard(w){var b=gel('button','xs-card');b.type='button';b.innerHTML='<i class="xs-ci">🕌</i><span class="xs-ct"><b class="ar" lang="ar" dir="rtl">اِعْرِفْ دِينَكَ</b><strong>Xam sa diine ~ Anndu diine maa</strong><small></small></span><span class="xsp-go">›</span>';
+ b.querySelector('small').textContent=X5('Connais ta religion','Know your religion','اعرف دينك','Anndu diine maa','Xam sa diine')+' · '+XS.length+' '+X5('parties','parts','أجزاء','pecce','pàcc');b.onclick=xsPage;w.appendChild(b);return b}
 function xsPage(){XSS.p=null;XSS.l=null;stopAudio();page(X5('Connais ta religion','Know your religion','اعرف دينك','Anndu diine maa','Xam sa diine'),'<div id="xs" class="xs"></div>');$('pg').dataset.k='xs';var w=$('xs');
  var h=gel('div','xsh');var a=gel('div','xsh-ar','اِعْرِفْ دِينَكَ');a.lang='ar';a.dir='rtl';h.appendChild(a);h.appendChild(gel('div','xsh-t','Xam sa diine ~ Anndu diine maa'));
  var dn=XS.reduce(function(s,P){return s+xsDone(P)},0);
@@ -4126,7 +4126,7 @@ function dnPick(s,c,g){var j=DN.me||{};
  DN.pick={c:c,g:g};var f=document.querySelector('#dn .dn-reg');if(!f)return;[].forEach.call(f.querySelectorAll('.dnr-opt'),function(b){if(b.dataset.c===c||b.dataset.g===g)b.click()});f.scrollIntoView({behavior:'smooth',block:'start'})}
 function dnHomeBlock(w){var g=gel('div','dn-cards');[['f','🧕',T('Pour les femmes','For women','للنساء'),'لِلنِّسَاءِ','Debbo · Jigéen'],['h','🧔',T('Pour les hommes','For men','للرجال'),'لِلرِّجَالِ','Gorko · Góor']].forEach(function(x){
   var b=gel('button','dn-card dn-'+x[0]);b.type='button';b.innerHTML='<span class="e"></span><b class="ar" lang="ar" dir="rtl"></b><strong></strong><small></small>';b.querySelector('.e').textContent=x[1];b.querySelector('b').textContent=x[3];b.querySelector('strong').textContent=x[2];b.querySelector('small').textContent=x[4];
-  b.onclick=function(){DN.tab=0;dnSpace(x[0])};g.appendChild(b)});w.appendChild(g);
+  b.onclick=function(){DN.tab=0;dnSpace(x[0])};g.appendChild(b)});w.appendChild(g);xsCard(w);
  w.appendChild(gel('p','dn-mal','💡 '+T('Selon l’école malikite, avec les ouvrages de sciences islamiques (Ibn Âshir, Akhdari…). En cas de doute, demandez à un imam.','According to the Maliki school (Ibn Ashir, Akhdari…). If in doubt, ask an imam.','على المذهب المالكي (ابن عاشر، الأخضري…). عند الشك اسأل إماما.')))}
 function dnLessons(s){DN.tab=2;dnSpace(s)}
 function dnLesBox(w,s){function row(x,i){var b=gel('button','dn-les');b.type='button';b.innerHTML='<i></i><span><b></b><small></small></span>';b.querySelector('i').textContent=x[1];b.querySelector('b').textContent=x[2];b.querySelector('small').textContent=x[3];b.onclick=function(){dnLesson(s,i)};return b}
@@ -4202,7 +4202,7 @@ function dnSpace(s){dnStop();page(s==='f'?'🧕 '+T('Pour les femmes','For women
 function dnLeaveBtn(w){var b=gel('button','btn danger wide','🗑️ '+T('Supprimer mon inscription et mes données','Delete my registration and data','حذف تسجيلي وبياناتي'));b.style.marginTop='14px';
  b.onclick=function(){if(!confirm(T('Supprimer ton inscription, tes informations et tes conversations ?','Delete your registration, information and conversations?','حذف تسجيلك وبياناتك ومحادثاتك؟')))return;apiDn('leave',{body:{}}).then(function(){toast('✓');dnPage()},function(e){toast(dnErr(e))})};w.appendChild(b)}
 function dnSteps(w,k,s){var d=gel('div','dnr-steps dnr-s'+s);[['👤',T('Compte','Account','الحساب')],['📝',T('Formulaire','Form','الاستمارة')],['⏳',T('Validation','Approval','الموافقة')],['💬',T('Accès','Access','الدخول')]].forEach(function(x,i){var e=gel('div','dnr-st'+(i<k?' done':i===k?' cur':''));e.appendChild(gel('i','',i<k?'✓':x[0]));e.appendChild(gel('small','',x[1]));d.appendChild(e)});w.appendChild(d)}
-function dnHead(w,s,sub){var F=s==='f';var h=gel('div','dnr-hero dn-'+s);h.appendChild(gel('span','dnr-em',F?'🧕':'🧔'));var t=gel('div','dnr-ht');var a=gel('b','ar',F?'لِلنِّسَاءِ':'لِلرِّجَالِ');a.lang='ar';a.dir='rtl';t.appendChild(a);t.appendChild(gel('strong','',F?T('Espace des femmes','Women’s space','فضاء النساء'):T('Espace des hommes','Men’s space','فضاء الرجال')));if(sub)t.appendChild(gel('small','',sub));h.appendChild(t);w.appendChild(h);return h}
+function dnHead(w,s,sub){var F=s==='f';var h=gel('div','dnr-hero dn-'+s);h.appendChild(gel('span','dnr-em',F?'🧕':'🧔'));var t=gel('div','dnr-ht');var a=gel('b','ar',F?'لِلنِّسَاءِ':'لِلرِّجَالِ');a.lang='ar';a.dir='rtl';t.appendChild(a);t.appendChild(gel('strong','',F?T('Espace des femmes','Women’s space','فضاء النساء'):T('Espace des hommes','Men’s space','فضاء الرجال')));if(sub)t.appendChild(gel('small','',sub));h.appendChild(t);w.appendChild(h);xsCard(w);return h}
 function dnRegister(w,s,mode){var F=s==='f';
  if(mode!=='admin'){dnSteps(w,AUTH.s?1:0,s);
   var gv=gel('div','dnr-gets');gv.appendChild(gel('b','',T('Après ton inscription, tu auras :','After registering you will get:','بعد التسجيل ستحصل على:')));var gg=gel('div','dnr-gg');
