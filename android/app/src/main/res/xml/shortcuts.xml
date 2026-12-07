@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="calendrier"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_cal"
+        android:shortcutShortLabel="@string/sc_cal_short"
+        android:shortcutLongLabel="@string/sc_cal_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.defteram.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://defteram.vercel.app/?src=app#/p/calendrier" />
+    </shortcut>
+</shortcuts>

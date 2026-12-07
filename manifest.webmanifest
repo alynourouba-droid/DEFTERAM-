@@ -44,6 +44,19 @@
  "dir": "auto",
  "shortcuts": [
   {
+   "name": "Mon calendrier",
+   "short_name": "Calendrier",
+   "description": "Ouvrir directement mon calendrier",
+   "url": "./#/p/calendrier",
+   "icons": [
+    {
+     "src": "icons/sc-cal.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
    "name": "Al Mushaf",
    "short_name": "Mushaf",
    "url": "./#/c/quran",

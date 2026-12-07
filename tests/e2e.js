@@ -1032,6 +1032,12 @@ function mockSupabase(state){
     ok(await p.isVisible('.hd-g'), 'rechargement : calendrier toujours affiché');
     await p.evaluate(()=>{lang='wo';setLang();render()}); await p.waitForTimeout(400);
     ok(/Sama mbaax/.test(await p.textContent('#pg')), 'changement de langue : calendrier en wolof');
+    await p.evaluate(()=>{lang='fr';setLang();render()}); await p.waitForTimeout(300);
+    ok(await p.isVisible('.hd-fast .xs-sw'), 'option « ouvrir directement sur mon calendrier »');
+    await p.click('.hd-fast .xs-sw'); await p.goto(BASE); await p.waitForTimeout(900);
+    ok((await p.evaluate(()=>location.hash))==='#/p/calendrier' && await p.isVisible('.hd-hero'), 'démarrage direct sur le calendrier');
+    await p.goto(BASE+'#/zikr'); await p.waitForTimeout(600); ok((await p.evaluate(()=>location.hash))==='#/zikr', 'un autre lien direct reste respecté');
+    const mf=await (await fetch(BASE+'manifest.webmanifest')).json(); ok(mf.shortcuts[0].url==='./#/p/calendrier', 'raccourci écran d’accueil « Mon calendrier » dans le manifest');
     await ctx.close(); }
 
   console.log('\n12b. Écran de bienvenue');

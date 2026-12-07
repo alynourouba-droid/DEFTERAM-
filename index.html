@@ -955,7 +955,7 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .hd-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.8rem;margin-top:10px}.hd-g b{color:#999;font-size:.66rem}.hd-g i{font-style:normal;padding:7px 0;border-radius:10px}
 .hd-g .r{background:#c2185b;color:#fff;font-weight:800}.hd-g .x{background:#f8bbd0;color:#7a0f3d;font-weight:700}.hd-g .n{background:#7b1fa2;color:#fff;font-weight:800}.hd-g .p{background:#fce4ec;color:#c2185b;border:1.5px dashed #c2185b}.hd-g .t{outline:2px solid #0f5a44;outline-offset:1px}
 .hd-lg{display:flex;flex-wrap:wrap;gap:10px;font-size:.68rem;margin-top:10px}.hd-lg span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}.hd-lg .hd-lr:before{background:#c2185b}.hd-lg .hd-lx:before{background:#f8bbd0}.hd-lg .hd-ln:before{background:#7b1fa2}.hd-lg .hd-lp:before{background:#fce4ec;border:1px dashed #c2185b}
-.hd-priv{display:block;margin-top:8px;color:#888;font-size:.7rem}.hd-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f3dce6;font-size:.86rem}.hd-row:last-child{border:0}
+.hd-fast .hd-row span{font-size:.84rem;padding-inline-end:8px}.hd-hint{display:block;margin-top:10px;padding:8px 10px;border-radius:12px;background:#fdf0f5;color:#6b4a5a;font-size:.76rem;line-height:1.4}.hd-priv{display:block;margin-top:8px;color:#888;font-size:.7rem}.hd-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f3dce6;font-size:.86rem}.hd-row:last-child{border:0}
 .hd-q{display:flex;align-items:center;gap:8px}.hd-q input{width:56px;font:inherit;border:1.5px solid #e9b8cf;border-radius:10px;padding:4px 6px;text-align:center}.hd-del{border:0;background:none;font-size:1rem;cursor:pointer;margin-inline-start:6px}
 .hd-tip{background:#fff7e6;border-color:#ecc58a}.hd-tip ul{margin:6px 0 0;padding-inline-start:20px;font-size:.86rem}.hd-tip li{margin:4px 0}
 .xs{padding-bottom:20px}
@@ -2351,6 +2351,7 @@ function hdNow(s){var t=hdToday(),op=s.h.filter(function(x){return !x.e}),cur=op
  var lastE=s.h.filter(function(x){return x.e}).map(function(x){return x.e}).sort().pop();return {on:false,pure:lastE?hdDiff(lastE,t):null}}
 function hdCard(w){var b=gel('button','hd-card');b.type='button';b.innerHTML='<i>🌸</i><span><b></b><small></small></span><em>›</em>';b.querySelector('b').textContent=X5('Mon calendrier','My calendar','تقويمي','Kalandiye am','Sama arminaat');
  var s=hdGet(),n=hdNow(s);b.querySelector('small').textContent=n.on?(X5('Jour ','Day ','اليوم ','Ñalnde ','Bés ')+n.d+' · '+(n.cur.k==='n'?'nifâs':X5('règles','period','الحيض','mbiraaɗe','ay mbaax'))):X5('Règles, nifâs, prévisions, jeûnes à rattraper · privé 🔒','Periods, nifas, predictions, fasts to make up · private 🔒','الحيض والنفاس والتوقعات وقضاء الصوم · خاص 🔒','Mbiraaɗe, nifaas, koorɗe njoƴƴitaaɗe · sirlu 🔒','Ay mbaax, nifaas, koor yu ñuy fey · sutura 🔒');b.onclick=hdPage;w.appendChild(b);return b}
+function hdStartOn(){try{return localStorage.getItem('defteram_hdstart')==='1'}catch(e){return false}}
 function hdPage(){page('🌸 '+X5('Mon calendrier','My calendar','تقويمي','Kalandiye am','Sama arminaat'),'<div id="hd" class="hd"></div>');$('pg').dataset.k='hd';$('pgB').onclick=bk(function(){dnSpace('f')});hdDraw()}
 function hdDraw(){var w=$('hd');if(!w)return;w.innerHTML='';var s=hdGet(),n=hdNow(s),st=hdStats(s),t=hdToday();
  var J=function(x){return x+' '+X5(x>1?'jours':'jour',x>1?'days':'day','يوم','ñalɗi','fan')};
@@ -2397,6 +2398,15 @@ function hdDraw(){var w=$('hd');if(!w)return;w.innerHTML='';var s=hdGet(),n=hdNo
   X5('Les jeûnes manqués se rattrapent, les prières non.','Missed fasts are made up, prayers are not.','يقضى الصوم ولا تقضى الصلاة.','Koorka feccitete, juulde feccitetaake.','Koor dañu koy fey, julli du fey.'),
   X5('Règles : au plus 15 jours · Nifâs : au plus 60 jours · Pureté : au moins 15 jours.','Period: at most 15 days · Nifas: at most 60 · Purity: at least 15 days.','أكثر الحيض ١٥ يوما · أكثر النفاس ٦٠ · أقل الطهر ١٥.','Mbiraaɗe ɓurataa 15 · Nifaas ɓurataa 60 · Laaɓal famɗataa 15.','Mbaax du weesu 15 · Nifaas du weesu 60 · Set du yees 15.'),
   X5('En cas de doute, demande à ton enseignante dans le privé.','If in doubt, ask your teacher in private.','عند الشك اسألي معلمتك في الخاص.','So a sikkii, ɗaɓɓito jannginoowo maa.','Su la sikk jàppee, laajal sa jàngalekat.')].forEach(function(x){u.appendChild(gel('li','',x))});tip.appendChild(u);w.appendChild(tip);
+ // 4b. ouvrir plus vite (raccourci écran d'accueil + démarrage direct)
+ var qk=gel('div','hd-box hd-fast');qk.appendChild(gel('b','','📲 '+X5('Ouvrir mon calendrier plus vite','Open my calendar faster','افتحي تقويمي بسرعة','Udditu kalandiye am law','Ubbi sama arminaat gaaw')));
+ var fr=gel('div','hd-row');fr.appendChild(gel('span','',X5('Ouvrir DEFTERAM directement sur mon calendrier','Open DEFTERAM straight on my calendar','افتحي التطبيق مباشرة على تقويمي','Udditu DEFTERAM e kalandiye am tigi','Ubbi DEFTERAM ci sama arminaat rekk')));
+ var sw=gel('button','xs-sw'+(hdStartOn()?' on':''));sw.type='button';sw.setAttribute('role','switch');sw.setAttribute('aria-checked',hdStartOn()?'true':'false');sw.setAttribute('aria-label',X5('Démarrage direct','Direct start','بدء مباشر','Fuɗɗorde tigi','Tàmbali ci kaw'));
+ sw.onclick=function(){var on=!hdStartOn();try{localStorage.setItem('defteram_hdstart',on?'1':'0')}catch(e){}sw.classList.toggle('on',on);sw.setAttribute('aria-checked',on?'true':'false');toast(on?'✅ '+X5('DEFTERAM s’ouvrira sur ton calendrier.','DEFTERAM will open on your calendar.','سيفتح التطبيق على تقويمك.','DEFTERAM maa uddoto e kalandiye maa.','DEFTERAM dina ubbiku ci sa arminaat.'):X5('Démarrage normal.','Normal start.','بدء عادي.','Fuɗɗorde ndee.','Tàmbali ni mu daan.'))};
+ fr.appendChild(sw);qk.appendChild(fr);
+ qk.appendChild(gel('small','hd-hint','🤖 Android : '+X5('appui long sur l’icône DEFTERAM → garde le doigt sur « Mon calendrier » et pose-le sur ton écran d’accueil. Une icône 🌸 l’ouvrira directement.','long-press the DEFTERAM icon → hold “Mon calendrier” and drop it on your home screen. A 🌸 icon will open it directly.','اضغطي مطولاً على أيقونة DEFTERAM ← اسحبي «تقويمي» إلى الشاشة الرئيسية.','ñoƴƴu icon DEFTERAM ndee → jogo « Mon calendrier » waɗaa ɗum e yaajeende maa.','bësal lu yàgg ci icon DEFTERAM → téye « Mon calendrier » te teg ko ci sa écran.')));
+ qk.appendChild(gel('small','hd-hint','🍏 iPhone : '+X5('active l’interrupteur ci-dessus.','turn on the switch above.','فعّلي الزر أعلاه.','huutoro butoŋ ngoo dow.','taal bouton bi ci kaw.')));
+ w.appendChild(qk);
  // 5. historique
  var hi2=gel('div','hd-box');hi2.appendChild(gel('b','','📜 '+X5('Mon historique','My history','سجلي','Daartol am','Sama jaar-jaar')));
  if(!s.h.length)hi2.appendChild(gel('p','note',X5('Rien encore.','Nothing yet.','لا شيء بعد.','Hay huunde.','Dara.')));
@@ -4853,7 +4863,7 @@ function guideEditor(box,x){
 
 /* ===== Écran de bienvenue animé : complet à la 1re visite, court (une fois par jour) ensuite ===== */
 function welcome(){
- var h=location.hash;if(h&&h!=='#/'&&h!=='#')return;
+ var h=location.hash;if(h&&h!=='#/'&&h!=='#')return;if(hdStartOn())return;
  var today=new Date().toDateString(),seen=load('defteram_welcome');if(seen===today)return;
  var first=!seen;save('defteram_welcome',today);
  var name=(AUTH&&AUTH.s&&AUTH.s.user&&AUTH.s.user.name)||prof.name||'';
@@ -4883,7 +4893,7 @@ loadAud(function(){refreshAudBar();if(view==='pg'&&$('pg').dataset.k==='al2'&&AL
 loadTr();applyEdits();loadEdits(function(){if(view==='reader'&&cur&&(cur.bayts||isJv(cur)))reopenKeep()});
 requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('ready')})});
 // Lien direct (#/…) : exécuté quand toute la page est lue (le lecteur du Mushaf est défini plus bas).
-document.addEventListener('DOMContentLoaded',function(){var h=location.hash;try{history.replaceState({d:0},'')}catch(e){}if(h&&h!=='#/'&&h!=='#'){RT.restoring=true;try{goRoute(h)}finally{setTimeout(function(){RT.restoring=false},0)}}});
+document.addEventListener('DOMContentLoaded',function(){var h=location.hash;if((!h||h==='#/'||h==='#')&&hdStartOn()&&!/[?&]nocal/.test(location.search)){h='#/p/calendrier';try{history.replaceState(null,'',h)}catch(e){}}try{history.replaceState({d:0},'')}catch(e){}if(h&&h!=='#/'&&h!=='#'){RT.restoring=true;try{goRoute(h)}finally{setTimeout(function(){RT.restoring=false},0)}}});
 </script>
 <script>
 // Mushaf : une image par page (m/p/001.webp … 604.webp), ~45 Ko chacune.
