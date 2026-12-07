@@ -492,6 +492,17 @@ function mockSupabase(state){
     ok(yd===403, 'visiteur : ne peut pas mettre un lien YouTube');
     await pa.goto(BASE+'#/t/p2'); await pa.waitForTimeout(700); await pa.click('#aud .audbtn'); pa.once('dialog',d=>d.accept()); await pa.click('#aud .audm .btn.danger'); await pa.waitForTimeout(1000);
     ok(!(REDIS['defteram:audios']||{}).p2, 'audio YouTube supprimé');
+    // Gros fichier (Vercel Blob, dossier audios/) + lecture en arrière-plan (écran verrouillé)
+    await pa.route('**/abc.public.blob.vercel-storage.com/**',r=>r.fulfill({contentType:'audio/mpeg',body:Buffer.alloc(200)}));
+    const bs=await pa.evaluate(()=>Promise.all(['https://abc.public.blob.vercel-storage.com/audios/p2-Xy12.mp3','https://evil.com/audios/x.mp3','https://abc.public.blob.vercel-storage.com/maqama/x.mp3'].map(u=>fetch('api/audio?a=blobset',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+AUTH.s.tk},body:JSON.stringify({item:'p2',url:u,size:52000000,mime:'audio/mpeg',title:'Récitation longue'})}).then(r=>r.status))));
+    ok(bs.join()==='200,400,400', 'gros fichier : lien Blob du dossier audios/ accepté, autres refusés', bs);
+    const bd=await pv.evaluate(()=>fetch('api/audio?a=blobset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"item":"p2","url":"https://abc.public.blob.vercel-storage.com/audios/a.mp3"}'}).then(r=>r.status));
+    ok(bd===403, 'visiteur : ne peut pas enregistrer un gros fichier');
+    await pa.evaluate(()=>new Promise(ok=>loadAud(ok))); await pa.goto(BASE+'#/t/p2'); await pa.waitForTimeout(900);
+    const ms=await pa.evaluate(()=>[curAud&&curAud.src,navigator.mediaSession&&navigator.mediaSession.metadata&&navigator.mediaSession.metadata.title,navigator.mediaSession&&navigator.mediaSession.metadata&&navigator.mediaSession.metadata.artist,document.querySelector('#aud .at').textContent]);
+    ok(ms[0]==='https://abc.public.blob.vercel-storage.com/audios/p2-Xy12.mp3' && ms[1] && ms[2]==='Récitation longue' && ms[3]==='Récitation longue', 'lecteur : gros fichier + titre sur l’écran verrouillé', ms);
+    await pa.click('#aud .audbtn'); pa.once('dialog',d=>d.accept()); await pa.click('#aud .audm .btn.danger'); await pa.waitForTimeout(1000);
+    ok(!(REDIS['defteram:audios']||{}).p2, 'gros fichier : audio supprimé');
     // Leçons d'arabe : voix de l'administrateur + mots pulaar
     await pa.evaluate(()=>{ADM.tab='ar';ADM.al='doigts';admin()}); await pa.waitForTimeout(500);
     ok((await pa.$$('#adm .alad')).length===6, 'admin arabe : 6 mots de la leçon des doigts');

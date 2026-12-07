@@ -2562,7 +2562,7 @@ function apiAu(a,body){var h={'Content-Type':'application/json'};if(AUTH.s&&AUTH
  return fetch('api/audio?a='+a,{method:'POST',headers:h,body:JSON.stringify(body||{}),cache:'no-store'}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){var er=new Error((j&&j.error)||('HTTP '+r.status));er.code=(j&&j.error)||String(r.status);throw er}return j})})}
 function refreshAudBar(){if(view==='reader'&&cur&&!(curAud&&!curAud.paused))audioBar(cur)}
 function audioBar(b){
- stopAudio();var ov=AUD[b.id],src=ov?(ov.yt?'yt':'api/audio?a=get&id='+encodeURIComponent(ov.id)):b.audio;
+ stopAudio();var ov=AUD[b.id],src=ov?(ov.yt?'yt':ov.url?ov.url:'api/audio?a=get&id='+encodeURIComponent(ov.id)):b.audio;
  if(!b.aud&&!src&&!AUTH.admin)return;
  var wrap=document.createElement('div');wrap.id='aud';
  var d=document.createElement('div');d.className='aud';wrap.appendChild(d);
@@ -2579,7 +2579,7 @@ function audioBar(b){
  if(!src){tt.textContent=AUTH.admin&&!b.aud?T('Pas encore d’audio pour ce texte','No audio for this text yet','لا يوجد صوت بعد'):T('Audio bientôt disponible','Audio coming soon','الصوت قريبًا');pb.disabled=true;lp.disabled=true;rg.disabled=true;return}
  tt.textContent=(ov&&ov.title)||b.audioTitle||T('Écouter','Listen','استمع');
  if(ov&&ov.yt){ytAudio(ov.yt,wrap,pb,rg,tm,lp);return}
- var a=new Audio(src);a.preload='metadata';curAud=a;
+ var a=new Audio(src);a.preload='metadata';curAud=a;mediaSess(a,b,(ov&&ov.title)||b.audioTitle||'');
  pb.onclick=function(){if(a.paused){a.play().catch(function(){toast(T('Lecture impossible pour le moment.','Cannot play right now.','تعذّر التشغيل الآن.'))})}else a.pause()};
  a.onplay=function(){pb.textContent='⏸'};a.onpause=function(){pb.textContent='▶'};
  a.onended=function(){pb.textContent='▶';rg.value=0};
@@ -2588,6 +2588,17 @@ function audioBar(b){
  rg.oninput=function(){if(a.duration&&isFinite(a.duration))a.currentTime=rg.value/1000*a.duration};
  lp.onclick=function(){a.loop=!a.loop;lp.classList.toggle('on',a.loop)};
 }
+// Lecture en arrière-plan : titre, image et boutons sur l'écran verrouillé et dans les notifications (Android, iPhone)
+function mediaSess(a,b,sub){var ms=navigator.mediaSession;if(!ms||!window.MediaMetadata)return;
+ try{ms.metadata=new MediaMetadata({title:nm(b)||'DEFTERAM',artist:sub||'DEFTERAM',album:'DEFTERAM',artwork:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png'},{src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}
+ function on(k,f){try{ms.setActionHandler(k,f)}catch(e){}}
+ function pos(){try{if(a.duration&&isFinite(a.duration)&&ms.setPositionState)ms.setPositionState({duration:a.duration,playbackRate:a.playbackRate||1,position:Math.min(a.currentTime,a.duration)})}catch(e){}}
+ on('play',function(){a.play().catch(function(){})});on('pause',function(){a.pause()});on('stop',function(){a.pause()});
+ on('seekbackward',function(d){a.currentTime=Math.max(0,a.currentTime-((d&&d.seekOffset)||10));pos()});
+ on('seekforward',function(d){a.currentTime=Math.min(a.duration||0,a.currentTime+((d&&d.seekOffset)||10));pos()});
+ on('seekto',function(d){if(d&&d.seekTime!=null){a.currentTime=d.seekTime;pos()}});
+ on('previoustrack',null);on('nexttrack',null);
+ a.addEventListener('play',function(){ms.playbackState='playing';pos()});a.addEventListener('pause',function(){ms.playbackState='paused';pos()});a.addEventListener('loadedmetadata',pos);a.addEventListener('seeked',pos)}
 // Audio venant d'un lien YouTube : petite fenêtre YouTube visible (règles de YouTube) + nos boutons ▶ ⏸, barre et 🔁
 var YTP=null;
 function ytApi(){return YTP||(YTP=new Promise(function(ok,no){if(window.YT&&YT.Player)return ok(YT);var prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(prev)try{prev()}catch(e){}ok(YT)};var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=function(){YTP=null;no()};document.head.appendChild(s)}))}
@@ -2625,7 +2636,7 @@ function audAdmin(b,wrap,has){
   box.appendChild(yb);
   var st=gel('div','audst');box.appendChild(st);
   var pv=gel('div','');box.appendChild(pv);
-  box.appendChild(gel('p','note',T('Fichiers acceptés : MP3, M4A, AAC, OGG, OPUS (vocal WhatsApp), WAV · 15 Mo maximum (environ 30 minutes enregistrées ici).','Accepted files: MP3, M4A, AAC, OGG, OPUS (WhatsApp voice), WAV · 15 MB max (about 30 minutes recorded here).','الملفات المقبولة: MP3 وM4A وAAC وOGG وOPUS وWAV · 15 ميغابايت كحد أقصى.')));
+  box.appendChild(gel('p','note',T('Fichiers acceptés : MP3, M4A, AAC, OGG, OPUS (vocal WhatsApp), WAV · jusqu’à 100 Mo (plusieurs heures). Le son continue quand on quitte l’application ou que l’écran s’éteint.','Accepted files: MP3, M4A, AAC, OGG, OPUS (WhatsApp voice), WAV · up to 100 MB (several hours). Sound keeps playing when leaving the app or with the screen off.','الملفات المقبولة: MP3 وM4A وAAC وOGG وOPUS وWAV · حتى 100 ميغابايت. يستمر الصوت عند الخروج من التطبيق.')));
   if(AUD[b.id]){var del=gel('button','btn danger wide','🗑️ '+T('Supprimer l’audio de ce texte','Delete this text’s audio','حذف صوت هذا النص'));del.onclick=function(){if(!confirm(T('Supprimer cet audio ?','Delete this audio?','حذف هذا الصوت؟')))return;del.disabled=true;
    apiAu('del',{item:b.id}).then(function(){delete AUD[b.id];try{localStorage.setItem('defteram_aud',JSON.stringify(AUD))}catch(e){}toast(T('Audio supprimé','Audio deleted','تم حذف الصوت'));audioBar(b)},function(e){del.disabled=false;toast('Erreur : '+e.code)})};box.appendChild(del)}
   var blob=null,rec=null,tick=null,t0=0;
@@ -2633,7 +2644,7 @@ function audAdmin(b,wrap,has){
    pv.appendChild(gel('p','note',label+' · '+(bl.size/1048576).toFixed(1)+' Mo'));
    var sv=gel('button','btn fill wide','💾 '+T('Enregistrer cet audio sur le texte','Save this audio on the text','احفظ هذا الصوت'));sv.onclick=function(){upload(sv)};pv.appendChild(sv)}
   fb.onclick=function(){fi.click()};
-  fi.onchange=function(){var f=fi.files&&fi.files[0];if(!f)return;if(f.size>15*1048576){st.textContent='⚠️ '+T('Fichier trop lourd (15 Mo maximum).','File too large (15 MB max).','الملف كبير جدا (15 ميغابايت كحد أقصى).');return}st.textContent='';ready(f,'📁 '+f.name)};
+  fi.onchange=function(){var f=fi.files&&fi.files[0];if(!f)return;if(f.size>100*1048576){st.textContent='⚠️ '+T('Fichier trop lourd (100 Mo maximum).','File too large (100 MB max).','الملف كبير جدا (100 ميغابايت كحد أقصى).');return}st.textContent='';ready(f,'📁 '+f.name)};
   rb.onclick=function(){
    if(rec){if(rec.state!=='inactive')rec.stop();return}
    if(!navigator.mediaDevices||!window.MediaRecorder){st.textContent=T('Ce navigateur ne permet pas d’enregistrer : choisis un fichier.','This browser cannot record: choose a file.','هذا المتصفح لا يدعم التسجيل: اختر ملفا.');return}
@@ -2652,6 +2663,11 @@ function audAdmin(b,wrap,has){
   function readPart(bl){return bl.arrayBuffer?bl.arrayBuffer():new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsArrayBuffer(bl)})}
   function upload(sv){if(!blob)return;sv.disabled=true;rb.disabled=fb.disabled=true;var bar=gel('div','pb');var fill=gel('i');bar.appendChild(fill);pv.appendChild(bar);
    var fail=function(e){sv.disabled=false;rb.disabled=fb.disabled=false;st.textContent='⚠️ '+(e&&e.code==='not_admin'?T('Réservé à l’administrateur.','Admin only.','للإدارة فقط.'):e&&e.code==='too_large'?T('Fichier trop lourd (15 Mo maximum).','File too large (15 MB max).','الملف كبير جدا.'):T('Envoi interrompu. Vérifie ta connexion et réessaie.','Upload interrupted. Check your connection and try again.','انقطع الإرسال. أعد المحاولة.')+' ('+((e&&e.code)||'')+')')};
+   if(blob.size>14*1048576){var mt=mimeOf(blob);if(mt==='audio/mp3')mt='audio/mpeg';if(!/^audio\/(mpeg|mp4|aac|ogg|wav|x-m4a|webm)$/.test(mt)){fail({code:'big_format'});st.textContent='⚠️ '+T('Pour un fichier de plus de 14 Mo, utilise MP3, M4A, AAC, OGG ou WAV.','For files over 14 MB, use MP3, M4A, AAC, OGG or WAV.','للملفات الكبيرة استعمل MP3 أو M4A.');return}
+    var ext=({'audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/ogg':'ogg','audio/wav':'wav','audio/webm':'webm'})[mt];
+    blobLib().then(function(VB){return VB.upload('audios/'+b.id.replace(/[^A-Za-z0-9_-]/g,'')+'.'+ext,blob,{access:'public',contentType:mt,handleUploadUrl:'api/upload',clientPayload:AUTH.s.tk,multipart:true,onUploadProgress:function(e){var p=Math.round(e.percentage);fill.style.width=p+'%';st.textContent='⬆️ '+T('Envoi… ','Uploading… ','جارٍ الإرسال… ')+p+'%'}})})
+     .then(function(r){return apiAu('blobset',{item:b.id,url:r.url,size:blob.size,mime:mt,title:ti.value})})
+     .then(function(r){AUD[b.id]=r.audio;try{localStorage.setItem('defteram_aud',JSON.stringify(AUD))}catch(e){}toast(T('Audio enregistré ✓','Audio saved ✓','تم حفظ الصوت ✓'));audioBar(b)}).catch(fail);return}
    apiAu('begin',{item:b.id,mime:mimeOf(blob),size:blob.size,title:ti.value}).then(function(j){var i=0;
     function next(){if(i>=j.n)return apiAu('finish',{id:j.id,item:b.id}).then(function(r){AUD[b.id]=r.audio;try{localStorage.setItem('defteram_aud',JSON.stringify(AUD))}catch(e){}toast(T('Audio enregistré ✓','Audio saved ✓','تم حفظ الصوت ✓'));audioBar(b)});
      var part=blob.slice(i*j.chunk,(i+1)*j.chunk);return readPart(part).then(function(buf){var tries=0;function send(){return apiAu('chunk',{id:j.id,i:i,data:b64(buf)}).catch(function(e){if(++tries<3)return new Promise(function(ok){setTimeout(ok,1500)}).then(send);throw e})}return send()}).then(function(){i++;fill.style.width=Math.round(i/j.n*100)+'%';st.textContent='⬆️ '+T('Envoi… ','Uploading… ','جارٍ الإرسال… ')+Math.round(i/j.n*100)+'%';return next()})}

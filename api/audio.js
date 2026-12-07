@@ -7,6 +7,7 @@
 //   POST /api/audio?a=chunk  { id, i, data }             (base64, 700 Ko max par morceau)
 //   POST /api/audio?a=finish { id, item }                → l'audio remplace l'ancien
 //   POST /api/audio?a=del    { item }
+//   POST /api/audio?a=blobset { item, url, size, mime, title } (gros fichier déjà envoyé sur Vercel Blob, dossier audios/)
 //   POST /api/audio?a=ytset  { item, url, title }         (lien YouTube : le son se joue dans l'application)
 //   POST /api/audio?a=pulset { k, v }                    (mot pulaar d'une leçon d'arabe ; v vide = effacer)
 // Maqâmât (fichiers sur Vercel Blob) :
@@ -46,7 +47,7 @@ module.exports = async (req, res) => {
     if (a === 'list') {
       const [h, hp] = await redis(c, [['HGETALL', P + 'audios'], ['HGETALL', P + 'alpul']]);
       const map = {}, pul = {};
-      for (let i = 0; h && i < h.length; i += 2) { const v = parse(h[i + 1]); if (v) map[h[i]] = v.yt ? { yt: v.yt, title: v.title || '', t: v.t } : { id: v.id, title: v.title || '', size: v.size, m: v.m, t: v.t }; }
+      for (let i = 0; h && i < h.length; i += 2) { const v = parse(h[i + 1]); if (v) map[h[i]] = v.yt ? { yt: v.yt, title: v.title || '', t: v.t } : v.url ? { url: v.url, title: v.title || '', size: v.size, m: v.m, t: v.t } : { id: v.id, title: v.title || '', size: v.size, m: v.m, t: v.t }; }
       for (let i = 0; hp && i < hp.length; i += 2) pul[hp[i]] = hp[i + 1];
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -104,6 +105,19 @@ module.exports = async (req, res) => {
       if (!/^al-[a-z0-9]{1,15}-[a-z0-9]{1,15}$/.test(k)) return send(400, { error: 'bad_item' });
       await redis(c, [v ? ['HSET', P + 'alpul', k, v] : ['HDEL', P + 'alpul', k]]);
       return send(200, { ok: true });
+    }
+    if (a === 'blobset') {
+      if (!okItem) return send(400, { error: 'bad_item' });
+      const url = String(b.url || '');
+      if (!/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/audios\/[A-Za-z0-9._-]+$/.test(url)) return send(400, { error: 'bad_url' });
+      const title = String(b.title || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 120);
+      const mime = String(b.mime || 'audio/mpeg');
+      const v = { url, title, size: Math.max(0, Math.round(+b.size || 0)), m: MIME.test(mime) ? mime : 'audio/mpeg', t: Date.now() };
+      const [old] = await redis(c, [['HGET', P + 'audios', item]]);
+      const o = parse(old), cmds = [['HSET', P + 'audios', item, JSON.stringify(v)]];
+      if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
+      await redis(c, cmds);
+      return send(200, { ok: true, audio: v });
     }
     if (a === 'ytset') {
       if (!okItem) return send(400, { error: 'bad_item' });
