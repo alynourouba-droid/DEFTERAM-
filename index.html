@@ -2617,7 +2617,7 @@ function audAdmin(b,wrap,has){
   row.appendChild(rb);row.appendChild(fb);box.appendChild(row);box.appendChild(fi);
   var yb=gel('div','ytbox');yb.appendChild(gel('b','','🔗 '+T('Ou colle un lien YouTube','Or paste a YouTube link','أو الصق رابط يوتيوب')));
   var yi=gel('input');yi.type='url';yi.inputMode='url';yi.placeholder='https://youtu.be/…';yi.setAttribute('aria-label',T('Lien YouTube','YouTube link','رابط يوتيوب'));if(AUD[b.id]&&AUD[b.id].yt)yi.value='https://youtu.be/'+AUD[b.id].yt;yb.appendChild(yi);
-  var ys=gel('button','btn fill wide','✅ '+T('Utiliser ce lien YouTube','Use this YouTube link','استعمل رابط يوتيوب هذا'));yb.appendChild(ys);
+  var ys=gel('button','btn fill wide ytgo','✅ '+T('Utiliser ce lien YouTube','Use this YouTube link','استعمل رابط يوتيوب هذا'));yb.appendChild(ys);
   yb.appendChild(gel('p','note',T('Le son de la vidéo se joue dans DEFTERAM. La vidéo doit être publique ou « non répertoriée ».','The video’s sound plays inside DEFTERAM. The video must be public or unlisted.','يُشغَّل صوت الفيديو داخل التطبيق. يجب أن يكون الفيديو عامًا أو غير مدرج.')));
   ys.onclick=function(){var u=yi.value.trim();if(!/(youtu\.be\/|youtube\.com\/|^[A-Za-z0-9_-]{11}$)/i.test(u)){st.textContent='⚠️ '+T('Colle un lien YouTube (youtube.com/… ou youtu.be/…).','Paste a YouTube link (youtube.com/… or youtu.be/…).','الصق رابط يوتيوب.');return}ys.disabled=true;st.textContent='⏳';
    apiAu('ytset',{item:b.id,url:u,title:ti.value}).then(function(r){AUD[b.id]=r.audio;try{localStorage.setItem('defteram_aud',JSON.stringify(AUD))}catch(e){}toast(T('Audio YouTube enregistré ✓','YouTube audio saved ✓','تم حفظ صوت يوتيوب ✓'));audioBar(b)},

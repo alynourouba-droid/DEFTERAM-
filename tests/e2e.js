@@ -458,7 +458,7 @@ function mockSupabase(state){
     const bytes=Buffer.alloc(1500000); for(let i=0;i<bytes.length;i++) bytes[i]=(i*7)%251; bytes.write('ID3',0);
     await pa.setInputFiles('#aud .audm input[type=file]',{name:'taala.mp3',mimeType:'audio/mpeg',buffer:bytes});
     await pa.fill('#aud .audm input:not([type])','Récité par Oustaz Ba'); await pa.waitForTimeout(200);
-    await pa.click('#aud .audm .btn.fill.wide'); await pa.waitForTimeout(2500);
+    await pa.click('#aud .audm .btn.fill.wide:not(.ytgo)'); await pa.waitForTimeout(2500);
     const rec=JSON.parse(REDIS['defteram:audios']&&REDIS['defteram:audios'].p2||'null');
     ok(rec && rec.done && rec.n===3 && rec.size===1500000 && rec.title==='Récité par Oustaz Ba', 'audio envoyé en 3 morceaux et enregistré sur le poème', rec);
     ok(/Récité par Oustaz Ba/.test(await pa.textContent('#aud .at')), 'le lecteur du poème affiche le nouvel audio');
