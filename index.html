@@ -428,6 +428,7 @@ html[data-home=defile] #groups .tile{flex:0 0 42%;scroll-snap-align:start}
 .ws .wbtn{flex:1;max-width:240px;padding:12px;border-radius:999px;border:2px solid var(--sun);background:radial-gradient(circle,var(--surface),var(--bg));color:var(--accent);font:700 1.15rem Nunito,sans-serif;cursor:pointer}
 .ws .wbtn:active{transform:scale(.96)}
 .ws .wsm{padding:10px 12px;border-radius:999px;border:1.5px solid var(--sun);background:var(--surface);color:var(--accent);font:inherit;cursor:pointer}
+.aud.aud-none{justify-content:center;text-align:center;padding:12px 14px;color:var(--mute);font-weight:600;font-size:.92rem;box-shadow:none;border-style:dashed}
 .ytaud{display:flex;align-items:center;gap:10px;margin:-4px 0 12px}.ytaud iframe{flex:none;width:160px;height:90px;border:0;border-radius:10px;background:#000}.ytaud small{color:var(--mute);font-size:.75rem}.ytbox{margin:12px 0;padding:12px;border:2px solid var(--sun);border-radius:14px;background:var(--surface)}.ytbox b{display:block;margin-bottom:6px}.ytbox input{width:100%;margin:4px 0 8px}
 .aud{display:flex;align-items:center;gap:10px;margin:12px 0;padding:10px 12px;border:1.5px solid var(--sun);border-radius:16px;background:linear-gradient(135deg,var(--surface),var(--bg));box-shadow:0 3px 10px rgba(0,0,0,.08)}
 .aud button{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--sun);background:linear-gradient(135deg,var(--hero),var(--hero2));color:var(--onhero);font-size:1.1rem;cursor:pointer}
@@ -2576,7 +2577,7 @@ function audioBar(b){
  d.appendChild(pb);d.appendChild(m);d.appendChild(tm);d.appendChild(lp);
  $('rText').parentNode.insertBefore(wrap,$('rText'));
  if(AUTH.admin)audAdmin(b,wrap,!!ov);
- if(!src){tt.textContent=AUTH.admin&&!b.aud?T('Pas encore d’audio pour ce texte','No audio for this text yet','لا يوجد صوت بعد'):T('Audio bientôt disponible','Audio coming soon','الصوت قريبًا');pb.disabled=true;lp.disabled=true;rg.disabled=true;return}
+ if(!src){d.innerHTML='';d.className='aud aud-none';d.textContent='🎧 '+(AUTH.admin&&!b.aud?T('Pas encore d’audio pour ce texte','No audio for this text yet','لا يوجد صوت لهذا النص بعد'):T('Audio bientôt disponible','Audio coming soon','الصوت قريبًا'));return}
  tt.textContent=(ov&&ov.title)||b.audioTitle||T('Écouter','Listen','استمع');
  if(ov&&ov.yt){ytAudio(ov.yt,wrap,pb,rg,tm,lp);return}
  var a=new Audio(src);a.preload='metadata';curAud=a;mediaSess(a,b,(ov&&ov.title)||b.audioTitle||'');
