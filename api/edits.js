@@ -75,9 +75,9 @@ module.exports = async (req, res) => {
       const [raw] = await redis(c, [['HGET', P + 'edits', item]]);
       const cur = parse(raw) || {};
       const before = cur[idx] || null;
-      const entry = { i: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), item, idx, by: me, t: Date.now(), old: before || (Array.isArray(b.old) ? b.old.map(x => String(x).slice(0, 400)).slice(0, 4) : null), wasOrig: !before };
+      const entry = { i: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), item, idx, by: me, t: Date.now(), old: before || (Array.isArray(b.old) ? b.old.map(x => String(x).slice(0, 1500)).slice(0, 4) : null), wasOrig: !before };
       if (a === 'save') {
-        const v = (Array.isArray(b.verse) ? b.verse : []).map(x => String(x).replace(/\s+/g, ' ').trim().slice(0, 400)).filter((x, k, arr) => x || k < arr.length).slice(0, 4);
+        const v = (Array.isArray(b.verse) ? b.verse : []).map(x => String(x).replace(/\s+/g, ' ').trim().slice(0, 1500)).filter((x, k, arr) => x || k < arr.length).slice(0, 4);
         if (!v.length || !v.some(Boolean)) return send(400, { error: 'empty' });
         cur[idx] = v; entry.new = v;
       } else { if (!before) return send(200, { ok: true }); delete cur[idx]; entry.new = null; entry.revert = true; }
