@@ -1011,6 +1011,29 @@ function mockSupabase(state){
     ok(r.ok && r2.skip===true, 'serveur : rappel horaire envoyé une seule fois par heure', [r,r2]);
     await ctx.close(); }
 
+  console.log('\n12a2. Mon calendrier (espace femmes)');
+  { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'calendrier'});
+    await p.goto(BASE); await p.waitForTimeout(600); await p.evaluate(()=>dnSpace('f')); await p.waitForTimeout(700);
+    ok(await p.isVisible('.hd-card'), 'espace femmes : carte « Mon calendrier »');
+    await p.click('.hd-card'); await p.waitForTimeout(500);
+    ok((await p.evaluate(()=>location.hash))==='#/p/calendrier', 'lien #/p/calendrier');
+    ok(await p.isVisible('.hd-go') && await p.isVisible('.hd-g'), 'bouton « règles commencées » + calendrier du mois');
+    await p.evaluate(()=>{const t=hdToday();hdSave({h:[{s:hdAdd(t,-58),e:hdAdd(t,-53),k:'h'},{s:hdAdd(t,-30),e:hdAdd(t,-25),k:'h'}],q:0});hdDraw()});
+    const st=await p.evaluate(()=>{const s=hdStats(hdGet());return {hab:s.hab,cyc:s.cy,next:s.next,exp:hdAdd(hdAdd(hdToday(),-30),28)}});
+    ok(st.hab===6 && st.cyc===28 && st.next===st.exp, 'calcul : durée habituelle, cycle moyen, prochaine date', st);
+    await p.click('.hd-go'); await p.waitForTimeout(300);
+    let n=await p.evaluate(()=>{const x=hdNow(hdGet());return {on:x.on,d:x.d,max:x.max}});
+    ok(n.on && n.d===1 && n.max===9, 'règles commencées : jour 1 sur 9 (habitude + 3)', n);
+    ok(await p.isVisible('.hd-stop'), 'bouton « le sang s’est arrêté »');
+    await p.click('.hd-stop'); await p.waitForTimeout(300);
+    ok(!(await p.evaluate(()=>hdNow(hdGet()).on)), 'arrêt enregistré : état de pureté');
+    ok(await p.evaluate(()=>!!localStorage.getItem('defteram_hd')), 'données gardées seulement sur le téléphone');
+    await p.reload(); await p.waitForTimeout(800);
+    ok(await p.isVisible('.hd-g'), 'rechargement : calendrier toujours affiché');
+    await p.evaluate(()=>{lang='wo';setLang();render()}); await p.waitForTimeout(400);
+    ok(/Sama mbaax/.test(await p.textContent('#pg')), 'changement de langue : calendrier en wolof');
+    await ctx.close(); }
+
   console.log('\n12b. Écran de bienvenue');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'bienvenue',welcome:true});
     await p.goto(BASE); await p.waitForTimeout(400);
