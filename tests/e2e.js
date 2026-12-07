@@ -978,6 +978,13 @@ function mockSupabase(state){
     await p.click('.xsp[data-id=p3]'); await p.waitForTimeout(500); ok((await p.$$('.xsl')).length===5, 'partie Set : 5 leçons');
     await p.click('.xsl[data-id=l2]'); await p.waitForTimeout(500); ok(await p.evaluate(()=>location.hash)==='#/p/xam-sa-diine/p3/l2', 'leçon : lien direct');
     ok(await p.isVisible('.xsk-f') && await p.isVisible('.xsk-s') && !(await p.$('#aud')), 'leçon : blocs Farata et Sunna (pas de lecteur vide)');
+    ok(!(await p.$('.xs-edt')) && !(await p.$('.xs-edb')), 'visiteur : pas de bouton de correction');
+    await p.evaluate(()=>{AUTH.editor=true;render()}); await p.waitForTimeout(500); await p.click('.xs-edt'); await p.waitForTimeout(500);
+    ok((await p.$$('.xs-edb')).length>40 && await p.isVisible('.xs-edq'), 'correcteur : ✏️ sur chaque texte + questions du quiz');
+    await p.evaluate(()=>{EDITS['xs_p3_l2']={13:['Laver tout le visage'],4300:['Sasu wudu']};render()}); await p.waitForTimeout(500);
+    ok(/Laver tout le visage/.test(await p.textContent('.xsk-f')) && await p.isVisible('.xsk-f li.edited'), 'correction affichée (français)');
+    await p.evaluate(()=>{lang='wo';render()}); await p.waitForTimeout(500); ok(/Sasu wudu/.test(await p.textContent('.xs-edq')), 'traduction wolof ajoutée par le correcteur affichée');
+    await p.evaluate(()=>{lang='fr';delete EDITS['xs_p3_l2'];XSS.ed=false;AUTH.editor=false;render()}); await p.waitForTimeout(500);
     await p.evaluate(()=>{lang='wo';setLang();render()}); await p.waitForTimeout(500);
     ok(/Njàpp/.test(await p.textContent('.xsh-t')) && /Jeexal/.test(await p.textContent('.xs-fin')) && await p.isVisible('.xs-tr-note'), 'changement de langue : la leçon passe en wolof');
     await p.evaluate(()=>{lang='ar';setLang();render()}); await p.waitForTimeout(500);

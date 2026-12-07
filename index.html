@@ -944,6 +944,10 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .xs-ci{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.4rem;background:rgba(0,0,0,.25);border:1.5px solid #e2c071}
 .xs-ct{flex:1;min-width:0;display:flex;flex-direction:column}.xs-ct b{font:700 1.15rem/1.4 Amiri,serif;color:#f4d58d;text-align:start}.xs-ct strong{font-size:.9rem}.xs-ct small{opacity:.85;font-size:.72rem}
 .xs{padding-bottom:20px}
+.xs-edb{border:0;background:#fff3c4;border-radius:8px;padding:1px 6px;margin-inline-start:6px;font-size:.8rem;cursor:pointer;vertical-align:middle}.xsh .xs-edb{background:rgba(255,255,255,.85)}
+.xs-edable.edited{outline:2px dashed #c47a12;outline-offset:2px;border-radius:6px}.xs-ed{background:#fff;color:#1d2b25;border-radius:12px;padding:10px;margin:6px 0;list-style:none}.xs-ed textarea{width:100%;font:inherit;font-size:1rem;border:1.5px solid #e2c071;border-radius:10px;padding:8px;box-sizing:border-box}
+.xs-edt{margin:0 0 12px}.xs-edqi{border-top:1px dashed #e2c071;padding-top:8px;margin-top:8px}.xs-edqq{font-weight:700;margin:0}.xs-edqi li.ok{color:#0f5a44;font-weight:700}
+
 .xsp{display:block!important;position:relative;min-height:128px;background-size:cover!important;background-position:center right!important;padding:12px 14px 14px!important}
 .xsp-top{display:flex;justify-content:space-between;align-items:center}.xsp-n{font-size:.66rem;letter-spacing:.08em;opacity:.85}.xsp-acc{font-style:normal;font-size:.6rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:3px 8px}
 .xsp-mid{display:flex;align-items:center;gap:12px;margin:10px 0 8px}.xsp-ic{background:#fff!important;color:#0f5a44}.xsp-ft{display:flex;justify-content:space-between;font-size:.66rem;opacity:.9;letter-spacing:.04em}
@@ -2315,9 +2319,9 @@ function arabPage(){AL.L=null;page(T('Apprendre l’arabe','Learn Arabic','تع�
 /* ===== Xam sa diine ~ Anndu diine maa : 14 parties → leçons (audio, Farata/Sunna, quiz), quiz par thème, rappel — en 5 langues ===== */
 function X5(fr,en,ar,ff,wo){var o=TRO[lang];if(o&&o[fr])return o[fr];return {fr:fr,en:en,ar:ar,ff:ff,wo:wo}[lang]||fr}
 function XL(o,l){if(!o)return '';if(typeof o==='string')return o;l=l||lang;return o[l]||o.fr||o.wo||o.ff||o.en||o.ar||''}
-var XS=[],XSN=14,XSL=null,XSS={p:null,l:null,q:null};
+var XS=[],XSN=14,XSL=null,XSS={p:null,l:null,q:null,ed:false};
 function xsLoad(){if(XS.length)return Promise.resolve(XS);if(XSL)return XSL;
- XSL=fetch('txt/xamsadiine.json').then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){XS=(j&&j.parts)||[];if(!XS.length)throw new Error('empty');return XS}).catch(function(e){XSL=null;throw e});return XSL}
+ XSL=fetch('txt/xamsadiine.json').then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){XS=(j&&j.parts)||[];if(!XS.length)throw new Error('empty');XS.forEach(function(P){(P.ls||[]).forEach(function(L){(L.q||[]).forEach(function(q,qi){q._it='xs_'+P.id+'_'+L.id;q._qi=qi})})});return XS}).catch(function(e){XSL=null;throw e});return XSL}
 function xsWait(w,fn){w.appendChild(gel('p','note xs-load','⏳ '+X5('Chargement…','Loading…','جار التحميل…','Ina loowa…','Mi ngi yeb…')));
  xsLoad().then(fn,function(){w.innerHTML='';w.appendChild(gel('p','err',X5('Impossible de charger les leçons. Vérifie ta connexion.','Could not load the lessons. Check your connection.','تعذر تحميل الدروس. تحقق من الاتصال.','Jaŋde ɗe loowaaki. Ƴeew ceŋol maa.','Njàng yi yebuñu. Seetal sa connexion.')))})}
 function xsSt(){var s=load('defteram_xs');return s&&typeof s==='object'?{d:s.d||{},b:s.b||{}}:{d:{},b:{}}}
@@ -2337,37 +2341,65 @@ function xsPage(){XSS.p=null;XSS.l=null;stopAudio();page(X5('Connais ta religion
   XS.forEach(function(P,i){var b=gel('button','xsp');b.type='button';b.dataset.id=P.id;var n=(P.ls||[]).length,d=xsDone(P);
    if(P.img)b.style.backgroundImage='linear-gradient(90deg,rgba(5,28,20,.92) 0%,rgba(5,28,20,.6) 55%,rgba(5,28,20,.15) 100%),url('+P.img+')';
    var top=gel('span','xsp-top');top.appendChild(gel('small','xsp-n',X5('PARTIE','PART','الجزء','PECCE','PÀCC')+' '+(i+1)));top.appendChild(gel('em','xsp-acc',X5('Accéder','Open','ادخل','Naat','Dugg')));b.appendChild(top);
-   var mid=gel('span','xsp-mid');mid.appendChild(gel('span','xsp-ic',P.ic));var tx=gel('span','xsp-tx');tx.appendChild(gel('b','',XL(P.t)));if(P.s)tx.appendChild(gel('span','xsp-s',XL(P.s)));mid.appendChild(tx);mid.appendChild(gel('span','xsp-go','›'));b.appendChild(mid);
+   var mid=gel('span','xsp-mid');mid.appendChild(gel('span','xsp-ic',P.ic));var tx=gel('span','xsp-tx');tx.appendChild(gel('b','',xsE('xs_'+P.id,0,P.t)));if(P.s)tx.appendChild(gel('span','xsp-s',xsE('xs_'+P.id,1,P.s)));mid.appendChild(tx);mid.appendChild(gel('span','xsp-go','›'));b.appendChild(mid);
    if(n){var ft=gel('span','xsp-ft');ft.appendChild(gel('small','',d+' / '+n+' '+X5('leçons','lessons','دروس','jaŋde','njàng')));ft.appendChild(gel('small','',Math.round(d/n*100)+' %'));b.appendChild(ft);var br=gel('i','xsbar');var f=gel('i');f.style.width=Math.round(d/n*100)+'%';br.appendChild(f);b.appendChild(br)}
    else b.appendChild(gel('small','xsp-soon','⏳ '+X5('Bientôt disponible','Coming soon','قريبًا','Ɗoo e seeɗa','Ci kanam')));
    b.onclick=function(){xsPart(P.id)};lst.appendChild(b)});
   lst.appendChild(gel('p','dn-mal','💡 '+X5('Selon l’école malikite (Al-Akhdari, Ibn Âshir, Ar-Risâla). En cas de doute, demande à un imam ou à ton enseignant(e).','According to the Maliki school (Al-Akhdari, Ibn Ashir, Ar-Risala). If in doubt, ask an imam or your teacher.','على المذهب المالكي (الأخضري، ابن عاشر، الرسالة). عند الشك اسأل إماما أو معلمك.','E laawol Maaliki. So a sikkii, ɗaɓɓito imaam.','Ci yoonu Maaliki. Su la sikk jàppee, laajal imaam.')))})}
 function xsPart(id){XSS.l=null;stopAudio();page('…','<div id="xs" class="xs"></div>');$('pg').dataset.k='xs1';$('pgB').onclick=bk(xsPage);var w=$('xs');
- xsWait(w,function(){var P=XS.filter(function(x){return x.id===id})[0];if(!P)return xsPage();XSS.p=P;if($('pg').dataset.k!=='xs1')return;setRoute(routeNow(),true);w.innerHTML='';$('pg').querySelector('h2').textContent=XL(P.t);var n=(P.ls||[]).length,d=xsDone(P);
+ xsWait(w,function(){var P=XS.filter(function(x){return x.id===id})[0];if(!P)return xsPage();XSS.p=P;if($('pg').dataset.k!=='xs1')return;setRoute(routeNow(),true);w.innerHTML='';var pit='xs_'+P.id,redo=function(){var y=scrollY;xsPart(id);setTimeout(function(){scrollTo(0,y)},60)};$('pg').querySelector('h2').textContent=xsE(pit,0,P.t);var n=(P.ls||[]).length,d=xsDone(P);
   var st=gel('div','xsh-n');st.innerHTML='<span><b></b><small></small></span><span><b></b><small></small></span>';var sb=st.querySelectorAll('b'),ss=st.querySelectorAll('small');
   sb[0].textContent=n;ss[0].textContent=X5('leçons','lessons','دروس','jaŋde','njàng');sb[1].textContent=d;ss[1].textContent=X5('terminées','done','منتهية','timmuɗe','jeex');
-  xsHead(w,X5('Partie','Part','الجزء','Pecce','Pàcc')+' '+(XS.indexOf(P)+1),P.ic+' '+XL(P.t),P.s?XL(P.s):'',st,P.img);
+  var hh=xsHead(w,X5('Partie','Part','الجزء','Pecce','Pàcc')+' '+(XS.indexOf(P)+1),P.ic+' '+xsE(pit,0,P.t),P.s?xsE(pit,1,P.s):'',st,P.img);xsEdBtn(hh.querySelector('.xsh-t'),pit,0,P.t,null,redo);if(P.s)xsEdBtn(hh.querySelector('.xsh-s'),pit,1,P.s,null,redo);if(AUTH.editor)xsEdToggle(w,redo);
   if(!n){w.appendChild(gel('p','xs-empty','⏳ '+X5('Les leçons de cette partie arrivent bientôt, in shâ Allah.','The lessons of this part are coming soon, in sha Allah.','دروس هذا الجزء قريبًا إن شاء الله.','Jaŋde e ndee pecce ina ara ɗoo e seeɗa, in shaa Allah.','Njàngi pàcc bii dinañu ñëw ci kanam, in shaa Allah.')));return}
   var sd=xsSt().d;w.appendChild(gel('h3','xs-h',X5('Leçons de la partie','Lessons of this part','دروس الجزء','Jaŋde e ndee pecce','Njàngi pàcc bi')));
   P.ls.forEach(function(L,i){var ok=!!sd[xsK(P,L)],b=gel('button','xsl'+(ok?' ok':''));b.type='button';b.dataset.id=L.id;
-   b.appendChild(gel('span','xsl-n',ok?'✓':('0'+(i+1)).slice(-2)));var tx=gel('span','xsl-tx');tx.appendChild(gel('b','',XL(L.t)));if(L.s)tx.appendChild(gel('small','',XL(L.s)));
+   b.appendChild(gel('span','xsl-n',ok?'✓':('0'+(i+1)).slice(-2)));var tx=gel('span','xsl-tx');tx.appendChild(gel('b','',xsE('xs_'+xsK(P,L),0,L.t)));if(L.s)tx.appendChild(gel('small','',xsE('xs_'+xsK(P,L),1,L.s)));
    var ch=gel('span','xsl-ch');if(AUD['xs_'+xsK(P,L)]||L.audio)ch.appendChild(gel('i','','🎧 '+X5('Audio','Audio','صوت','Sowt','Kàddu')));if(L.q&&L.q.length)ch.appendChild(gel('i','','📝 '+L.q.length+' '+X5('questions','questions','أسئلة','lamndali','laaj')));if(ch.firstChild)tx.appendChild(ch);
    b.appendChild(tx);b.appendChild(gel('span','xsp-go','›'));b.onclick=function(){xsLesson(P.id,L.id)};w.appendChild(b)});
   if(xsNQ(P)){var qb=gel('button','btn fill wide xs-qz','🏆 '+X5('Quiz de toute la partie','Quiz on the whole part','اختبار الجزء كله','Ƴeewndo pecce ndee fof','Laaj ci pàcc bi yépp'));qb.type='button';qb.onclick=function(){xsQuizSet(P.id)};w.appendChild(qb)}})}
 function xsLesson(pid,lid){stopAudio();page(X5('Leçon','Lesson','درس','Jaŋde','Njàng'),'<div id="xs" class="xs"></div>');$('pg').dataset.k='xs2';var w=$('xs');$('pgB').onclick=bk(function(){xsPart(pid)});
- xsWait(w,function(){var P=XS.filter(function(x){return x.id===pid})[0],L=P&&(P.ls||[]).filter(function(x){return x.id===lid})[0];if(!L)return P?xsPart(pid):xsPage();if($('pg').dataset.k!=='xs2')return;XSS.p=P;XSS.l=L;XSS.q=null;setRoute(routeNow(),true);w.innerHTML='';var i=P.ls.indexOf(L);
-  xsHead(w,X5('Leçon','Lesson','الدرس','Jaŋde','Njàng')+' '+(i+1)+' · '+XL(P.t),XL(L.t),L.s?XL(L.s):'',null,P.img);
+ xsWait(w,function(){var P=XS.filter(function(x){return x.id===pid})[0],L=P&&(P.ls||[]).filter(function(x){return x.id===lid})[0];if(!L)return P?xsPart(pid):xsPage();if($('pg').dataset.k!=='xs2')return;XSS.p=P;XSS.l=L;XSS.q=null;setRoute(routeNow(),true);w.innerHTML='';var i=P.ls.indexOf(L),it='xs_'+xsK(P,L);
+  var redo=function(){var y=scrollY;xsLesson(pid,lid);setTimeout(function(){scrollTo(0,y)},60)};
+  var h=xsHead(w,X5('Leçon','Lesson','الدرس','Jaŋde','Njàng')+' '+(i+1)+' · '+xsE('xs_'+P.id,0,P.t),xsE(it,0,L.t),L.s?xsE(it,1,L.s):'',null,P.img);
+  xsEdBtn(h.querySelector('.xsh-t'),it,0,L.t,null,redo);if(L.s)xsEdBtn(h.querySelector('.xsh-s'),it,1,L.s,null,redo);
+  if(AUTH.editor)xsEdToggle(w,redo);
   var an=gel('div','xs-aud');w.appendChild(an);var ab=gel('div');an.appendChild(ab);
-  audioBar({id:'xs_'+xsK(P,L),title:XL(L.t),audio:L.audio,aud:L.aud,_an:ab});
-  if(lang==='ff'||lang==='wo')w.appendChild(gel('p','xs-tr-note','🌍 '+X5('','','',' Firo Pulaar ina ara. Jooni, binndol ngol ko e Farayseere.','Wolof bi dina ñëw. Léegi, mbind mi ci Faranse la.')));
-  (L.b||[]).forEach(function(k){var c=gel('div','xsk xsk-'+(k.k||'n'));var hd=gel('div','xsk-h');hd.appendChild(gel('b','',(k.k==='f'?'✅ ':k.k==='s'?'⭐ ':'📌 ')+XL(k.t)));c.appendChild(hd);
-   if(k.p){var pp=gel('p','',XL(k.p));if(/[؀-ۿ]/.test(pp.textContent)&&lang==='ar'){pp.dir='rtl'}c.appendChild(pp)}if(k.it&&k.it.length){var u=gel('ul');k.it.forEach(function(x){u.appendChild(gel('li','',XL(x)))});c.appendChild(u)}w.appendChild(c)});
+  audioBar({id:'xs_'+xsK(P,L),title:xsE(it,0,L.t),audio:L.audio,aud:L.aud,_an:ab});
+  if(lang==='ff'||lang==='wo')w.appendChild(gel('p','xs-tr-note','🌍 '+X5('','','',' Firo Pulaar ina ara. Jooni, binndol ngol ko e Farayseere.','Wolof bi dina ñëw. Léegi, mbind mi ci Faranse la.')+(xsEdOn()?' ✏️':'')));
+  (L.b||[]).forEach(function(k,bi){var bc=10+bi*20,c=gel('div','xsk xsk-'+(k.k||'n'));var hd=gel('div','xsk-h');var hb=gel('b','',(k.k==='f'?'✅ ':k.k==='s'?'⭐ ':'📌 ')+xsE(it,bc,k.t));hd.appendChild(hb);xsEdBtn(hd,it,bc,k.t,null,redo);c.appendChild(hd);
+   if(k.p){var pp=gel('p','',xsE(it,bc+1,k.p));xsEdBtn(pp,it,bc+1,k.p,null,redo);c.appendChild(pp)}
+   if(k.it&&k.it.length){var u=gel('ul');k.it.forEach(function(x,ii){var li=gel('li','',xsE(it,bc+2+ii,x));xsEdBtn(li,it,bc+2+ii,x,null,redo);u.appendChild(li)});c.appendChild(u)}w.appendChild(c)});
+  if(xsEdOn()&&L.q&&L.q.length){var qc=gel('div','xsk xs-edq');qc.appendChild(gel('b','','📝 '+X5('Questions du quiz','Quiz questions','أسئلة الاختبار','Lamndali ƴeewndo','Laaj yi')));
+   L.q.forEach(function(q,qi){var qb=300+qi*10,d=gel('div','xs-edqi');var qq=gel('p','xs-edqq',(qi+1)+'. '+xsE(it,qb,q.q));xsEdBtn(qq,it,qb,q.q,null,redo);d.appendChild(qq);var u=gel('ul');
+    (q.o||[]).forEach(function(o,j){var li=gel('li',j===q.a?'ok':'',(j===q.a?'✓ ':'')+xsE(it,qb+1+j,o));xsEdBtn(li,it,qb+1+j,o,null,redo);u.appendChild(li)});d.appendChild(u);
+    var ex=gel('p','xs-ex',q.e?xsE(it,qb+9,q.e):'💬 '+X5('(pas d’explication)','(no explanation)','(بلا شرح)','(alaa firo)','(amul leeral)'));xsEdBtn(ex,it,qb+9,q.e||{},null,redo);d.appendChild(ex);qc.appendChild(d)});w.appendChild(qc)}
   var en=gel('div','xs-end');en.appendChild(gel('div','xs-tr','🏆'));en.appendChild(gel('b','',X5('As-tu fini de lire cette leçon ?','Have you finished this lesson?','هل أنهيت هذا الدرس؟','A timmini jaŋde nde ?','Jeexal nga njàng mi ?')));
   if(L.q&&L.q.length){var qb=gel('button','btn fill wide xs-qz','🏆 '+X5('Tester mes connaissances','Test my knowledge','اختبر معلوماتك','Ƴeewto ganndal am','Seetal sama xam-xam')+' ›');qb.type='button';qb.onclick=function(){xsQuiz(P,L)};en.appendChild(qb)}
   var dk=xsK(P,L),fin=gel('button','btn wide xs-fin');fin.type='button';function lab(){fin.textContent=xsSt().d[dk]?'✓ '+X5('Leçon terminée','Lesson finished','انتهى الدرس','Jaŋde timmii','Njàng mi jeex na'):X5('Terminer la leçon','Finish the lesson','إنهاء الدرس','Timmin jaŋde nde','Jeexal njàng mi')}lab();
   fin.onclick=function(){var s=xsSt();s.d[dk]=1;save('defteram_xs',s);lab();toast('✓ '+X5('Leçon terminée','Lesson finished','انتهى الدرس','Jaŋde timmii','Njàng mi jeex na'));var nx=P.ls[i+1];if(nx)setTimeout(function(){xsLesson(P.id,nx.id)},500)};en.appendChild(fin);w.appendChild(en);
   var nv=gel('div','xs-nav');if(i>0){var pv=gel('button','btn','‹ '+X5('Précédente','Previous','السابق','Caggal','Ginaaw'));pv.type='button';pv.onclick=function(){xsLesson(P.id,P.ls[i-1].id)};nv.appendChild(pv)}
   if(P.ls[i+1]){var nx=gel('button','btn',X5('Suivante','Next','التالي','Yeeso','Kanam')+' ›');nx.type='button';nx.onclick=function(){xsLesson(P.id,P.ls[i+1].id)};nv.appendChild(nx)}if(nv.firstChild)w.appendChild(nv)})}
+/* --- Correction des leçons (correcteurs et administrateur) : chaque texte, dans chaque langue ; l'original est gardé --- */
+var XLI=['fr','en','ar','ff','wo'],XLN={fr:'Français',en:'English',ar:'العربية',ff:'Pulaar',wo:'Wolof'};
+function xsE(it,code,o,l){l=l||lang;var e=EDITS[it],k=XLI.indexOf(l)*1000+code;if(e&&e[k]&&e[k][0])return e[k][0];return XL(o,l)}
+function xsEdOn(){return !!(AUTH.editor&&XSS.ed)}
+function xsEdToggle(w,redo){var b=gel('button','btn wide xs-edt'+(XSS.ed?' fill':''),XSS.ed?'✅ '+X5('Terminer la correction','Finish correcting','إنهاء التصحيح','Timmin feccitagol','Jeexal coppite bi'):'✏️ '+X5('Corriger cette page','Correct this page','تصحيح هذه الصفحة','Feccit ngoo hello','Defar xët wii'));b.type='button';
+ b.onclick=function(){XSS.ed=!XSS.ed;if(XSS.ed)toast(X5('Touche ✏️ à côté du texte à corriger (langue : ','Tap ✏️ next to the text to correct (language: ','اضغط ✏️ بجانب النص (اللغة: ','Ñoƴƴu ✏️ (ɗemngal: ','Bësal ✏️ (làkk: ')+XLN[lang]+')');redo()};w.appendChild(b)}
+function xsEdBtn(el,it,code,o,l,redo){if(!xsEdOn()||!el)return;var b=gel('button','xs-edb','✏️');b.type='button';b.setAttribute('aria-label',X5('Corriger','Correct','تصحيح','Feccit','Defar'));b.onclick=function(ev){ev.stopPropagation();ev.preventDefault();xsEdit(el,it,code,o,l||lang,redo)};el.appendChild(b);el.classList.add('xs-edable');if(EDITS[it]&&EDITS[it][XLI.indexOf(l||lang)*1000+code])el.classList.add('edited')}
+function xsEdit(el,it,code,o,l,redo){var k=XLI.indexOf(l)*1000+code,orig=(o&&o[l])||'',cur=xsE(it,code,o,l),had=!!(EDITS[it]&&EDITS[it][k]);
+ var f=gel('div','vedit xs-ed');f.appendChild(gel('b','','✏️ '+X5('Corriger','Correct','تصحيح','Feccit','Defar')+' · '+XLN[l]));
+ var ta=gel('textarea');ta.value=(orig||had)?cur:'';ta.dir=l==='ar'?'rtl':'ltr';ta.lang=l;ta.rows=Math.min(10,Math.max(2,Math.ceil((cur||'').length/38)));ta.setAttribute('aria-label',X5('Texte','Text','النص','Binndol','Mbind'));f.appendChild(ta);
+ if(!orig)f.appendChild(gel('p','note','🌍 '+X5('Pas encore de texte en ','No text yet in ','لا يوجد نص بعد بـ','Alaa binndol tawo e ','Amul mbind ba léegi ci ')+XLN[l]+X5(' : écris la traduction. Modèle : ',': write the translation. Model: ',': اكتب الترجمة. النموذج: ',' : winndu firo. Misal : ',' : bindal tekki bi. Misaal : ')+XL(o,'fr')));
+ else if(had)f.appendChild(gel('p','note',X5('Texte d’origine : ','Original text: ','النص الأصلي: ','Binndol aslu : ','Mbind mu njëkk : ')+orig));
+ var er=gel('div','err');f.appendChild(er);var br=gel('div','bar');br.style.flexWrap='wrap';
+ var sv=gel('button','btn fill','💾 '+X5('Enregistrer','Save','حفظ','Danndu','Denc'));sv.type='button';var cn=gel('button','btn','✕ '+X5('Annuler','Cancel','إلغاء','Haaytu','Bàyyi'));cn.type='button';
+ function keep(){try{localStorage.setItem('defteram_edits',JSON.stringify(EDITS))}catch(e){}}
+ sv.onclick=function(){var v=ta.value.replace(/\s+/g,' ').trim();if(!v){er.textContent=X5('Le texte est vide.','The text is empty.','النص فارغ.','Binndol ngol ina woni meere.','Mbind mi amul dara.');return}sv.disabled=true;
+  apiEd('save',{item:it,idx:k,verse:[v],old:[orig||cur]}).then(function(r){EDITS[it]=EDITS[it]||{};EDITS[it][k]=r.verse;keep();toast(X5('Corrigé ✓','Corrected ✓','تم التصحيح ✓','Feccitaama ✓','Defar nañu ko ✓'));redo()},function(e){sv.disabled=false;er.textContent=e.code==='not_editor'?X5('Ce compte n’est pas correcteur.','This account is not an editor.','هذا الحساب ليس مصحّحا.','Konte o feccitotaako.','Kont bii du defarkat.'):'Erreur : '+e.code})};
+ cn.onclick=redo;br.appendChild(sv);br.appendChild(cn);
+ if(had){var rv=gel('button','btn danger','↩️ '+X5('Remettre l’original','Restore the original','إرجاع الأصل','Rutto aslu','Delloo mu njëkk'));rv.type='button';rv.onclick=function(){apiEd('revert',{item:it,idx:k}).then(function(){if(EDITS[it]){delete EDITS[it][k];if(!Object.keys(EDITS[it]).length)delete EDITS[it]}keep();toast('✓');redo()},function(e){er.textContent='Erreur : '+e.code})};br.appendChild(rv)}
+ f.appendChild(br);el.innerHTML='';el.appendChild(f);ta.focus()}
 /* --- Quiz : d'une leçon, ou par thème (nombre de questions, chrono, langue) --- */
 function xsQuiz(P,L){stopAudio();var dk=xsK(P,L);xsRun({qs:alShuf(L.q),ql:lang,sec:0,end:function(Q){var s=xsSt();s.b[dk]=Math.max(s.b[dk]||0,Q.ok);if(Q.ok>=Math.ceil(Q.qs.length*.7))s.d[dk]=1;save('defteram_xs',s);return s.b[dk]},
  again:function(){xsQuiz(P,L)},back:['‹ '+X5('Retour à la leçon','Back to the lesson','العودة إلى الدرس','Rutto e jaŋde nde','Dellu ci njàng mi'),function(){xsLesson(P.id,L.id)}]})}
@@ -2380,12 +2412,12 @@ function xsQuizHome(){stopAudio();page('🏆 Laaj ak Tontu','<div id="xs" class=
   XS.slice(0,6).forEach(function(P,i){t.querySelector('.xs-qdots').appendChild(gel('i','',String(i+1)))});t.onclick=function(){xsQuizSet('')};w.appendChild(t);
   w.appendChild(gel('h3','xs-h',X5('Ou un thème précis','Or a specific theme','أو موضوعا محددا','Walla mbaadi wootere','Walla benn mbir')));
   var g=gel('div','xs-qg');XS.forEach(function(P,i){var n=xsQPool(P.id).length;if(!n)return;var b=gel('button','xs-qt');b.type='button';b.dataset.id=P.id;b.innerHTML='<i></i><b></b><small></small><span class="xsbar xsbar-q"><i></i></span><em></em>';
-   b.querySelector('i').textContent=i+1;b.querySelector('b').textContent=XL(P.t).split(' · ')[0];b.querySelector('small').textContent=P.s?XL(P.s):'';var bs=best['th_'+P.id]||0;b.querySelector('.xsbar i').style.width=Math.min(100,Math.round(bs/n*100))+'%';b.querySelector('em').textContent=bs+' / '+n;
+   b.querySelector('i').textContent=i+1;b.querySelector('b').textContent=xsE('xs_'+P.id,0,P.t).split(' · ')[0];b.querySelector('small').textContent=P.s?xsE('xs_'+P.id,1,P.s):'';var bs=best['th_'+P.id]||0;b.querySelector('.xsbar i').style.width=Math.min(100,Math.round(bs/n*100))+'%';b.querySelector('em').textContent=bs+' / '+n;
    b.onclick=function(){xsQuizSet(P.id)};g.appendChild(b)});w.appendChild(g)})}
 function xsQuizSet(pid){stopAudio();page(X5('Prêt à jouer ?','Ready to play?','مستعد للعب؟','A heɓii ?','Pare nga ?'),'<div id="xs" class="xs"></div>');$('pg').dataset.k='xsq2';$('pgB').onclick=bk(xsQuizHome);var w=$('xs');
  xsWait(w,function(){if($('pg').dataset.k!=='xsq2')return;w.innerHTML='';var P=pid?XS.filter(function(x){return x.id===pid})[0]:null,pool=xsQPool(pid),cf=load('defteram_xsqcf')||{};
   var o={n:cf.n||10,sec:cf.sec===undefined?30:cf.sec,ql:cf.ql||(/^(fr|en|ar)$/.test(lang)?lang:'fr')};
-  var hd=gel('div','xs-ready');hd.appendChild(gel('span','xs-rn',P?String(XS.indexOf(P)+1):'★'));hd.appendChild(gel('b','',P?XL(P.t):X5('Tous les thèmes','All themes','كل المواضيع','Mbaadi fof','Mbir yépp')));if(P&&P.s)hd.appendChild(gel('small','',XL(P.s)));w.appendChild(hd);
+  var hd=gel('div','xs-ready');hd.appendChild(gel('span','xs-rn',P?String(XS.indexOf(P)+1):'★'));hd.appendChild(gel('b','',P?xsE('xs_'+P.id,0,P.t):X5('Tous les thèmes','All themes','كل المواضيع','Mbaadi fof','Mbir yépp')));if(P&&P.s)hd.appendChild(gel('small','',xsE('xs_'+P.id,1,P.s)));w.appendChild(hd);
   var inf=gel('div','xs-inf');w.appendChild(inf);
   function info(){inf.innerHTML='';var n=o.n==='all'?pool.length:Math.min(o.n,pool.length);[[X5('Questions','Questions','الأسئلة','Lamndali','Laaj'),n+' / '+pool.length],[X5('Durée estimée','Estimated time','المدة التقديرية','Ko waɗata','Diir'),'~ '+Math.max(1,Math.round(n*(o.sec||20)/60))+' min'],[X5('Chrono','Timer','المؤقت','Saa’a','Waxtu'),o.sec?o.sec+' s / question':X5('Sans chrono','No timer','بلا مؤقت','Alaa saa’a','Amul waxtu')]].forEach(function(r){var e=gel('div','xs-ir');e.appendChild(gel('span','',r[0]));e.appendChild(gel('b','',r[1]));inf.appendChild(e)})}
   function chips(title,arr,key){w.appendChild(gel('h4','xs-ch',title));var c=gel('div','xs-chips');arr.forEach(function(x){var b=gel('button','xs-chip'+(o[key]===x[0]?' on':''),x[1]);b.type='button';b.onclick=function(){o[key]=x[0];[].forEach.call(c.children,function(z){z.classList.remove('on')});b.classList.add('on');info()};c.appendChild(b)});w.appendChild(c)}
@@ -2405,11 +2437,11 @@ function xsQ(){var Q=XSS.q,w=$('xs');if(!Q||!w)return;clearInterval(Q.tm);w.inne
   if(Q.back){var bl=gel('button','btn wide',Q.back[0]);bl.type='button';bl.onclick=Q.back[1];e.appendChild(bl)}w.appendChild(e);return}
  var q=Q.qs[Q.k];var top=gel('div','xs-qtop');top.appendChild(gel('small','xs-qn',X5('Question','Question','سؤال','Lamndal','Laaj')+' '+(Q.k+1)+' / '+n+' · ⭐ '+Q.ok));var tm=null;if(Q.sec){tm=gel('b','xs-tm',Q.sec+' s');top.appendChild(tm)}w.appendChild(top);
  var br=gel('i','xsbar xsbar-q');var f=gel('i');f.style.width=(Q.k/n*100)+'%';br.appendChild(f);w.appendChild(br);
- var c=gel('div','xs-qc');if(ar){c.dir='rtl';c.lang='ar'}c.appendChild(gel('b','',XL(q.q,ql)));var done=false;
+ var c=gel('div','xs-qc');if(ar){c.dir='rtl';c.lang='ar'}var qc0=300+(q._qi||0)*10;c.appendChild(gel('b','',xsE(q._it,qc0,q.q,ql)));var done=false;
  function fin(j){if(done)return;done=true;clearInterval(Q.tm);var good=j===q.a,bs=c.querySelectorAll('.xs-op');if(good)Q.ok++;if(j>=0&&bs[j])bs[j].classList.add(good?'ok':'no');if(!good&&bs[q.a])bs[q.a].classList.add('ok');
   if(j<0)c.appendChild(gel('p','xs-ex','⏰ '+X5('Temps écoulé !','Time is up!','انتهى الوقت!','Saa’a timmii !','Waxtu wi jeex na !')));
-  if(q.e)c.appendChild(gel('p','xs-ex',XL(q.e,ql)));var nx=gel('button','btn fill wide',(Q.k+1<n?X5('Question suivante','Next question','السؤال التالي','Lamndal yeeso','Laaj bi ci topp'):X5('Voir mon score','See my score','عرض النتيجة','Yiy keftinol am','Xool sama njureef'))+' ›');nx.type='button';nx.onclick=function(){Q.k++;xsQ()};c.appendChild(nx)}
- (q.o||[]).forEach(function(o,j){var b=gel('button','xs-op',XL(o,ql));b.type='button';b.onclick=function(){fin(j)};c.appendChild(b)});w.appendChild(c);
+  var exT=xsE(q._it,qc0+9,q.e||{},ql);if(exT)c.appendChild(gel('p','xs-ex',exT));var nx=gel('button','btn fill wide',(Q.k+1<n?X5('Question suivante','Next question','السؤال التالي','Lamndal yeeso','Laaj bi ci topp'):X5('Voir mon score','See my score','عرض النتيجة','Yiy keftinol am','Xool sama njureef'))+' ›');nx.type='button';nx.onclick=function(){Q.k++;xsQ()};c.appendChild(nx)}
+ (q.o||[]).forEach(function(o,j){var b=gel('button','xs-op',xsE(q._it,qc0+1+j,o,ql));b.type='button';b.onclick=function(){fin(j)};c.appendChild(b)});w.appendChild(c);
  if(Q.sec){var left=Q.sec;Q.tm=setInterval(function(){if(!tm.isConnected){clearInterval(Q.tm);return}left--;tm.textContent=left+' s';tm.classList.toggle('low',left<=5);if(left<=0)fin(-1)},1000)}}
 /* --- Rappel d'étudier : une notification chaque jour à l'heure choisie (Web Push) --- */
 function xsRemGet(){var r=load('defteram_xsrem');return r&&typeof r==='object'?r:{on:false,h:20}}
