@@ -726,6 +726,13 @@ function mockSupabase(state){
     await pe.click('#rText .vedit .btn.fill'); await pe.waitForTimeout(1200);
     ok(/sunnuuji/.test(JSON.parse(REDIS['defteram:edits'].j6)['1'][1]) && /sunnuuji/.test(await pe.textContent('#rText')), 'poème pulaar : vers corrigé et affiché');
     await E(pe,'revert',{item:'j6',idx:1});
+    await pe.goto(BASE+'#/t/ss1'); await pe.waitForTimeout(900); ok(await pe.isVisible('#edt'), 'texte en paragraphes : bouton ✏️');
+    if(!(await pe.$('#rText .bedit'))) await pe.click('#edt'); await pe.waitForTimeout(500); const pb2=await pe.$$('#rText .l .bedit'); ok(pb2.length===18, 'texte en paragraphes : ✏️ sur chaque paragraphe', pb2.length);
+    await pb2[2].click(); await pe.waitForTimeout(300); await pe.fill('#rText .vedit textarea','جَزَى اللهُ عَنَّا رَسُولَ اللهِ خَيْرًا');
+    await pe.click('#rText .vedit .btn.fill'); await pe.waitForTimeout(1200);
+    ok(JSON.parse(REDIS['defteram:edits'].ss1)['2'][0]==='جَزَى اللهُ عَنَّا رَسُولَ اللهِ خَيْرًا' && /رَسُولَ اللهِ خَيْرًا/.test(await pe.textContent('#rText')), 'texte en paragraphes : paragraphe corrigé et affiché');
+    await E(pe,'revert',{item:'ss1',idx:2});
+    await pe.evaluate(()=>{var q=all().find(x=>x.cat==='quran'&&x.lines&&x.lines.length);if(q)openBook(q)}); await pe.waitForTimeout(700); ok(!(await pe.isVisible('#edt')), 'Coran : pas de bouton ✏️');
     r=await E(pe,'save',{item:'hb3',idx:2,verse:['عَلِيمٌ','إلَيكَ']}); ok(r.ok, 'correcteur : 2e correction');
     r=await E(pe,'revert',{item:'hb3',idx:2}); ok(r.ok && (!REDIS['defteram:edits'] || !REDIS['defteram:edits'].hb3), 'correcteur : remettre l’original');
     await E(pa,'editor_del',{user:'correcteur.un'}); r=await E(pe,'save',{item:'hb3',idx:2,verse:['a','b']}); ok(r.err==='not_editor', 'accès retiré : plus de correction possible');
