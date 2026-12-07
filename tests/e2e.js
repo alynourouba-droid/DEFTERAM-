@@ -996,7 +996,7 @@ function mockSupabase(state){
     ok(await p.isVisible('.xs-rem .xs-sw') && !(await p.isVisible('.xs-rh')), 'rappel : interrupteur visible, heure cachée tant qu’il est éteint');
     let r=await p.evaluate(()=>fetch('api/push?a=xsrem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:{endpoint:'https://fcm.googleapis.com/x/abc',keys:{p256dh:'k',auth:'a'}},h:new Date().getUTCHours(),lang:'wo'})}).then(r=>r.json()));
     ok(r.ok, 'serveur : abonnement au rappel enregistré', r);
-    r=await p.evaluate(()=>fetch('api/push?a=xsrem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:{endpoint:'https://fcm.googleapis.com/x/abc',keys:{p256dh:'k',auth:'a'}},h:30})}).then(r=>r.json()));
+    r=await fetch(BASE+'api/push?a=xsrem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:{endpoint:'https://fcm.googleapis.com/x/abc',keys:{p256dh:'k',auth:'a'}},h:30})}).then(r=>r.json());
     ok(r.error==='bad_sub', 'serveur : heure invalide refusée');
     r=await p.evaluate(()=>fetch('api/push?a=xsremoff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:'https://fcm.googleapis.com/x/abc'})}).then(r=>r.json()));
     ok(r.ok, 'serveur : rappel désactivé');

@@ -2343,7 +2343,7 @@ function xsPage(){XSS.p=null;XSS.l=null;stopAudio();page(X5('Connais ta religion
    b.onclick=function(){xsPart(P.id)};lst.appendChild(b)});
   lst.appendChild(gel('p','dn-mal','💡 '+X5('Selon l’école malikite (Al-Akhdari, Ibn Âshir, Ar-Risâla). En cas de doute, demande à un imam ou à ton enseignant(e).','According to the Maliki school (Al-Akhdari, Ibn Ashir, Ar-Risala). If in doubt, ask an imam or your teacher.','على المذهب المالكي (الأخضري، ابن عاشر، الرسالة). عند الشك اسأل إماما أو معلمك.','E laawol Maaliki. So a sikkii, ɗaɓɓito imaam.','Ci yoonu Maaliki. Su la sikk jàppee, laajal imaam.')))})}
 function xsPart(id){XSS.l=null;stopAudio();page('…','<div id="xs" class="xs"></div>');$('pg').dataset.k='xs1';$('pgB').onclick=bk(xsPage);var w=$('xs');
- xsWait(w,function(){var P=XS.filter(function(x){return x.id===id})[0];if(!P)return xsPage();XSS.p=P;if($('pg').dataset.k!=='xs1')return;w.innerHTML='';$('pg').querySelector('h2').textContent=XL(P.t);var n=(P.ls||[]).length,d=xsDone(P);
+ xsWait(w,function(){var P=XS.filter(function(x){return x.id===id})[0];if(!P)return xsPage();XSS.p=P;if($('pg').dataset.k!=='xs1')return;setRoute(routeNow(),true);w.innerHTML='';$('pg').querySelector('h2').textContent=XL(P.t);var n=(P.ls||[]).length,d=xsDone(P);
   var st=gel('div','xsh-n');st.innerHTML='<span><b></b><small></small></span><span><b></b><small></small></span>';var sb=st.querySelectorAll('b'),ss=st.querySelectorAll('small');
   sb[0].textContent=n;ss[0].textContent=X5('leçons','lessons','دروس','jaŋde','njàng');sb[1].textContent=d;ss[1].textContent=X5('terminées','done','منتهية','timmuɗe','jeex');
   xsHead(w,X5('Partie','Part','الجزء','Pecce','Pàcc')+' '+(XS.indexOf(P)+1),P.ic+' '+XL(P.t),P.s?XL(P.s):'',st,P.img);
@@ -2355,7 +2355,7 @@ function xsPart(id){XSS.l=null;stopAudio();page('…','<div id="xs" class="xs"><
    b.appendChild(tx);b.appendChild(gel('span','xsp-go','›'));b.onclick=function(){xsLesson(P.id,L.id)};w.appendChild(b)});
   if(xsNQ(P)){var qb=gel('button','btn fill wide xs-qz','🏆 '+X5('Quiz de toute la partie','Quiz on the whole part','اختبار الجزء كله','Ƴeewndo pecce ndee fof','Laaj ci pàcc bi yépp'));qb.type='button';qb.onclick=function(){xsQuizSet(P.id)};w.appendChild(qb)}})}
 function xsLesson(pid,lid){stopAudio();page(X5('Leçon','Lesson','درس','Jaŋde','Njàng'),'<div id="xs" class="xs"></div>');$('pg').dataset.k='xs2';var w=$('xs');$('pgB').onclick=bk(function(){xsPart(pid)});
- xsWait(w,function(){var P=XS.filter(function(x){return x.id===pid})[0],L=P&&(P.ls||[]).filter(function(x){return x.id===lid})[0];if(!L)return P?xsPart(pid):xsPage();if($('pg').dataset.k!=='xs2')return;XSS.p=P;XSS.l=L;XSS.q=null;w.innerHTML='';var i=P.ls.indexOf(L);
+ xsWait(w,function(){var P=XS.filter(function(x){return x.id===pid})[0],L=P&&(P.ls||[]).filter(function(x){return x.id===lid})[0];if(!L)return P?xsPart(pid):xsPage();if($('pg').dataset.k!=='xs2')return;XSS.p=P;XSS.l=L;XSS.q=null;setRoute(routeNow(),true);w.innerHTML='';var i=P.ls.indexOf(L);
   xsHead(w,X5('Leçon','Lesson','الدرس','Jaŋde','Njàng')+' '+(i+1)+' · '+XL(P.t),XL(L.t),L.s?XL(L.s):'',null,P.img);
   var an=gel('div','xs-aud');w.appendChild(an);var ab=gel('div');an.appendChild(ab);
   audioBar({id:'xs_'+xsK(P,L),title:XL(L.t),audio:L.audio,aud:L.aud,_an:ab});
