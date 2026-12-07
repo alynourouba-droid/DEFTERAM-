@@ -963,6 +963,24 @@ function mockSupabase(state){
     await r.evaluate(()=>drawer(true)); await r.waitForTimeout(300); ok(!(await r.isVisible('#dstats')), 'sans base reliée : aucun faux chiffre affiché'); STATS_ON=true;
     await ctx.close(); await c2.close(); await c3.close(); }
 
+  console.log('\n12a. Xam sa diine ~ Anndu diine maa');
+  { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'xam'});
+    await p.goto(BASE); await p.waitForTimeout(900);
+    ok(await p.isVisible('.lbs-xs'), 'accueil : carte « Xam sa diine »');
+    await p.click('.lbs-xs'); await p.waitForTimeout(400);
+    ok((await p.$$('.xsp')).length===14, '14 parties affichées');
+    await p.evaluate(()=>{XS[0].ls=[{id:'l1',t:{fr:'Leçon A',wo:'Njàng A'},b:[{k:'f',t:{fr:'Farata'},it:[{fr:'un',wo:'benn'}]}],q:[{q:{fr:'Q ?',wo:'Laaj ?'},o:[{fr:'Oui',wo:'Waaw'},{fr:'Non'}],a:0}]},{id:'l2',t:{fr:'Leçon B'}}]});
+    await p.click('.xsp[data-id=p1]'); await p.waitForTimeout(300); ok((await p.$$('.xsl')).length===2, 'partie : liste des leçons');
+    await p.click('.xsl[data-id=l1]'); await p.waitForTimeout(300); ok(await p.evaluate(()=>location.hash)==='#/p/xam-sa-diine/p1/l1', 'leçon : lien direct');
+    ok(await p.isVisible('.xsk-f') && await p.isVisible('#aud'), 'leçon : bloc Farata + ligne audio');
+    await p.evaluate(()=>{lang='wo';setLang();render()}); await p.waitForTimeout(300);
+    ok(/Njàng A/.test(await p.textContent('.xsh-t')) && /Jeexal/.test(await p.textContent('.xs-fin')), 'changement de langue : la leçon passe en wolof');
+    await p.click('.xs-qz'); await p.waitForTimeout(200); await p.click('.xs-op'); await p.click('.xs-qc .btn'); await p.waitForTimeout(200);
+    ok(/1 \/ 1/.test(await p.textContent('.xs-end b')) && await p.evaluate(()=>xsSt().d.p1_l1===1), 'quiz : score et leçon terminée');
+    await p.evaluate(()=>{lang='fr';setLang()}); await p.goto(BASE+'#/p/xam-sa-diine/p3'); await p.waitForTimeout(900);
+    ok(await p.isVisible('.xs-empty'), 'partie sans leçon : « Bientôt »');
+    await ctx.close(); }
+
   console.log('\n12b. Écran de bienvenue');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'bienvenue',welcome:true});
     await p.goto(BASE); await p.waitForTimeout(400);
