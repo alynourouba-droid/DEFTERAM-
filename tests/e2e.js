@@ -537,6 +537,11 @@ function mockSupabase(state){
     ok(await pm.isVisible('.lbs-dn'), 'activé : la bannière Diine e Needi apparaît sur l’accueil');
     await pm.goto(BASE+'#/p/diine'); await pm.waitForTimeout(400); await pm.click('.dn-card.dn-f'); await pm.waitForTimeout(700); ok(await pm.isVisible('.dnr-steps') && !(await pm.isVisible('.dn-les')), 'Diine e Needi : appuyer sur Femmes → d’abord l’inscription (pas encore les leçons)');
     ok(await pm.isVisible('.dn-reg'), 'Diine e Needi : formulaire d’inscription (femmes)');
+    ok(!(await pm.isVisible('.dn-self')), 'selfie désactivé par défaut : pas de bouton selfie dans le formulaire');
+    let rs=await N(pm,'selfie',{on:true}); ok(rs.err==='not_admin', 'seul l’administrateur peut activer le selfie');
+    rs=await N(pa,'selfie',{on:true}); ok(rs.ok && REDIS['defteram:dn:sf']==='1', 'administrateur : active le selfie');
+    await pm.evaluate(()=>new Promise(ok=>dnStatus(ok))); await pm.evaluate(()=>dnSpace('f')); await pm.waitForTimeout(700); ok(await pm.isVisible('.dn-self'), 'selfie activé : le bouton selfie apparaît');
+    rs=await N(pm,'register',{s:'f',name:'Aïssatou Ba',disp:'Aïssatou',contact:'770000000',age:true,consent:true}); ok(rs.err==='bad_selfie', 'selfie activé : obligatoire pour s’inscrire');
     let r=await N(pm,'register',{s:'f',name:'Aïssatou Ba',disp:'Aïssatou',contact:'770000000',age:true,consent:false,selfie:SELF}); ok(r.err==='consent', 'inscription : les deux cases sont obligatoires');
     r=await N(pm,'register',{s:'f',name:'Aïssatou Ba',disp:'Aïssatou',contact:'770000000',age:true,consent:true,selfie:SELF}); ok(r.ok, 'inscription envoyée');
     ok(REDIS['defteram:dn:selfie:aissa.ba']===SELF, 'selfie gardé en privé en attendant la décision');
@@ -575,7 +580,9 @@ function mockSupabase(state){
     await N(pa,'model',{k:'h',v:'C'}); await N(pa,'model',{k:'s',v:'A'});
     r=await N(pm,'post',{s:'f',text:'x'}); ok(r.err==='forbidden', 'membre : ne publie pas dans le groupe');
     r=await N(pm,'feed',null,'&s=f'); ok(r.ok && r.j.posts[0].text==='Leçon : les étapes du ghusl' && r.j.posts[0].name==='Oustaza Mariama', 'membre : lit la leçon');
-    r=await N(ph,'register',{s:'h',name:'Moussa Diallo',disp:'Moussa',contact:'780000000',age:true,consent:true,selfie:SELF}); await N(pa,'decide',{u:'moussa.d',ok:true});
+    r=await N(pa,'selfie',{on:false}); ok(r.ok && REDIS['defteram:dn:sf']==='0', 'administrateur : désactive le selfie');
+    r=await N(ph,'register',{s:'h',name:'Moussa Diallo',disp:'Moussa',contact:'780000000',age:true,consent:true}); ok(r.ok && !REDIS['defteram:dn:selfie:moussa.d'], 'selfie désactivé : inscription sans selfie acceptée');
+    await N(pa,'decide',{u:'moussa.d',ok:true});
     r=await N(ph,'feed',null,'&s=f'); ok(r.err==='forbidden', 'un homme ne voit pas l’espace des femmes');
     r=await N(pm,'send',{u:'aissa.ba',k:'t',text:'J’ai une question sur les règles'}); ok(r.ok, 'membre : question privée envoyée');
     r=await N(pt,'inbox'); ok(r.ok && r.j.list.length===1 && r.j.list[0].disp==='Aïssatou', 'enseignante : voit la conversation');

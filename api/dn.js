@@ -114,7 +114,7 @@ module.exports = async (req, res) => {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20');
       return send(200, { items: Array.isArray(L) ? L : [] });
     }
-    if (a === 'status') { const [on, th, mh, ms] = await redis(c, [['GET', D + 'on'], ['GET', D + 'th'], ['GET', D + 'mh'], ['GET', D + 'ms']]); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20'); return send(200, { on: on === '1', th: +th || 1, mh: /^[ABC]$/.test(mh || '') ? mh : 'C', ms: /^[ABC]$/.test(ms || '') ? ms : 'A' }); }
+    if (a === 'status') { const [on, th, mh, ms, sf] = await redis(c, [['GET', D + 'on'], ['GET', D + 'th'], ['GET', D + 'mh'], ['GET', D + 'ms'], ['GET', D + 'sf']]); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20'); return send(200, { on: on === '1', th: +th || 1, mh: /^[ABC]$/.test(mh || '') ? mh : 'C', ms: /^[ABC]$/.test(ms || '') ? ms : 'A', sf: sf === '1' }); }
     if (a === 'visit' && req.method === 'POST') {
       const b = await readBody(req);
       const v = String((b && b.v) || '');
@@ -288,12 +288,14 @@ module.exports = async (req, res) => {
       if (!SECS.includes(sc) || !LANGS.includes(g)) return send(400, { error: 'bad_choice' });
       if (name.length < 3 || disp.length < 2 || contact.length < 5) return send(400, { error: 'missing' });
       if (b.age !== true || b.consent !== true) return send(400, { error: 'consent' });
-      if (!/^[A-Za-z0-9+/=]{1000,400000}$/.test(selfie)) return send(400, { error: 'bad_selfie' });
+      // Selfie : demandé seulement si l'administrateur l'a activé (désactivé par défaut).
+      const [sfOn] = await redis(c, [['GET', D + 'sf']]);
+      if ((sfOn === '1' || selfie) && !/^[A-Za-z0-9+/=]{1000,400000}$/.test(selfie)) return send(400, { error: 'bad_selfie' });
       const rk = P + 'rl:dnreg:' + Math.floor(Date.now() / 3600000);
       const [n] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 7200]]);
       if (n > 200) return send(429, { error: 'rate_limit' });
       const x = { s, c: sc, g, name, disp, contact, st: 'p', t: Date.now() };
-      await redis(c, [['SET', D + 'u:' + me, JSON.stringify(x)], ['SET', D + 'selfie:' + me, selfie, 'EX', 30 * 86400], ['SADD', D + 'req:' + s, me]]);
+      await redis(c, [['SET', D + 'u:' + me, JSON.stringify(x)], ['SADD', D + 'req:' + s, me]].concat(selfie ? [['SET', D + 'selfie:' + me, selfie, 'EX', 30 * 86400]] : []));
       await notifyAdmin(c, { k: 'reg', title: '📝 Nouvelle inscription', body: disp + (s === 'f' ? ' (femmes)' : ' (hommes)') + ' · ' + (sc === 'l' ? 'Laaj sa diine' : 'Cours en ligne') + ' · ' + ({ p: 'Pulaar', w: 'Wolof', f: 'Français', a: 'Arabe' })[g] });
       return send(200, { ok: true });
     }
@@ -497,6 +499,7 @@ module.exports = async (req, res) => {
     }
     if (a === 'aname') { const n = clean(b.name, 40); await redis(c, n ? [['SET', D + 'aname', n]] : [['DEL', D + 'aname']]); return send(200, { ok: true, name: n || null }); }
     if (a === 'theme') { const n = Math.round(+b.th); if (!(n >= 1 && n <= 5)) return send(400, { error: 'bad_theme' }); await redis(c, [['SET', D + 'th', String(n)]]); return send(200, { ok: true, th: n }); }
+    if (a === 'selfie') { await redis(c, [['SET', D + 'sf', b.on ? '1' : '0']]); return send(200, { ok: true, sf: !!b.on }); }
     if (a === 'toggle') { await redis(c, [['SET', D + 'on', b.on ? '1' : '0']]); return send(200, { ok: true, on: !!b.on }); }
     if (a === 'decide') {
       const u = String(b.u || '');
