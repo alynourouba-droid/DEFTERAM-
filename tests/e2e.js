@@ -32,7 +32,7 @@ global.fetch = async (u, o) => {
       if(op==='LTRIM'){ if(REDIS[k]) REDIS[k]=rng(REDIS[k],a[0],a[1]); return {result:'OK'}; }
       if(op==='LRANGE') return {result:rng(REDIS[k]||[],a[0],a[1])};
       if(op==='RPUSH'){ const L=REDIS[k]=REDIS[k]||[]; L.push(...a); return {result:L.length}; }
-      if(op==='EXISTS') return {result:REDIS[k]!=null?1:0};
+      if(op==='EXISTS') return {result:[k,...a].filter(x=>REDIS[x]!=null).length};
       if(op==='STRLEN') return {result:REDIS[k]==null?0:String(REDIS[k]).length};
       if(op==='PERSIST') return {result:1};
       if(op==='HVALS') return {result:Object.values(REDIS[k]||{}).map(String)};
@@ -1105,6 +1105,68 @@ function mockSupabase(state){
     ok(!REDIS['defteram:va'], 'retirer : l’annonce est supprimée');
     await pv.goto(BASE+'#/c/fav'); await pv.goto(BASE); await pv.waitForTimeout(1200); ok(!(await pv.isVisible('#vaB .vab')), 'accueil : la carte a disparu');
     REDIS['defteram:admin']=old; await ca.close(); await cv.close(); }
+
+  console.log('\n12a5. « Ajoute un poème » : envoi public, vu seulement par l’administrateur');
+  { STATS_ON=true; Object.keys(REDIS).filter(k=>k.startsWith('defteram:rl:')).forEach(k=>delete REDIS[k]);
+    const up=async(pg,id)=>{ await pg.goto(BASE+'#/p/compte'); await pg.waitForSelector('#acc .tabs2 button:nth-child(2)',{timeout:8000}); await pg.click('.tabs2 button:nth-child(2)'); await pg.fill('#aId',id); await pg.fill('#aPw','123456'); await pg.fill('#aPw2','123456'); await pg.click('#acc [type=submit]'); await pg.waitForTimeout(1000); };
+    const old=REDIS['defteram:admin'];
+    const cv=await b.newContext({serviceWorkers:'block'}), pv=await newPage(cv,{name:'ps-visiteur',allowErr:true,allow404:true});
+    await pv.goto(BASE); await pv.waitForTimeout(500); await pv.click('#menuB').catch(()=>{}); await pv.waitForTimeout(300);
+    const inMenu=await pv.evaluate(()=>{drawer(true);return [...document.querySelectorAll('#drawer .mi')].some(x=>/Ajoute un poème/.test(x.textContent))}); ok(inMenu, 'menu : « Ajoute un poème »');
+    await pv.goto(BASE+'#/p/ajoute-un-poeme'); await pv.waitForTimeout(600);
+    ok(await pv.isVisible('#psT') && await pv.isVisible('#psX') && await pv.isVisible('#psGo'), 'page : titre, auteur, texte, bouton Envoyer');
+    await pv.click('#psGo'); ok(/titre/.test(await pv.textContent('#psw .err')), 'sans titre : message d’aide');
+    await pv.fill('#psT','Poème de test'); await pv.fill('#psA','Cheikh Ibrahima Niass'); await pv.fill('#psX','بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ\nالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ'); await pv.fill('#psN','Moussa');
+    await pv.click('#psGo'); await pv.waitForTimeout(900);
+    ok(/Poème reçu/.test(await pv.textContent('#psw')), 'envoi texte : « Merci ! Poème reçu »');
+    const H=()=>Object.values(REDIS['defteram:ps']||{}).map(x=>JSON.parse(x));
+    let sent=H()[0]; ok(sent && sent.t==='Poème de test' && sent.name==='Moussa' && sent.st==='new' && /الْحَمْدُ/.test(sent.tx), 'poème gardé en attente', sent);
+    ok(!(await fetch(BASE+'api/admin?a=pp').then(r=>r.json())).pp.length, 'pas publié tout de suite');
+    // PDF
+    const pdf=Buffer.concat([Buffer.from('%PDF-1.4\n'),Buffer.alloc(600*1024,65),Buffer.from('\n%%EOF')]);
+    await pv.click('text=Envoyer un autre poème'); await pv.waitForTimeout(300);
+    await pv.fill('#psT','Poème en PDF'); await pv.click('#psM2'); await pv.setInputFiles('#psFile',{name:'poeme.pdf',mimeType:'application/pdf',buffer:pdf}); await pv.waitForTimeout(300);
+    ok(/poeme\.pdf/.test(await pv.textContent('#psP')), 'PDF choisi');
+    await pv.click('#psGo'); await pv.waitForTimeout(1500);
+    ok(/Poème reçu/.test(await pv.textContent('#psw')), 'envoi PDF (2 morceaux) : reçu');
+    const pr=H().find(x=>x.t==='Poème en PDF'); ok(pr && pr.pdf && pr.pdf.ok && pr.pdf.n===2 && !pr.k, 'PDF complet enregistré', pr);
+    let r=await fetch(BASE+'api/admin?a=ps_send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:'faux',pdf:{size:5000}})}).then(r=>r.json());
+    let r2=await fetch(BASE+'api/admin?a=ps_chunk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,k:r.k,i:0,data:Buffer.from('<html>pas un pdf').toString('base64')})}).then(r=>r.json());
+    ok(r2.error==='not_pdf', 'un faux PDF est refusé', r2);
+    r2=await fetch(BASE+'api/admin?a=ps_chunk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,k:'mauvaise-cle',i:0,data:'JVBERi0='})}).then(r=>r.json());
+    ok(r2.error==='bad_key', 'morceau sans la bonne clé : refusé');
+    // visiteur : pas d'accès à la liste
+    await up(pv,'visiteur.ps');
+    r=await pv.evaluate(()=>apiAdmin('ps_list').then(()=>'ok',e=>e.code)); ok(r==='not_admin', 'un visiteur ne voit pas les poèmes reçus');
+    r=await pv.evaluate(()=>apiAdmin('ps_pub',{body:{t:'x',cat:'niass',lang:'ar',lines:['a']}}).then(()=>'ok',e=>e.code)); ok(r==='not_admin', 'un visiteur ne peut pas publier');
+    // administrateur
+    const ca=await b.newContext({serviceWorkers:'block'}), pa=await newPage(ca,{name:'ps-admin',allowErr:true,allow404:true}); await up(pa,'chef.ps'); REDIS['defteram:admin']='chef.ps';
+    const ov=await pa.evaluate(()=>apiAdmin('overview')); ok(ov.psn===2, 'résumé : 2 poèmes nouveaux', ov.psn);
+    await pa.evaluate(()=>{AUTH.admin=true;ADM.psn=2;ADM.tab='ps';admin()}); await pa.waitForTimeout(900);
+    ok(/Poèmes reçus \(2\)/.test(await pa.textContent('#adm .tabs2')), 'onglet « 📥 Poèmes reçus (2) »');
+    ok((await pa.$$('#adm .psit')).length===2 && /Moussa/.test(await pa.textContent('#adm')), 'liste : 2 poèmes avec l’envoyeur');
+    const st=await pa.evaluate(id=>fetch('api/admin?a=ps_pdf&id='+id,{headers:{Authorization:'Bearer '+AUTH.s.tk}}).then(async r=>[r.status,r.headers.get('content-type'),(await r.arrayBuffer()).byteLength]),pr.id);
+    ok(st[0]===200 && /pdf/.test(st[1]) && st[2]===pdf.length, 'administrateur : le PDF s’ouvre en entier', st);
+    ok((await fetch(BASE+'api/admin?a=ps_pdf&id='+pr.id)).status===401, 'PDF fermé sans compte');
+    await pa.click('#adm .psit[data-id="'+sent.id+'"] button:has-text("Lire")'); ok(await pa.isVisible('#adm .psit[data-id="'+sent.id+'"] .psfull'), '👁️ Lire : texte complet');
+    await pa.click('#adm .psit[data-id="'+sent.id+'"] button:has-text("Publier")'); await pa.waitForTimeout(300);
+    ok(await pa.inputValue('#ppT')==='Poème de test' && await pa.inputValue('#ppCat')==='niass' && await pa.inputValue('#ppLang')==='ar', 'formulaire rempli : titre, rubrique Niass, arabe');
+    await pa.fill('#ppAr','قصيدة التجربة'); await pa.click('#ppGo'); await pa.waitForTimeout(1200);
+    const pub=(await fetch(BASE+'api/admin?a=pp').then(r=>r.json())).pp; ok(pub.length===1 && pub[0].title==='Poème de test' && pub[0].lines.length===2 && pub[0].ar==='قصيدة التجربة', 'publié dans l’application', pub);
+    ok(H().find(x=>x.id===sent.id).st==='pub' && !REDIS['defteram:ps:new'].has(sent.id), 'reçu marqué « publié »');
+    await pv.goto(BASE+'#/c/fav'); await pv.goto(BASE); await pv.waitForTimeout(1200);
+    ok(await pv.evaluate(id=>all().some(b=>b.id===id),pub[0].id), 'visiteur : le poème est dans la bibliothèque');
+    await pv.goto(BASE+'#/t/'+pub[0].id); await pv.waitForTimeout(800); ok(/الْحَمْدُ/.test(await pv.textContent('body')), 'visiteur : le poème s’ouvre');
+    await pv.goto(BASE+'#/c/niass'); await pv.waitForTimeout(700); ok(/Poème de test/.test(await pv.textContent('body')), 'rubrique Cheikh Ibrahima Niass : le poème apparaît');
+    // modifier puis retirer
+    await pa.evaluate(()=>{ADM.tab='ps';admin()}); await pa.waitForTimeout(900);
+    await pa.click('#adm .psit[data-id="'+sent.id+'"] button:has-text("Modifier")'); await pa.waitForTimeout(200); await pa.fill('#ppT','Poème corrigé'); await pa.click('#ppGo'); await pa.waitForTimeout(1000);
+    let pp2=(await fetch(BASE+'api/admin?a=pp').then(r=>r.json())).pp; ok(pp2.length===1 && pp2[0].title==='Poème corrigé' && pp2[0].id===pub[0].id, 'modifier : même poème, titre corrigé');
+    pa.once('dialog',d=>d.accept()); await pa.click('#adm button:has-text("Retirer")'); await pa.waitForTimeout(1000);
+    ok(!(await fetch(BASE+'api/admin?a=pp').then(r=>r.json())).pp.length, 'retirer : le poème quitte l’application');
+    pa.once('dialog',d=>d.accept()); await pa.click('#adm .psit[data-id="'+pr.id+'"] .psdel'); await pa.waitForTimeout(1000);
+    ok(!H().some(x=>x.id===pr.id) && !REDIS['defteram:ps:pdf:'+pr.id+':0'], 'supprimer : le PDF reçu est effacé');
+    REDIS['defteram:admin']=old; delete REDIS['defteram:ps']; delete REDIS['defteram:pp']; delete REDIS['defteram:ps:new']; await ca.close(); await cv.close(); }
 
   console.log('\n12b. Écran de bienvenue');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'bienvenue',welcome:true});

@@ -9,6 +9,10 @@
 //   GET /api/admin?a=va → { va: { id, t, at, until, dur, n } | null }  annonce vocale de l'accueil (public)
 //   POST /api/admin?a=va_play { id }  → +1 écoute (public)
 //   (admin) POST /api/admin?a=va_save { id, t, days, dur }  ·  POST /api/admin?a=va_del
+//   POST /api/admin?a=ps_send { t, au, name, tx, pdf:{ size } } → { id, k, n }  « Ajoute un poème » (public)
+//   POST /api/admin?a=ps_chunk { id, k, i, data } · ?a=ps_done { id, k }   (PDF en morceaux de 512 Ko, 3 Mo max)
+//   GET  /api/admin?a=pp → { pp: [poème publié] }  poèmes publiés par l'administrateur (public)
+//   (admin) GET ?a=ps_list · GET ?a=ps_pdf&id= · POST ?a=ps_del { id } · ?a=ps_pub { id, t, ar, au, cat, lang, lines } · ?a=pp_del { pid }
 //     site = { f:{ fonction: false }, g:{ rubrique: { h, t } }, i:{ catégorie: { h, t } }, xt, x:[{ id, ic, t, d, body, url }] }
 // Compte connecté (Authorization: Bearer <token>) :
 //   POST /api/admin?a=claim { code }   → devient administrateur (une seule fois, code secret)
@@ -24,6 +28,7 @@ const crypto = require('crypto');
 const P = 'defteram:';
 const { blobToken } = require('./_lib');
 // Empreinte SHA-256 du code secret d'administration (le code lui-même n'est pas dans le code source).
+const PS_CHUNK = 512 * 1024, PS_MAX = 3 * 1024 * 1024;   // PDF des poèmes envoyés : morceaux de 512 Ko, 3 Mo max
 const CLAIM_HASH = '75fb5d14b1fb4fc24d8fc2286c868f3edc5fdff3c6d2a02cd68b7e30bee3c628';
 
 function cfg() {
@@ -51,14 +56,14 @@ async function redis(c, commands) {
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 64, { N: 16384, r: 8, p: 1 }, (e, k) => e ? no(e) : ok(k)));
 const toMap = a => { const m = {}; for (let i = 0; a && i < a.length; i += 2) m[a[i]] = +a[i + 1] || 0; return m; };
-async function readBody(req) {
+async function readBody(req, max) {
   if (req.body !== undefined && req.body !== null) {
     if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch (e) { return null; } }
     if (Buffer.isBuffer(req.body)) { try { return JSON.parse(req.body.toString('utf8')); } catch (e) { return null; } }
     return req.body;
   }
   let raw = '';
-  for await (const chunk of req) { raw += chunk; if (raw.length > 100000) return null; }
+  for await (const chunk of req) { raw += chunk; if (raw.length > (max || 100000)) return null; }
   try { return raw ? JSON.parse(raw) : {}; } catch (e) { return null; }
 }
 async function scanKeys(c, pattern) {
@@ -140,6 +145,60 @@ module.exports = async (req, res) => {
       return send(200, { ok: true });
     }
 
+    // ---- « Ajoute un poème » : envoi public, vu seulement par l'administrateur ----
+    if (a === 'pp' && req.method === 'GET') {
+      const [h] = await redis(c, [['HVALS', P + 'pp']]);
+      const pp = (h || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean).sort((x, y) => x.at - y.at);
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
+      return send(200, { pp });
+    }
+    if (a === 'ps_send' && req.method === 'POST') {
+      if (await limited('psend', 3)) return send(429, { error: 'rate_limit' });
+      const b = await readBody(req, 300000);
+      if (!b) return send(400, { error: 'bad_request' });
+      const one = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+      const t = one(b.t, 120), au = one(b.au, 80), name = one(b.name, 60);
+      const tx = String(b.tx || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 60000);
+      const size = b.pdf ? Math.round(+b.pdf.size || 0) : 0;
+      if (!t) return send(400, { error: 'no_title' });
+      if (!tx && !size) return send(400, { error: 'empty' });
+      if (b.pdf && (size < 100 || size > PS_MAX)) return send(400, { error: 'pdf_size' });
+      const [hl] = await redis(c, [['HLEN', P + 'ps']]);
+      if (+hl >= 500) return send(503, { error: 'full' });
+      const id = 's' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+      const rec = { id, t, au, name, tx, at: Date.now(), st: 'new' };
+      let k = null, n = 0;
+      if (size) { k = crypto.randomBytes(12).toString('hex'); n = Math.ceil(size / PS_CHUNK); rec.pdf = { size, n, ok: false }; rec.k = sha(k); }
+      const cmds = [['HSET', P + 'ps', id, JSON.stringify(rec)]];
+      if (!size) cmds.push(['SADD', P + 'ps:new', id]);
+      await redis(c, cmds);
+      return send(200, { ok: true, id, k, n });
+    }
+    if ((a === 'ps_chunk' || a === 'ps_done') && req.method === 'POST') {
+      if (await limited('pschunk', 20)) return send(429, { error: 'rate_limit' });
+      const b = await readBody(req, 1200000);
+      if (!b) return send(400, { error: 'bad_request' });
+      const id = String(b.id || '');
+      if (!/^s[a-z0-9]{6,30}$/.test(id)) return send(400, { error: 'bad_id' });
+      const [r] = await redis(c, [['HGET', P + 'ps', id]]);
+      let rec = null; try { rec = r ? JSON.parse(r) : null; } catch (e) {}
+      if (!rec || !rec.pdf || rec.pdf.ok || !rec.k || rec.k !== sha(String(b.k || ''))) return send(403, { error: 'bad_key' });
+      if (a === 'ps_chunk') {
+        const i = parseInt(b.i, 10), data = String(b.data || '');
+        if (!(i >= 0 && i < rec.pdf.n)) return send(400, { error: 'bad_index' });
+        if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length > Math.ceil(PS_CHUNK / 3) * 4) return send(400, { error: 'bad_data' });
+        if (i === 0 && Buffer.from(data.slice(0, 8), 'base64').toString('latin1').slice(0, 4) !== '%PDF') return send(400, { error: 'not_pdf' });
+        await redis(c, [['SET', P + 'ps:pdf:' + id + ':' + i, data, 'EX', 86400 * 120]]);
+        return send(200, { ok: true });
+      }
+      const keys = []; for (let i = 0; i < rec.pdf.n; i++) keys.push(P + 'ps:pdf:' + id + ':' + i);
+      const [ex] = await redis(c, [['EXISTS', ...keys]]);
+      if (+ex !== rec.pdf.n) return send(400, { error: 'missing_parts' });
+      rec.pdf.ok = true; delete rec.k;
+      await redis(c, [['HSET', P + 'ps', id, JSON.stringify(rec)], ['SADD', P + 'ps:new', id]]);
+      return send(200, { ok: true });
+    }
+
     // ---- compte connecté ----
     const hm = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
     if (!hm) return send(401, { error: 'not_signed_in' });
@@ -172,6 +231,80 @@ module.exports = async (req, res) => {
     }
     if (a === 'va_del' && req.method === 'POST') {
       await redis(c, [['DEL', P + 'va', P + 'va:n']]);
+      return send(200, { ok: true });
+    }
+    if (a === 'ps_list' && req.method === 'GET') {
+      const [h, pp] = await redis(c, [['HVALS', P + 'ps'], ['HVALS', P + 'pp']]);
+      const ps = (h || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(x => x && (!x.pdf || x.pdf.ok)).sort((x, y) => y.at - x.at);
+      ps.forEach(x => { delete x.k; });
+      const pl = (pp || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean).sort((x, y) => y.at - x.at);
+      return send(200, { ps, pp: pl });
+    }
+    if (a === 'ps_pdf' && req.method === 'GET') {
+      const id = String(q.id || '');
+      if (!/^s[a-z0-9]{6,30}$/.test(id)) return send(400, { error: 'bad_id' });
+      const [r] = await redis(c, [['HGET', P + 'ps', id]]);
+      let rec = null; try { rec = r ? JSON.parse(r) : null; } catch (e) {}
+      if (!rec || !rec.pdf || !rec.pdf.ok) return send(404, { error: 'not_found' });
+      const keys = []; for (let i = 0; i < rec.pdf.n; i++) keys.push(P + 'ps:pdf:' + id + ':' + i);
+      const [parts] = await redis(c, [['MGET', ...keys]]);
+      if (!parts || parts.some(x => !x)) return send(404, { error: 'expired' });
+      const buf = Buffer.concat(parts.map(x => Buffer.from(x, 'base64')));
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'inline; filename="poeme.pdf"');
+      return res.end(buf);
+    }
+    if (a === 'ps_del' && req.method === 'POST') {
+      const b = await readBody(req) || {}, id = String(b.id || '');
+      if (!/^s[a-z0-9]{6,30}$/.test(id)) return send(400, { error: 'bad_id' });
+      const [r] = await redis(c, [['HGET', P + 'ps', id]]);
+      let rec = null; try { rec = r ? JSON.parse(r) : null; } catch (e) {}
+      const cmds = [['HDEL', P + 'ps', id], ['SREM', P + 'ps:new', id]];
+      if (rec && rec.pdf) for (let i = 0; i < rec.pdf.n; i++) cmds.push(['DEL', P + 'ps:pdf:' + id + ':' + i]);
+      await redis(c, cmds);
+      return send(200, { ok: true });
+    }
+    if (a === 'ps_pub' && req.method === 'POST') {
+      const b = await readBody(req, 300000) || {};
+      const one = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+      const t = one(b.t, 120), ar = one(b.ar, 160), au = one(b.au, 80), cat = String(b.cat || ''), lang = String(b.lang || '');
+      const lines = (Array.isArray(b.lines) ? b.lines : []).map(x => one(x, 800)).filter(Boolean).slice(0, 3000);
+      if (!t) return send(400, { error: 'no_title' });
+      if (!lines.length) return send(400, { error: 'empty' });
+      if (!/^[a-z0-9_-]{1,30}$/.test(cat)) return send(400, { error: 'bad_cat' });
+      if (!['ar', 'fr', 'ff', 'wo', 'en'].includes(lang)) return send(400, { error: 'bad_lang' });
+      const id = String(b.id || '');
+      let rec = null;
+      if (id) {
+        if (!/^s[a-z0-9]{6,30}$/.test(id)) return send(400, { error: 'bad_id' });
+        const [r] = await redis(c, [['HGET', P + 'ps', id]]);
+        try { rec = r ? JSON.parse(r) : null; } catch (e) {}
+        if (!rec) return send(404, { error: 'not_found' });
+      }
+      const pid0 = String(b.pid || (rec && rec.pid) || '');
+      const pid = /^u[a-z0-9]{4,14}$/.test(pid0) ? pid0 : 'u' + Date.now().toString(36);
+      const [old] = await redis(c, [['HGET', P + 'pp', pid]]);
+      let o = null; try { o = old ? JSON.parse(old) : null; } catch (e) {}
+      const poem = { id: pid, cat, lang, title: t, au, lines, at: o ? o.at : Date.now(), from: rec ? rec.id : (o && o.from) || '' };
+      if (ar) poem.ar = ar;
+      const cmds = [['HSET', P + 'pp', pid, JSON.stringify(poem)]];
+      if (rec) { rec.st = 'pub'; rec.pid = pid; cmds.push(['HSET', P + 'ps', rec.id, JSON.stringify(rec)], ['SREM', P + 'ps:new', rec.id]); }
+      await redis(c, cmds);
+      return send(200, { ok: true, poem });
+    }
+    if (a === 'pp_del' && req.method === 'POST') {
+      const b = await readBody(req) || {}, pid = String(b.pid || '');
+      if (!/^u[a-z0-9]{4,14}$/.test(pid)) return send(400, { error: 'bad_id' });
+      const [old] = await redis(c, [['HGET', P + 'pp', pid]]);
+      let o = null; try { o = old ? JSON.parse(old) : null; } catch (e) {}
+      const cmds = [['HDEL', P + 'pp', pid]];
+      if (o && o.from) {
+        const [r] = await redis(c, [['HGET', P + 'ps', o.from]]);
+        let rec = null; try { rec = r ? JSON.parse(r) : null; } catch (e) {}
+        if (rec) { rec.st = 'ret'; delete rec.pid; cmds.push(['HSET', P + 'ps', rec.id, JSON.stringify(rec)]); }
+      }
+      await redis(c, cmds);
       return send(200, { ok: true });
     }
     if (a === 'site_save' && req.method === 'POST') {
@@ -225,9 +358,9 @@ module.exports = async (req, res) => {
     }
     if (a === 'overview') {
       const users = await scanKeys(c, P + 'user:*');
-      const r = await redis(c, [['MGET', P + 'visitors', P + 'visits', P + 'shares', P + 'installs'], ['LLEN', P + 'msgs'], ['GET', P + 'msgs_unread'], ['HLEN', P + 'guides']]);
+      const r = await redis(c, [['MGET', P + 'visitors', P + 'visits', P + 'shares', P + 'installs'], ['LLEN', P + 'msgs'], ['GET', P + 'msgs_unread'], ['HLEN', P + 'guides'], ['SCARD', P + 'ps:new']]);
       const v = r[0] || [];
-      return send(200, { visitors: +v[0] || 0, visits: +v[1] || 0, shares: +v[2] || 0, installs: +v[3] || 0, users: users.length, msgs: +r[1] || 0, unread: +r[2] || 0, guides: +r[3] || 0, blob: !!blobToken(), admin: me });
+      return send(200, { visitors: +v[0] || 0, visits: +v[1] || 0, shares: +v[2] || 0, installs: +v[3] || 0, users: users.length, msgs: +r[1] || 0, unread: +r[2] || 0, guides: +r[3] || 0, psn: +r[4] || 0, blob: !!blobToken(), admin: me });
     }
     if (a === 'items') {
       const [views, sh] = await redis(c, [['HGETALL', P + 'views'], ['HGETALL', P + 'ishares']]);
