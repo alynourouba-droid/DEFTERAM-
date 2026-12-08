@@ -6,6 +6,9 @@
 //   GET  /api/admin?a=theme            → couleurs et style choisis par l'administrateur
 //   (admin) POST /api/admin?a=theme_save { theme: { c, s, f } }
 //   GET /api/admin?a=site → { site } (public) · (admin) POST /api/admin?a=site_save { site }
+//   GET /api/admin?a=va → { va: { id, t, at, until, dur, n } | null }  annonce vocale de l'accueil (public)
+//   POST /api/admin?a=va_play { id }  → +1 écoute (public)
+//   (admin) POST /api/admin?a=va_save { id, t, days, dur }  ·  POST /api/admin?a=va_del
 //     site = { f:{ fonction: false }, g:{ rubrique: { h, t } }, i:{ catégorie: { h, t } }, xt, x:[{ id, ic, t, d, body, url }] }
 // Compte connecté (Authorization: Bearer <token>) :
 //   POST /api/admin?a=claim { code }   → devient administrateur (une seule fois, code secret)
@@ -96,6 +99,24 @@ module.exports = async (req, res) => {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       return send(200, { site: st });
     }
+    // ---- annonce vocale de l'accueil (public, lecture) : disparaît seule à la date de fin ----
+    if (a === 'va' && req.method === 'GET') {
+      const [v, n] = await redis(c, [['GET', P + 'va'], ['GET', P + 'va:n']]);
+      let va = null; try { va = v ? JSON.parse(v) : null; } catch (e) {}
+      if (va && va.until && Date.now() > va.until) va = null;
+      if (va) va.n = +n || 0;
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=60');
+      return send(200, { va });
+    }
+    if (a === 'va_play' && req.method === 'POST') {
+      if (await limited('vaplay', 30)) return send(429, { error: 'rate_limit' });
+      const b = await readBody(req) || {};
+      const [v] = await redis(c, [['GET', P + 'va']]);
+      let va = null; try { va = v ? JSON.parse(v) : null; } catch (e) {}
+      if (!va || va.id !== String(b.id || '')) return send(200, { ok: false });
+      const [n] = await redis(c, [['INCR', P + 'va:n']]);
+      return send(200, { ok: true, n });
+    }
     // ---- live vidéo / audio de l'administrateur (public, lecture) ----
     if (a === 'live' && req.method === 'GET') {
       const [l] = await redis(c, [['GET', P + 'live']]);
@@ -136,6 +157,23 @@ module.exports = async (req, res) => {
     }
     if (admin !== me) return send(403, { error: 'not_admin' });
 
+    if (a === 'va_save' && req.method === 'POST') {
+      const b = await readBody(req) || {};
+      const id = String(b.id || ''), t = String(b.t || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120), days = Math.round(+b.days || 0), dur = Math.max(0, Math.min(3600, Math.round(+b.dur || 0)));
+      if (!/^[A-Za-z0-9_-]{6,80}$/.test(id)) return send(400, { error: 'bad_audio' });
+      if (![0, 1, 3, 7, 30].includes(days)) return send(400, { error: 'bad_days' });
+      const [old] = await redis(c, [['GET', P + 'va']]);
+      let o = null; try { o = old ? JSON.parse(old) : null; } catch (e) {}
+      const now = Date.now(), va = { id, t, at: now, until: days ? now + days * 86400000 : 0, days, dur };
+      const cmds = [['SET', P + 'va', JSON.stringify(va)]];
+      if (!o || o.id !== id) cmds.push(['SET', P + 'va:n', 0]);
+      await redis(c, cmds);
+      return send(200, { ok: true, va });
+    }
+    if (a === 'va_del' && req.method === 'POST') {
+      await redis(c, [['DEL', P + 'va', P + 'va:n']]);
+      return send(200, { ok: true });
+    }
     if (a === 'site_save' && req.method === 'POST') {
       const b = await readBody(req) || {}, x = b.site || {};
       const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n);

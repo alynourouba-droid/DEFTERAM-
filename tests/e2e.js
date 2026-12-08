@@ -1071,6 +1071,41 @@ function mockSupabase(state){
     ok(!(await p.$('#shc')), 'fenêtre de partage fermée après le partage');
     await ctx.close(); }
 
+  console.log('\n12a4. Annonce vocale sur l’accueil (administrateur)');
+  { STATS_ON=true; Object.keys(REDIS).filter(k=>k.startsWith('defteram:rl:')).forEach(k=>delete REDIS[k]);
+    const up=async(pg,id)=>{ await pg.goto(BASE+'#/p/compte'); await pg.waitForSelector('#acc .tabs2 button:nth-child(2)',{timeout:8000}); await pg.click('.tabs2 button:nth-child(2)'); await pg.fill('#aId',id); await pg.fill('#aPw','123456'); await pg.fill('#aPw2','123456'); await pg.click('#acc [type=submit]'); await pg.waitForTimeout(1000); };
+    // petit fichier WAV (1 s) pour simuler un vocal
+    const sr=8000,n=sr,buf=Buffer.alloc(44+n*2); buf.write('RIFF',0); buf.writeUInt32LE(36+n*2,4); buf.write('WAVEfmt ',8); buf.writeUInt32LE(16,16); buf.writeUInt16LE(1,20); buf.writeUInt16LE(1,22); buf.writeUInt32LE(sr,24); buf.writeUInt32LE(sr*2,28); buf.writeUInt16LE(2,32); buf.writeUInt16LE(16,34); buf.write('data',36); buf.writeUInt32LE(n*2,40);
+    for(let i=0;i<n;i++) buf.writeInt16LE(Math.round(Math.sin(i/8)*8000),44+i*2);
+    const old=REDIS['defteram:admin'];
+    const ca=await b.newContext({serviceWorkers:'block'}), pa=await newPage(ca,{name:'va-admin',allowErr:true,allow404:true}); await up(pa,'chef.va'); REDIS['defteram:admin']='chef.va';
+    let r=await fetch(BASE+'api/admin?a=va').then(r=>r.json()); ok(r.va===null, 'pas d’annonce vocale au départ');
+    const cv=await b.newContext({serviceWorkers:'block'}), pv=await newPage(cv,{name:'va-visiteur',allowErr:true,allow404:true}); await up(pv,'visiteur.va');
+    r=await pv.evaluate(()=>apiAdmin('va_save',{body:{id:'abcdefgh',t:'x',days:3}}).then(()=>'ok',e=>e.code)); ok(r==='not_admin', 'seul l’administrateur publie une annonce vocale');
+    await pa.evaluate(()=>{AUTH.admin=true;ADM.tab='va';admin()}); await pa.waitForTimeout(900);
+    ok(await pa.isVisible('#adm .vamic') && await pa.isVisible('#adm .vadays'), 'administration : micro, fichier, titre et durée');
+    await pa.setInputFiles('#adm .varec input[type=file]',{name:'vocal.wav',mimeType:'audio/wav',buffer:buf}); await pa.waitForTimeout(800);
+    ok(await pa.isVisible('#adm .vapv .vapb'), 'vocal choisi : on peut le réécouter avant de publier');
+    await pa.fill('#adm .vaadm input.in','Le cours de ce soir commence à 21 h'); await pa.click('#adm .vadays button:has-text("7 jours")');
+    await pa.click('#adm .vago'); await pa.waitForTimeout(1500);
+    const va=JSON.parse(REDIS['defteram:va']||'null');
+    ok(va && va.t==='Le cours de ce soir commence à 21 h' && va.days===7 && va.until-va.at===7*86400000, 'publié : titre et durée de 7 jours enregistrés', va);
+    ok(/En ligne/.test(await pa.textContent('#adm')) && await pa.isVisible('#adm .vach'), 'administration : état « En ligne », boutons Changer et Retirer');
+    await pv.goto(BASE); await pv.waitForTimeout(1200);
+    ok(await pv.isVisible('#vaB .vab') && /Le cours de ce soir/.test(await pv.textContent('#vaB')), 'accueil : la carte « Annonce vocale » apparaît');
+    const st=await pv.evaluate(id=>fetch('api/audio?a=get&id='+id).then(r=>r.status),va.id); ok(st===200||st===206, 'le vocal se télécharge', st);
+    await pv.click('#vaB .vapb'); await pv.waitForTimeout(700);
+    ok(+REDIS['defteram:va:n']===1, 'une écoute comptée', REDIS['defteram:va:n']);
+    await pa.click('#adm .vach'); await pa.waitForTimeout(300); await pa.fill('#adm .vaadm input.in','Cours reporté à demain'); await pa.click('#adm .vadays button:has-text("Jusqu")'); await pa.click('#adm .vago'); await pa.waitForTimeout(1000);
+    const v2=JSON.parse(REDIS['defteram:va']); ok(v2.t==='Cours reporté à demain' && v2.until===0 && v2.id===va.id, 'changer : nouveau titre, sans date de fin, même vocal');
+    REDIS['defteram:va']=JSON.stringify(Object.assign({},v2,{until:Date.now()-1000}));
+    r=await fetch(BASE+'api/admin?a=va').then(r=>r.json()); ok(r.va===null, 'date de fin passée : l’annonce disparaît toute seule');
+    REDIS['defteram:va']=JSON.stringify(v2); await pa.evaluate(()=>{ADM.tab='va';admin()}); await pa.waitForTimeout(800);
+    pa.once('dialog',d=>d.accept()); await pa.click('#adm .vabt .danger'); await pa.waitForTimeout(900);
+    ok(!REDIS['defteram:va'], 'retirer : l’annonce est supprimée');
+    await pv.goto(BASE+'#/c/fav'); await pv.goto(BASE); await pv.waitForTimeout(1200); ok(!(await pv.isVisible('#vaB .vab')), 'accueil : la carte a disparu');
+    REDIS['defteram:admin']=old; await ca.close(); await cv.close(); }
+
   console.log('\n12b. Écran de bienvenue');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'bienvenue',welcome:true});
     await p.goto(BASE); await p.waitForTimeout(400);
