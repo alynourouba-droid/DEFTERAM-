@@ -3367,7 +3367,7 @@ function shOpen(o){var old=$('shc');if(old)old.remove();var w=gel('div','shc');w
  var bx=gel('div','shc-b');var cl=gel('button','shc-x','✕');cl.type='button';cl.setAttribute('aria-label',X5('Fermer','Close','إغلاق','Uddu','Tëj'));cl.onclick=function(){w.remove()};bx.appendChild(cl);
  bx.appendChild(gel('b','','📤 '+X5('Partager','Share','مشاركة','Senndu','Séddoo')));var pv=gel('div','shc-pv',X5('Préparation de l’image…','Preparing the image…','جارٍ تحضير الصورة…','Nate ina waɗee…','Nataal bi ngi waaj…'));bx.appendChild(pv);
  var txt='📖 '+o.title+(o.sub?'\n'+o.sub:'')+'\n'+X5('Lis tout le texte et écoute l’audio sur DEFTERAM 👇','Read the full text and listen on DEFTERAM 👇','اقرأ النص كاملاً واستمع إليه على DEFTERAM 👇','Jangu binndi ɗi fof e heɗaa sawtu e DEFTERAM 👇','Jàngal mbind mi yépp te déglu ko ci DEFTERAM 👇')+'\n'+o.url;
- var done=function(){stat('share',o.sid||null).catch(function(){});w.remove()};
+ var done=function(){var sid=o.sid;w.remove();var pr=stat('share',sid||null);if(pr&&pr.then)pr.then(function(j){if(sid&&j&&j.item&&typeof showItem==='function')showItem(sid,j.item)}).catch(function(){})};
  var b1=gel('button','btn wide shc-1','🖼️ '+X5('Partager l’image + le lien','Share image + link','مشاركة الصورة والرابط','Senndu nate e jokkol','Séddoo nataal bi ak lëkkalekaay bi'));b1.type='button';b1.disabled=true;
  var b2=gel('button','btn wide','🔗 '+X5('Partager le lien seulement','Share the link only','مشاركة الرابط فقط','Senndu jokkol tan','Séddoo lëkkalekaay bi rekk'));b2.type='button';
  var b3=gel('button','btn wide','⬇️ '+X5('Enregistrer l’image (TikTok, statut)','Save the image (TikTok, status)','حفظ الصورة (تيك توك، الحالة)','Danndu nate (TikTok, statu)','Denc nataal bi (TikTok, statut)'));b3.type='button';b3.disabled=true;
