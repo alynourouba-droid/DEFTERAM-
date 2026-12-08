@@ -14,6 +14,9 @@ const parse = x => { try { return JSON.parse(x); } catch (e) { return null; } };
 const clean = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, n);
 
 module.exports = async (req, res) => {
+  // Liens de partage /s/... (réécrits vers ?a=share) : regroupés ici car le forfait Vercel limite le nombre de fonctions.
+  const q0 = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+  if (q0.a === 'share') return require('./_s')(req, res);
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   const send = (code, obj, cache) => { res.statusCode = code; res.setHeader('Cache-Control', cache || 'no-store'); res.end(JSON.stringify(obj)); };
   const c = cfg();

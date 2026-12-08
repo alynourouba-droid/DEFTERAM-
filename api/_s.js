@@ -1,3 +1,4 @@
+// Module (pas une fonction à part) appelé par api/guides.js?a=share.
 // Liens de partage courts avec aperçu (WhatsApp, Facebook, TikTok, Telegram…).
 //   /s/<idTexte>     → aperçu du poème / douaou / livre, puis ouvre #/t/<id>
 //   /s/c/<catégorie> → aperçu d'une liste (bibliothèque d'un guide), puis ouvre #/c/<cat>

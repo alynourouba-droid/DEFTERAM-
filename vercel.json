@@ -145,15 +145,15 @@
   "rewrites": [
     {
       "source": "/s/c/:id",
-      "destination": "/api/s?k=c&id=:id"
+      "destination": "/api/guides?a=share&k=c&id=:id"
     },
     {
       "source": "/s/g/:id",
-      "destination": "/api/s?k=g&id=:id"
+      "destination": "/api/guides?a=share&k=g&id=:id"
     },
     {
       "source": "/s/:id",
-      "destination": "/api/s?k=t&id=:id"
+      "destination": "/api/guides?a=share&k=t&id=:id"
     }
   ]
 }

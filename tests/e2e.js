@@ -64,7 +64,7 @@ const aiFn = require(path.join(ROOT, 'api', 'ai.js'));
 const audioFn = require(path.join(ROOT, 'api', 'audio.js'));
 const editsFn = require(path.join(ROOT, 'api', 'edits.js'));
 const pushFn = require(path.join(ROOT, 'api', 'push.js'));
-const sFn = require(path.join(ROOT, 'api', 's.js'));
+const sFn = (q, r) => { q.query = Object.assign({ a: 'share' }, q.query); q.url = '/api/guides?a=share'; return guidesFn(q, r); };  // /s/... → api/guides?a=share
 
 function serve(){
   return new Promise(res=>{
@@ -1052,6 +1052,7 @@ function mockSupabase(state){
     ok(r.status===200 && /og:image" content="https:\/\/defteram\.vercel\.app\/img\/saidou-ba\.jpg"/.test(h) && /og:title" content="Duʿâ’ as-Silsila/.test(h), 'lien /s/ss1 : aperçu avec titre et photo du guide');
     r=await fetch(BASE+'s/c/tivaouane',{redirect:'manual'}); h=await r.text(); ok(r.status===200 && /Bibliothèque de Tivaouane · DEFTERAM/.test(h), 'lien d’une liste : aperçu de la bibliothèque');
     r=await fetch(BASE+'s/inconnu',{redirect:'manual'}); ok(r.status===302, 'lien inconnu : renvoi vers l’accueil');
+    ok(fs.readdirSync(path.join(ROOT,'api')).filter(f=>/\.js$/.test(f)&&!f.startsWith('_')).length<=12, 'au plus 12 fonctions serveur (limite du forfait Vercel)');
     await p.goto(BASE+'s/ss1'); await p.waitForTimeout(1500);
     ok((await p.evaluate(()=>location.hash))==='#/t/ss1' && await p.isVisible('#rText'), 'ouvrir le lien : le poème s’affiche directement');
     await p.click('#shr'); await p.waitForTimeout(2500);
