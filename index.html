@@ -955,7 +955,8 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .hd-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.8rem;margin-top:10px}.hd-g b{color:#999;font-size:.66rem}.hd-g i{font-style:normal;padding:7px 0;border-radius:10px}
 .hd-g .r{background:#c2185b;color:#fff;font-weight:800}.hd-g .x{background:#f8bbd0;color:#7a0f3d;font-weight:700}.hd-g .n{background:#7b1fa2;color:#fff;font-weight:800}.hd-g .p{background:#fce4ec;color:#c2185b;border:1.5px dashed #c2185b}.hd-g .t{outline:2px solid #0f5a44;outline-offset:1px}
 .hd-lg{display:flex;flex-wrap:wrap;gap:10px;font-size:.68rem;margin-top:10px}.hd-lg span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}.hd-lg .hd-lr:before{background:#c2185b}.hd-lg .hd-lx:before{background:#f8bbd0}.hd-lg .hd-ln:before{background:#7b1fa2}.hd-lg .hd-lp:before{background:#fce4ec;border:1px dashed #c2185b}
-.hd-fast .hd-row span{font-size:.84rem;padding-inline-end:8px}.hd-hint{display:block;margin-top:10px;padding:8px 10px;border-radius:12px;background:#fdf0f5;color:#6b4a5a;font-size:.76rem;line-height:1.4}.hd-priv{display:block;margin-top:8px;color:#888;font-size:.7rem}.hd-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f3dce6;font-size:.86rem}.hd-row:last-child{border:0}
+.hd-fast .hd-row span{font-size:.84rem;padding-inline-end:8px}.hd-hint{display:block;margin-top:10px;padding:8px 10px;border-radius:12px;background:#fdf0f5;color:#6b4a5a;font-size:.76rem;line-height:1.4}.shc{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.shc-b{position:relative;width:100%;max-width:460px;max-height:94vh;overflow:auto;background:#fffaf0;border-radius:24px 24px 0 0;padding:18px 16px 22px;display:flex;flex-direction:column;gap:10px}.shc-b>b{font-size:1.05rem;color:#0a5c43}.shc-x{position:absolute;top:10px;inset-inline-end:12px;border:0;background:#f1e8d4;border-radius:50%;width:34px;height:34px;font-size:1rem;cursor:pointer}.shc-pv{min-height:120px;display:flex;align-items:center;justify-content:center;color:#777;font-size:.85rem}.shc-pv img{width:min(100%,300px);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.25)}.shc-1{background:#0f6b57;color:#fff}.shc-n{color:#777;font-size:.75rem;text-align:center}
+.hd-priv{display:block;margin-top:8px;color:#888;font-size:.7rem}.hd-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f3dce6;font-size:.86rem}.hd-row:last-child{border:0}
 .hd-q{display:flex;align-items:center;gap:8px}.hd-q input{width:56px;font:inherit;border:1.5px solid #e9b8cf;border-radius:10px;padding:4px 6px;text-align:center}.hd-del{border:0;background:none;font-size:1rem;cursor:pointer;margin-inline-start:6px}
 .hd-tip{background:#fff7e6;border-color:#ecc58a}.hd-tip ul{margin:6px 0 0;padding-inline-start:20px;font-size:.86rem}.hd-tip li{margin:4px 0}
 .xs{padding-bottom:20px}
@@ -3268,7 +3269,7 @@ function bk(fn){return function(){if(history.state&&history.state.d>0)history.ba
 function authorsOf(k){return all().filter(function(b){return b.au===k})}
 function goRoute(h){
  var m=(h||'').replace(/^#\/?/,'').split('/'),a=m[0],x=decodeURIComponent(m.slice(1).join('/')||'');
- $('drawer').classList.add('hide');$('sheet').classList.add('hide');$('q').classList.add('hide');
+ $('drawer').classList.add('hide');$('sheet').classList.add('hide');$('q').classList.add('hide');var shc=$('shc');if(shc)shc.remove();
  if(a==='c'&&(x==='fav'||NAME[x]))return openCat(x);
  if(a==='t'){var b=all().filter(function(z){return z.id===x})[0];if(b){cat=b.cat;return openBook(b)}}
  if(a==='m')return openMushaf(+x||1);
@@ -3338,6 +3339,50 @@ function openSurah(n){n=Math.max(1,Math.min(114,Math.round(+n)||1));qStop();QR.n
   var m=/^#\/q\/\d+\/(\d+)/.exec(location.hash);if(m){var c=$('qv'+(+m[1]-1));if(c)c.scrollIntoView({block:'center'})}
  }).catch(function(){if(QR.n!==n||!$('qvs'))return;box.innerHTML='';box.appendChild(qel('p','empty',T('Sourate indisponible hors connexion. Ouvrez-la une fois avec Internet pour la garder.','Surah unavailable offline. Open it once online to keep it.','السورة غير متاحة دون اتصال.')))})}
 
+/* ===== Partage joli : image du poème (photo du guide, titre, premiers vers, logo) + lien court /s/<id> avec aperçu ===== */
+var SHBASE='https://defteram.vercel.app';
+function shLink(k,id){return SHBASE+'/s/'+(k==='t'?'':k+'/')+encodeURIComponent(id)}
+function shImg(src){return new Promise(function(ok){if(!src)return ok(null);var i=new Image();i.crossOrigin='anonymous';i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=src})}
+function shWrap(c,tx,max){var w=String(tx||'').split(/\s+/),L=[],l='';w.forEach(function(x){var t=l?l+' '+x:x;if(c.measureText(t).width>max&&l){L.push(l);l=x}else l=t});if(l)L.push(l);return L}
+function shRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function shCard(o){var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
+ var AR=function(s){return /[؀-ۿ]/.test(s||'')};
+ return Promise.all([shImg(o.face),shImg('icons/icon-192.png'),document.fonts&&document.fonts.load?Promise.all(['700 50px Amiri','400 40px Amiri','700 40px Nunito','400 30px Nunito'].map(function(f){return document.fonts.load(f).catch(function(){})})):0]).then(function(r){
+  var g=c.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,'#0f6b57');g.addColorStop(.7,'#06352c');g.addColorStop(1,'#04261f');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(244,213,141,.08)';for(var y=20;y<H;y+=40)for(var x=20;x<W;x+=40){c.beginPath();c.arc(x,y,3,0,7);c.fill()}
+  var top=60;if(r[0]){var R=150,cx=W/2,cy=top+R;c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=30;c.beginPath();c.arc(cx,cy,R+10,0,7);c.fillStyle='#e2c071';c.fill();c.restore();
+   c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();var im=r[0],s=Math.max(2*R/im.width,2*R/im.height);c.drawImage(im,cx-im.width*s/2,cy-R-(im.height*s-2*R)*.15,im.width*s,im.height*s);c.restore();top=cy+R+40}else top=90;
+  c.textAlign='center';c.direction='ltr';c.fillStyle='#f4d58d';c.font='700 52px Nunito, sans-serif';var tl=shWrap(c,o.title,W-140).slice(0,2);tl.forEach(function(l){top+=58;c.fillText(l,W/2,top)});
+  if(o.ar&&o.ar!==o.title){c.fillStyle='#fff';c.font='700 50px Amiri, serif';c.direction='rtl';top+=70;c.fillText(shWrap(c,o.ar,W-140)[0],W/2,top);c.direction='ltr'}
+  if(o.sub){c.fillStyle='#cfe3dc';c.font='400 30px Nunito, sans-serif';top+=50;c.fillText(shWrap(c,o.sub,W-140)[0],W/2,top)}
+  top+=40;var bx=60,bw=W-120,bh=H-190-top-40;if(bh>160&&o.lines&&o.lines.length){
+   c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=24;shRR(c,bx,top,bw,bh,36);c.fillStyle='#fbf6ea';c.fill();c.restore();shRR(c,bx,top,bw,bh,36);c.lineWidth=6;c.strokeStyle='#e2c071';c.stroke();
+   c.save();shRR(c,bx,top,bw,bh,36);c.clip();var ar=AR(o.lines.join(' ')),fs=ar?44:36,lh=ar?84:56,yy=top+40+fs;c.fillStyle='#1d3b31';c.font=(ar?'400 '+fs+'px Amiri, serif':'400 '+fs+'px Nunito, sans-serif');c.direction=ar?'rtl':'ltr';
+   o.lines.some(function(L){var ws=shWrap(c,String(L).replace(/\s*\/\s*/g,' / '),bw-80);return ws.some(function(w){if(yy>top+bh-20)return true;c.fillText(w,W/2,yy);yy+=lh;return false})});
+   var fd=c.createLinearGradient(0,top+bh-110,0,top+bh);fd.addColorStop(0,'rgba(251,246,234,0)');fd.addColorStop(1,'rgba(251,246,234,1)');c.fillStyle=fd;c.fillRect(bx,top+bh-110,bw,110);c.restore();c.direction='ltr'}
+  c.fillStyle='#e2c071';c.fillRect(0,H-190,W,190);var lx=W/2-250;if(r[1]){c.save();shRR(c,lx,H-150,110,110,26);c.clip();c.drawImage(r[1],lx,H-150,110,110);c.restore()}
+  c.textAlign='left';c.fillStyle='#06352c';c.font='800 54px Nunito, sans-serif';c.fillText('DEFTERAM',lx+135,H-100);c.font='700 28px Nunito, sans-serif';c.fillText(X5('Lis la suite','Read more','اقرأ المزيد','Jangu ko heddii','Jàngal li ci des')+' : defteram.vercel.app',lx+135,H-56);
+  return new Promise(function(ok){cv.toBlob(function(b){ok(b)},'image/jpeg',.9)})})}
+function shOpen(o){var old=$('shc');if(old)old.remove();var w=gel('div','shc');w.id='shc';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',X5('Partager','Share','مشاركة','Senndu','Séddoo'));
+ var bx=gel('div','shc-b');var cl=gel('button','shc-x','✕');cl.type='button';cl.setAttribute('aria-label',X5('Fermer','Close','إغلاق','Uddu','Tëj'));cl.onclick=function(){w.remove()};bx.appendChild(cl);
+ bx.appendChild(gel('b','','📤 '+X5('Partager','Share','مشاركة','Senndu','Séddoo')));var pv=gel('div','shc-pv',X5('Préparation de l’image…','Preparing the image…','جارٍ تحضير الصورة…','Nate ina waɗee…','Nataal bi ngi waaj…'));bx.appendChild(pv);
+ var txt='📖 '+o.title+(o.sub?'\n'+o.sub:'')+'\n'+X5('Lis tout le texte et écoute l’audio sur DEFTERAM 👇','Read the full text and listen on DEFTERAM 👇','اقرأ النص كاملاً واستمع إليه على DEFTERAM 👇','Jangu binndi ɗi fof e heɗaa sawtu e DEFTERAM 👇','Jàngal mbind mi yépp te déglu ko ci DEFTERAM 👇')+'\n'+o.url;
+ var done=function(){stat('share',o.sid||null).catch(function(){});w.remove()};
+ var b1=gel('button','btn wide shc-1','🖼️ '+X5('Partager l’image + le lien','Share image + link','مشاركة الصورة والرابط','Senndu nate e jokkol','Séddoo nataal bi ak lëkkalekaay bi'));b1.type='button';b1.disabled=true;
+ var b2=gel('button','btn wide','🔗 '+X5('Partager le lien seulement','Share the link only','مشاركة الرابط فقط','Senndu jokkol tan','Séddoo lëkkalekaay bi rekk'));b2.type='button';
+ var b3=gel('button','btn wide','⬇️ '+X5('Enregistrer l’image (TikTok, statut)','Save the image (TikTok, status)','حفظ الصورة (تيك توك، الحالة)','Danndu nate (TikTok, statu)','Denc nataal bi (TikTok, statut)'));b3.type='button';b3.disabled=true;
+ b2.onclick=function(){if(navigator.share)navigator.share({title:o.title+' · DEFTERAM',text:txt.replace('\n'+o.url,''),url:o.url}).then(done).catch(function(){});else{if(navigator.clipboard)navigator.clipboard.writeText(o.url).catch(function(){});toast(X5('Lien copié','Link copied','تم نسخ الرابط','Jokkol natti','Lëkkalekaay bi dup na'));done()}};
+ [b1,b2,b3].forEach(function(x){bx.appendChild(x)});bx.appendChild(gel('small','shc-n',X5('Le lien ouvre directement ce texte dans DEFTERAM.','The link opens this text directly in DEFTERAM.','الرابط يفتح هذا النص مباشرة في DEFTERAM.','Jokkol ngol ina udda binndi ɗii tigi e DEFTERAM.','Lëkkalekaay bi dina ubbi mbind mii ci DEFTERAM.')));
+ w.appendChild(bx);w.onclick=function(e){if(e.target===w)w.remove()};document.body.appendChild(w);cl.focus();
+ shCard(o).then(function(blob){if(!blob||!document.body.contains(w))return;var u=URL.createObjectURL(blob),im=gel('img');im.src=u;im.alt=o.title;pv.textContent='';pv.appendChild(im);
+  var fn='defteram-'+String(o.sid||'texte').replace(/[^\w-]/g,'')+'.jpg',f=null;try{f=new File([blob],fn,{type:'image/jpeg'})}catch(e){}
+  b3.disabled=false;b3.onclick=function(){var a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('✅ '+X5('Image enregistrée','Image saved','تم حفظ الصورة','Nate danndaama','Nataal bi denc nañu ko'))};
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){b1.disabled=false;b1.onclick=function(){navigator.share({files:[f],text:txt}).then(done).catch(function(){})}}else{b1.classList.add('hide')}
+ }).catch(function(){pv.textContent='';b1.classList.add('hide')})}
+function shBook(b){var k=Object.keys(LIBS).filter(function(x){try{return LIBS[x].has(b)}catch(e){return false}}),big=['tivaouane','fassgounass'];
+ var lk=(b.lib&&k.indexOf(b.lib)>=0?b.lib:0)||k.filter(function(x){return x===b.cat})[0]||k.filter(function(x){return big.indexOf(x)<0})[0]||k[0],L=lk?LIBS[lk]:null;
+ var custom=/^c\d/.test(b.id);
+ shOpen({sid:custom?null:b.id,title:nm(b),ar:b.ar&&b.ar!==nm(b)&&/[؀-ۿ]/.test(b.ar)?b.ar:'',sub:L?L.name:(b.au||''),face:L?(L.face||L.img.replace('.jpg','-face.jpg')):'icons/icon-512.png',lines:(b.lines||[]).slice(0,8),url:custom?SHBASE:shLink('t',b.id)})}
 /* ===== Reprise de lecture, partage, suppression ===== */
 function lastRead(){var l=load('defteram_last');if(!l)return null;
  if(l.m)return function(){openMushaf(l.m)};
@@ -3346,10 +3391,7 @@ function lastRead(){var l=load('defteram_last');if(!l)return null;
 function readerExtras(b){
  var mine=custom.some(function(c){return c.id===b.id});$('del').classList.toggle('hide',!mine);
  $('fav').setAttribute('aria-pressed',favs.indexOf(b.id)>-1)}
-$('shr').onclick=function(){if(!cur)return;var u=location.href,ti='DEFTERAM · '+nm(cur);
- var sid=cur.id,done=function(){stat('share',/^c\d/.test(sid)?null:sid).then(function(j){if(j&&j.item)showItem(sid,j.item)})};
- if(navigator.share)navigator.share({title:ti,url:u}).then(done).catch(function(){});
- else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast(T('Lien copié','Link copied','تم نسخ الرابط'));done()}).catch(function(){prompt(ti,u)});else prompt(ti,u)};
+$('shr').onclick=function(){if(!cur)return;shBook(cur)};
 $('del').onclick=function(){if(!cur)return;if(!confirm(T('Supprimer « ','Delete “','حذف « ')+nm(cur)+T(' » ?','”?',' »؟')))return;
  var id=cur.id,c=cur.cat;custom=custom.filter(function(x){return x.id!==id});favs=favs.filter(function(x){return x!==id});
  save(KEY,custom);save(FK,favs);toast(T('Texte supprimé','Text deleted','تم حذف النص'));RT.rep=true;openCat(c)};
@@ -4745,7 +4787,7 @@ function guidePage(id){
  if(x.audios&&x.audios.length){var ab=gel('div','card');ab.appendChild(gel('b','','🎧 '+TG('Audios','تسجيلات صوتية','Sawtuuji','Ay baat')));x.audios.forEach(function(au){var w=gel('div','gau');if(au.title)w.appendChild(gel('div','note',au.title));var el=gel('audio');el.controls=true;el.preload='none';el.src=au.url;w.appendChild(el);ab.appendChild(w)});g.appendChild(ab)}
  if(x.story){var st=gel('div','card');st.appendChild(gel('h3','gqui',TG('Qui est '+gF(x,'name')+' ?','من هو '+gF(x,'name')+'؟','Ko hombo woni '+gF(x,'name')+' ?','Kan mooy '+gF(x,'name')+' ?')));var p=gel('div','gstory',gF(x,'story'));st.appendChild(p);g.appendChild(st)}
  gSocial(g,x.id);
- var sh=gel('button','btn wide','📤 '+TG('Partager','مشاركة','Senndu','Séddoo'));sh.onclick=function(){var u=location.href;if(navigator.share)navigator.share({title:'DEFTERAM · '+x.name,url:u}).then(function(){stat('share')}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast(TG('Lien copié','تم نسخ الرابط','Jokkol ngol natti','Lëkkalekaay bi duppi na'))})};g.appendChild(sh)}
+ var sh=gel('button','btn wide','📤 '+TG('Partager','مشاركة','Senndu','Séddoo'));sh.onclick=function(){var u=shLink('g',x.id);if(navigator.share)navigator.share({title:'DEFTERAM · '+x.name,url:u}).then(function(){stat('share')}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast(TG('Lien copié','تم نسخ الرابط','Jokkol ngol natti','Lëkkalekaay bi duppi na'))})};g.appendChild(sh)}
 
 /* ===== Administration : gestion des guides ===== */
 var BLOBJS=null;
@@ -4893,7 +4935,7 @@ loadAud(function(){refreshAudBar();if(view==='pg'&&$('pg').dataset.k==='al2'&&AL
 loadTr();applyEdits();loadEdits(function(){if(view==='reader'&&cur&&(cur.bayts||isJv(cur)))reopenKeep()});
 requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('ready')})});
 // Lien direct (#/…) : exécuté quand toute la page est lue (le lecteur du Mushaf est défini plus bas).
-document.addEventListener('DOMContentLoaded',function(){var h=location.hash;if((!h||h==='#/'||h==='#')&&hdStartOn()&&!/[?&]nocal/.test(location.search)){h='#/p/calendrier';try{history.replaceState(null,'',h)}catch(e){}}try{history.replaceState({d:0},'')}catch(e){}if(h&&h!=='#/'&&h!=='#'){RT.restoring=true;try{goRoute(h)}finally{setTimeout(function(){RT.restoring=false},0)}}});
+document.addEventListener('DOMContentLoaded',function(){var h=location.hash,sp=location.pathname.match(/^\/s\/(?:([cg])\/)?([A-Za-z0-9_-]{1,40})\/?$/);if(sp){h='#/'+(sp[1]||'t')+'/'+sp[2];try{history.replaceState(null,'','/'+h)}catch(e){}}if((!h||h==='#/'||h==='#')&&hdStartOn()&&!/[?&]nocal/.test(location.search)){h='#/p/calendrier';try{history.replaceState(null,'',h)}catch(e){}}try{history.replaceState({d:0},'')}catch(e){}if(h&&h!=='#/'&&h!=='#'){RT.restoring=true;try{goRoute(h)}finally{setTimeout(function(){RT.restoring=false},0)}}});
 </script>
 <script>
 // Mushaf : une image par page (m/p/001.webp … 604.webp), ~45 Ko chacune.

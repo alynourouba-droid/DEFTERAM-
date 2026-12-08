@@ -141,5 +141,19 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/s/c/:id",
+      "destination": "/api/s?k=c&id=:id"
+    },
+    {
+      "source": "/s/g/:id",
+      "destination": "/api/s?k=g&id=:id"
+    },
+    {
+      "source": "/s/:id",
+      "destination": "/api/s?k=t&id=:id"
+    }
   ]
 }

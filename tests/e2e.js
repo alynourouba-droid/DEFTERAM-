@@ -64,6 +64,7 @@ const aiFn = require(path.join(ROOT, 'api', 'ai.js'));
 const audioFn = require(path.join(ROOT, 'api', 'audio.js'));
 const editsFn = require(path.join(ROOT, 'api', 'edits.js'));
 const pushFn = require(path.join(ROOT, 'api', 'push.js'));
+const sFn = require(path.join(ROOT, 'api', 's.js'));
 
 function serve(){
   return new Promise(res=>{
@@ -112,6 +113,7 @@ function serve(){
         if(STATS_ON){ process.env.KV_REST_API_URL='https://fake-redis.test'; process.env.KV_REST_API_TOKEN='t'; } else { delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN; }
         q.query = Object.fromEntries(new URL(q.url,'http://x').searchParams); return statsFn(q, r);
       }
+      { const sm = new URL(q.url,'http://x').pathname.match(/^\/s\/(?:([cg])\/)?([^/]+)$/); if(sm){ q.query = { k: sm[1]||'t', id: decodeURIComponent(sm[2]) }; return sFn(q, r); } }  // réécritures de vercel.json
       let p = decodeURIComponent(new URL(q.url,'http://x').pathname); if(p.endsWith('/')) p += 'index.html';
       const f = path.join(ROOT, p);
       if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){
@@ -1038,6 +1040,27 @@ function mockSupabase(state){
     ok((await p.evaluate(()=>location.hash))==='#/p/calendrier' && await p.isVisible('.hd-hero'), 'démarrage direct sur le calendrier');
     await p.goto(BASE+'#/zikr'); await p.waitForTimeout(600); ok((await p.evaluate(()=>location.hash))==='#/zikr', 'un autre lien direct reste respecté');
     const mf=await (await fetch(BASE+'manifest.webmanifest')).json(); ok(mf.shortcuts[0].url==='./#/p/calendrier', 'raccourci écran d’accueil « Mon calendrier » dans le manifest');
+    await ctx.close(); }
+
+  console.log('\n12a3. Partage joli (image + lien court avec aperçu)');
+  { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'partage'});
+    const SH=JSON.parse(fs.readFileSync(path.join(ROOT,'api','_share.json'),'utf8'));
+    await p.goto(BASE); await p.waitForTimeout(600);
+    const miss=await p.evaluate(ids=>BOOKS.concat(SUR).filter(x=>!ids.includes(x.id)).map(x=>x.id),Object.keys(SH.t));
+    ok(miss.length===0, 'api/_share.json à jour (sinon : node tests/mkshare.js)', miss.slice(0,5));
+    let r=await fetch(BASE+'s/ss1',{redirect:'manual'}); let h=await r.text();
+    ok(r.status===200 && /og:image" content="https:\/\/defteram\.vercel\.app\/img\/saidou-ba\.jpg"/.test(h) && /og:title" content="Duʿâ’ as-Silsila/.test(h), 'lien /s/ss1 : aperçu avec titre et photo du guide');
+    r=await fetch(BASE+'s/c/tivaouane',{redirect:'manual'}); h=await r.text(); ok(r.status===200 && /Bibliothèque de Tivaouane · DEFTERAM/.test(h), 'lien d’une liste : aperçu de la bibliothèque');
+    r=await fetch(BASE+'s/inconnu',{redirect:'manual'}); ok(r.status===302, 'lien inconnu : renvoi vers l’accueil');
+    await p.goto(BASE+'s/ss1'); await p.waitForTimeout(1500);
+    ok((await p.evaluate(()=>location.hash))==='#/t/ss1' && await p.isVisible('#rText'), 'ouvrir le lien : le poème s’affiche directement');
+    await p.click('#shr'); await p.waitForTimeout(2500);
+    ok(await p.isVisible('.shc .shc-pv img'), 'bouton 📤 : image du poème préparée et montrée');
+    const sz=await p.evaluate(()=>{const i=document.querySelector('.shc-pv img');return [i.naturalWidth,i.naturalHeight]}); ok(sz[0]===1080&&sz[1]===1350, 'image 1080×1350 (WhatsApp, statut, TikTok)', sz);
+    await p.evaluate(()=>{window._sh=null;navigator.share=o=>{window._sh=o;return Promise.resolve()}});
+    await p.click('.shc button:has-text("lien seulement")'); await p.waitForTimeout(300);
+    ok(await p.evaluate(()=>window._sh&&window._sh.url==='https://defteram.vercel.app/s/ss1'), 'partage du lien court /s/ss1');
+    ok(!(await p.$('#shc')), 'fenêtre de partage fermée après le partage');
     await ctx.close(); }
 
   console.log('\n12b. Écran de bienvenue');

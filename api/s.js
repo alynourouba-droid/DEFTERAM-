@@ -1,0 +1,48 @@
+// Liens de partage courts avec aperçu (WhatsApp, Facebook, TikTok, Telegram…).
+//   /s/<idTexte>     → aperçu du poème / douaou / livre, puis ouvre #/t/<id>
+//   /s/c/<catégorie> → aperçu d'une liste (bibliothèque d'un guide), puis ouvre #/c/<cat>
+//   /s/g/<idGuide>   → aperçu de la page d'un guide, puis ouvre #/g/<id>
+// Les robots des réseaux lisent les balises og:* ; une personne est renvoyée tout de suite vers l'application.
+const SHARE = require('./_share.json');
+const BASE = 'https://defteram.vercel.app';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const okId = x => /^[A-Za-z0-9_-]{1,40}$/.test(x || '');
+
+async function guide(id) {
+  try {
+    const { P, cfg, redis } = require('./_lib');
+    const c = cfg(); if (!c) return null;
+    const [g] = await redis(c, [['HGET', P + 'guides', id]]);
+    return g ? JSON.parse(g) : null;
+  } catch (e) { return null; }
+}
+
+module.exports = async (req, res) => {
+  const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+  const k = String(q.k || 't'), id = String(q.id || '');
+  let o = null, hash = '#/';
+  if (okId(id)) {
+    if (k === 'c' && SHARE.c[id]) { const c = SHARE.c[id]; o = { title: c.t, ar: c.ar, sub: c.g, img: c.i }; hash = '#/c/' + id; }
+    else if (k === 'g') { const g = await guide(id); if (g) { o = { title: g.name, ar: '', sub: g.role || '', img: (g.photos && g.photos[0]) || '' }; hash = '#/g/' + id; } }
+    else if (k === 't' && SHARE.t[id]) { const t = SHARE.t[id]; o = { title: t.t, ar: t.ar !== t.a ? t.ar : '', sub: t.g || t.a, img: t.i, line: t.l }; hash = '#/t/' + id; }
+  }
+  const to = '/' + hash;
+  if (!o) { res.statusCode = 302; res.setHeader('Location', '/'); return res.end(); }
+  const img = !o.img ? BASE + '/og.jpg' : /^https?:/.test(o.img) ? o.img : BASE + '/' + o.img.replace(/^\.?\//, '');
+  const title = o.title + ' · DEFTERAM';
+  const desc = [o.ar, o.sub].filter(Boolean).join(' — ') + (o.line ? ' · « ' + o.line + ' »' : '') + ' · Texte et audio sur DEFTERAM, bibliothèque islamique.';
+  const url = BASE + '/s/' + (k === 't' ? '' : k + '/') + id;
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=600, s-maxage=3600');
+  res.end(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="DEFTERAM">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${esc(img)}"><meta property="og:image:alt" content="${esc(o.sub || o.title)}"><meta property="og:url" content="${esc(url)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0f6b57">
+<link rel="canonical" href="${esc(url)}"><meta http-equiv="refresh" content="0;url=${esc(to)}">
+<script>location.replace(${JSON.stringify(to)})</script></head>
+<body style="font-family:system-ui;background:#f6ecd4;color:#0a5c43;text-align:center;padding:40px">
+<p><a href="${esc(to)}">${esc(o.title)} — ouvrir dans DEFTERAM</a></p></body></html>`);
+};
