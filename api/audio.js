@@ -129,6 +129,15 @@ module.exports = async (req, res) => {
       const [, n] = await redis(c, [[b.on ? 'SADD' : 'SREM', P + 'aulk:' + id, d], ['SCARD', P + 'aulk:' + id]]);
       return send(200, { ok: true, lk: +n || 0, liked: !!b.on });
     }
+    if (a === 'view' && req.method === 'POST') {   // une écoute ; un même téléphone compte au plus une fois toutes les 6 heures
+      if (await lim('auview', 60)) return send(429, { error: 'rate_limit' });
+      const b = await readBody(req) || {}, id = String(b.id || ''), d = String(b.d || '');
+      if (!okId(id) || !okDev(d)) return send(400, { error: 'bad_request' });
+      const [ex, fresh] = await redis(c, [['HEXISTS', P + 'lib', id], ['SET', P + 'auv1:' + id + ':' + sha(d).slice(0, 16), '1', 'EX', 21600, 'NX']]);
+      if (!+ex) return send(404, { error: 'not_found' });
+      if (fresh) await redis(c, [['HINCRBY', P + 'auvw', id, 1]]);
+      return send(200, { ok: true });
+    }
     if (a === 'cmadd' && req.method === 'POST') {
       if (await lim('aucm', 4) || await lim('aucmh', 30, 3600000)) return send(429, { error: 'rate_limit' });
       const b = await readBody(req) || {}, id = String(b.id || '');
@@ -172,6 +181,7 @@ module.exports = async (req, res) => {
       await redis(c, [['HSET', P + 'aucm:' + id, i, JSON.stringify(x)], ['SREM', P + 'aucm:new', id + ':' + i]]);
       return send(200, { ok: true, cm: x });
     }
+    if (a === 'views') { const [h] = await redis(c, [['HGETALL', P + 'auvw']]); const v = {}; if (Array.isArray(h)) for (let i = 0; i < h.length; i += 2) v[h[i]] = +h[i + 1] || 0; else Object.assign(v, h || {}); return send(200, { v }); }
     if (a === 'usage') {   // place utilisée : gros fichiers (Vercel Blob) et petits fichiers (base Redis)
       const [h] = await redis(c, [['HVALS', P + 'audios']]);
       let blob = 0, nb = 0, db = 0, nd = 0;
@@ -190,7 +200,7 @@ module.exports = async (req, res) => {
       if (!/^a[a-z0-9]{6,14}$/.test(id)) return send(400, { error: 'bad_id' });
       if (a === 'libdel') {
         const [old] = await redis(c, [['HGET', P + 'audios', 'lb_' + id]]);
-        const o = parse(old), cmds = [['HDEL', P + 'lib', id], ['HDEL', P + 'audios', 'lb_' + id], ['DEL', P + 'aulk:' + id, P + 'aucm:' + id]];
+        const o = parse(old), cmds = [['HDEL', P + 'lib', id], ['HDEL', P + 'audios', 'lb_' + id], ['DEL', P + 'aulk:' + id, P + 'aucm:' + id], ['HDEL', P + 'auvw', id]];
         if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
         await redis(c, cmds);
         if (o && /^https:/.test(o.url || '') && blobToken()) { try { await require('@vercel/blob').del([o.url], { token: blobToken() }); } catch (e) {} }   // libère la place dans le stockage

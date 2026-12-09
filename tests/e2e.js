@@ -1239,6 +1239,11 @@ function mockSupabase(state){
     await pa.evaluate(()=>{ADM.tab='ad';admin()}); await pa.waitForTimeout(800);
     ok(/Commentaires des audios \(1\)/.test(await pa.textContent('#auCmOpen')), 'administration : bouton « 💬 Commentaires des audios (1) »');
     ok(/Petits fichiers \(base\) : \d+ Mo sur 256 Mo · 1 audio/.test(await pa.textContent('#auUse')) && /Vercel Blob\) : 0 Mo/.test(await pa.textContent('#auUse')), 'administration : place utilisée affichée', await pa.textContent('#auUse'));
+    ok(+(REDIS['defteram:auvw']||{})[x.id]===1, 'vues : l’écoute du visiteur est comptée une fois', JSON.stringify(REDIS['defteram:auvw']));
+    await pv.evaluate(()=>{AUVS={};auView(auCur())}); await pv.waitForTimeout(500); ok(+(REDIS['defteram:auvw']||{})[x.id]===1, 'vues : le même téléphone ne compte pas deux fois de suite');
+    await pa.waitForTimeout(500); ok(/👁️ 1 vue/.test(await pa.textContent('#adm')) && /1 écoute au total/.test(await pa.textContent('#auVt')), 'administration : 👁️ vues affichées (admin seulement)', await pa.textContent('#auVt'));
+    r=await fetch(BASE+'api/audio?a=lib').then(r=>r.json()); ok(!JSON.stringify(r).includes('"vw"') && r.lib[0].v==null, 'les vues ne sont pas envoyées au public');
+    r=await fetch(BASE+'api/audio?a=views',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); ok(r.status===403, 'liste des vues refusée sans connexion', r.status);
     await pa.click('#auCmOpen'); await pa.waitForTimeout(800);
     ok(/nouveau/.test(await pa.textContent('#auCmAdm')) && /Machaa Allah/.test(await pa.textContent('#auCmAdm')), 'administration : le commentaire apparaît, marqué « nouveau »');
     await pa.fill('#auCmAdm .aucmrt','Amine, merci beaucoup !'); await pa.click('#auCmAdm button:has-text("Répondre en public")'); await pa.waitForTimeout(1000);
