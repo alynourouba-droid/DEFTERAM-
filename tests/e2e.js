@@ -1238,6 +1238,7 @@ function mockSupabase(state){
     r=await fetch(BASE+'api/audio?a=lib').then(r=>r.json()); ok(r.lib[0].lk===2 && r.lib[0].cn===1, 'la liste des audios donne ❤️ et 💬', JSON.stringify([r.lib[0].lk,r.lib[0].cn]));
     await pa.evaluate(()=>{ADM.tab='ad';admin()}); await pa.waitForTimeout(800);
     ok(/Commentaires des audios \(1\)/.test(await pa.textContent('#auCmOpen')), 'administration : bouton « 💬 Commentaires des audios (1) »');
+    ok(/Petits fichiers \(base\) : \d+ Mo sur 256 Mo · 1 audio/.test(await pa.textContent('#auUse')) && /Vercel Blob\) : 0 Mo/.test(await pa.textContent('#auUse')), 'administration : place utilisée affichée', await pa.textContent('#auUse'));
     await pa.click('#auCmOpen'); await pa.waitForTimeout(800);
     ok(/nouveau/.test(await pa.textContent('#auCmAdm')) && /Machaa Allah/.test(await pa.textContent('#auCmAdm')), 'administration : le commentaire apparaît, marqué « nouveau »');
     await pa.fill('#auCmAdm .aucmrt','Amine, merci beaucoup !'); await pa.click('#auCmAdm button:has-text("Répondre en public")'); await pa.waitForTimeout(1000);

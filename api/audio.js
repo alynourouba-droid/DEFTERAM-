@@ -172,6 +172,12 @@ module.exports = async (req, res) => {
       await redis(c, [['HSET', P + 'aucm:' + id, i, JSON.stringify(x)], ['SREM', P + 'aucm:new', id + ':' + i]]);
       return send(200, { ok: true, cm: x });
     }
+    if (a === 'usage') {   // place utilisée : gros fichiers (Vercel Blob) et petits fichiers (base Redis)
+      const [h] = await redis(c, [['HVALS', P + 'audios']]);
+      let blob = 0, nb = 0, db = 0, nd = 0;
+      (h || []).map(parse).filter(Boolean).forEach(x => { const z = +x.size || 0; if (x.url) { blob += z; nb++; } else if (x.id) { db += Math.ceil(z * 4 / 3); nd++; } });
+      return send(200, { blob, nb, db, nd, blobOn: !!blobToken() });
+    }
     if (a === 'phset') {
       const k = String(b.k || ''), d = String(b.data || '');
       if (!/^[A-Za-z0-9_-]{1,40}$/.test(k)) return send(400, { error: 'bad_guide' });
