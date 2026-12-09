@@ -91,7 +91,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--sun);outline:0}
 textarea{min-height:150px}
 .hide{display:none!important}
 .skip{position:absolute;left:8px;top:-60px;z-index:50;background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700}.skip:focus{top:8px}
-nav{position:fixed;inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;max-width:536px;margin:0 auto;background:var(--surface);border:1.5px solid var(--sun);border-radius:26px;padding:8px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+nav{position:fixed;z-index:10;inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;max-width:536px;margin:0 auto;background:var(--surface);border:1.5px solid var(--sun);border-radius:26px;padding:8px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 nav button{background:none;border:0;color:var(--mute);font:inherit;font-size:.72rem;cursor:pointer;min-width:56px;padding:2px 4px;border-radius:16px;transition:background .25s}
 nav button i{display:block;font-style:normal;font-size:1.4rem;height:34px;line-height:34px}nav button[data-n=gd]{position:relative;min-width:76px}nav button[data-n=gd].on{background:none}nav button[data-n=gd] i{position:relative;height:34px}nav button i img{position:absolute;left:50%;bottom:0;width:64px;height:64px;margin:0;border-radius:50%;transform:translateX(-50%);border:3px solid var(--surface);box-shadow:0 0 0 2px var(--sun),0 8px 18px rgba(0,0,0,.3);transition:transform .25s,box-shadow .25s}nav button[data-n=gd].on i img{transform:translateX(-50%) scale(1.06);box-shadow:0 0 0 3px var(--gold2),0 0 18px rgba(226,192,113,.7),0 8px 18px rgba(0,0,0,.3)}
 nav button.on{color:var(--accent);font-weight:700;background:rgba(226,192,113,.25)}
@@ -957,6 +957,13 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .hd-lg{display:flex;flex-wrap:wrap;gap:10px;font-size:.68rem;margin-top:10px}.hd-lg span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}.hd-lg .hd-lr:before{background:#c2185b}.hd-lg .hd-lx:before{background:#f8bbd0}.hd-lg .hd-ln:before{background:#7b1fa2}.hd-lg .hd-lp:before{background:#fce4ec;border:1px dashed #c2185b}
 .hd-fast .hd-row span{font-size:.84rem;padding-inline-end:8px}.hd-hint{display:block;margin-top:10px;padding:8px 10px;border-radius:12px;background:#fdf0f5;color:#6b4a5a;font-size:.76rem;line-height:1.4}.shc{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.shc-b{position:relative;width:100%;max-width:460px;max-height:94vh;overflow:auto;background:#fffaf0;border-radius:24px 24px 0 0;padding:18px 16px 22px;display:flex;flex-direction:column;gap:10px}.shc-b>b{font-size:1.05rem;color:#0a5c43}.shc-x{position:absolute;top:10px;inset-inline-end:12px;border:0;background:#f1e8d4;border-radius:50%;width:34px;height:34px;font-size:1rem;cursor:pointer}.shc-pv{min-height:120px;display:flex;align-items:center;justify-content:center;color:#777;font-size:.85rem}.shc-pv img{width:min(100%,300px);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.25)}.shc-1{background:#0f6b57;color:#fff}.shc-n{color:#777;font-size:.75rem;text-align:center}
 /* ===== 🎧 Audios : nuit, or et motifs ===== */
+#auB:empty{display:none}.auhome{display:block;width:100%;margin:10px 0 14px;padding:14px;border-radius:26px;border:1.5px solid transparent;color:#fff;text-align:start;font:inherit;cursor:pointer;position:relative;overflow:hidden;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgdmlld0JveD0iMCAwIDU2IDU2Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmNGQ1OGQiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iLjE2Ij48cGF0aCBkPSJNMjggNmw2LjQgMTUuNkw1MCAyOGwtMTUuNiA2LjRMMjggNTBsLTYuNC0xNS42TDYgMjhsMTUuNi02LjR6Ii8+PHJlY3QgeD0iMTQiIHk9IjE0IiB3aWR0aD0iMjgiIGhlaWdodD0iMjgiIHRyYW5zZm9ybT0icm90YXRlKDQ1IDI4IDI4KSIvPjxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4Ii8+PGNpcmNsZSBjeD0iMjgiIGN5PSIyOCIgcj0iNSIvPjwvZz48L3N2Zz4=) padding-box,radial-gradient(130% 80% at 50% -20%,#1a5c4c,#0a2a24 55%,#06120f) padding-box,linear-gradient(135deg,#fff3c4,#c9962e 35%,#7a5714 60%,#f4d58d) border-box;background-size:56px,cover,cover;box-shadow:0 12px 26px rgba(0,0,0,.3)}
+.auhh{display:flex;align-items:center;gap:12px}.auhi{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;background:linear-gradient(145deg,#fff3c4,#c9962e);box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.auht{flex:1;min-width:0}.auht b{display:block;font:900 1.25rem Cinzel,Georgia,serif;background:linear-gradient(90deg,#fff3c4,#e2b64e,#fff3c4);-webkit-background-clip:text;background-clip:text;color:transparent}.auht small{font-size:.75rem;color:rgba(207,227,220,.85)}
+.auhp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.auhc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 4px;border-radius:16px;border:1px solid rgba(244,213,141,.55);background:var(--pg);box-shadow:0 6px 12px rgba(0,0,0,.3)}
+.auhc.pul{--pg:linear-gradient(135deg,#11a37f,#053a2f)}.auhc.wol{--pg:linear-gradient(135deg,#d0573a,#4a0f22)}.auhc.jim{--pg:linear-gradient(135deg,#6f5bd9,#1a1250)}
+.auhc i{font-style:normal;font-size:1.3rem}.auhc b{font-size:.72rem;line-height:1.2}.auhc small{font-size:.62rem;color:#ffe9a8}
 .tile.tau{background:linear-gradient(135deg,#11a37f,#0b6b55 50%,#053a2f);color:#fff;border-color:#e2b64e;box-shadow:0 8px 20px rgba(5,58,47,.35)}.tile.tau small{color:#ffe9a8}.tile.tau .e{filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
 #pg.aupg{--g1:#fff3c4;--g2:#e2b64e;--g3:#c9962e;margin:8px -6px 0;padding:6px 12px 22px;border-radius:28px;color:#fff;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgdmlld0JveD0iMCAwIDU2IDU2Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmNGQ1OGQiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iLjE2Ij48cGF0aCBkPSJNMjggNmw2LjQgMTUuNkw1MCAyOGwtMTUuNiA2LjRMMjggNTBsLTYuNC0xNS42TDYgMjhsMTUuNi02LjR6Ii8+PHJlY3QgeD0iMTQiIHk9IjE0IiB3aWR0aD0iMjgiIGhlaWdodD0iMjgiIHRyYW5zZm9ybT0icm90YXRlKDQ1IDI4IDI4KSIvPjxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4Ii8+PGNpcmNsZSBjeD0iMjgiIGN5PSIyOCIgcj0iNSIvPjwvZz48L3N2Zz4=),radial-gradient(130% 55% at 50% -10%,#1a5c4c 0%,#0a2a24 45%,#06120f 100%);background-size:56px 56px,cover;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 #pg.aupg .bar .btn{background:rgba(255,255,255,.08);border-color:rgba(244,213,141,.45);color:#ffe9a8}
@@ -998,7 +1005,7 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .auit.on{background:linear-gradient(90deg,rgba(17,163,127,.35),rgba(11,107,85,.15));border-color:rgba(244,213,141,.7);box-shadow:0 0 0 1px rgba(244,213,141,.3),0 8px 20px rgba(0,0,0,.4)}
 /* mini lecteur */
 body.aum .wrap{padding-bottom:200px}
-#aumini{position:fixed;inset-inline:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:536px;margin:0 auto;z-index:60;border-radius:22px;padding:1.5px;background:linear-gradient(90deg,#fff3c4,#c9962e,#fff3c4);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+#aumini{position:fixed;inset-inline:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:536px;margin:0 auto;z-index:15;border-radius:22px;padding:1.5px;background:linear-gradient(90deg,#fff3c4,#c9962e,#fff3c4);box-shadow:0 10px 26px rgba(0,0,0,.45)}
 .aumbx{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:21px;background:linear-gradient(90deg,#0b3d33,#061a16);color:#fff;position:relative;overflow:hidden;cursor:pointer}
 .aumf .auring{width:42px;height:42px;padding:2px}.aumt{flex:1;min-width:0}.aumt b{display:block;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aumt small{font-size:.68rem;color:#e2b64e}
 .aumpp{width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(145deg,#fff3c4,#c9962e);color:#1a1205;font-size:.95rem;cursor:pointer;flex:none}
@@ -1455,7 +1462,7 @@ body.aum .wrap{padding-bottom:200px}
 <div class="top"><button class="ib" id="mBtn" aria-label="Menu" aria-haspopup="dialog" aria-controls="drawer">☰</button><span id="logoS"></span><b>DEFTERAM</b></div>
 
 <div id="home">
-<div id="vaB"></div>
+<div id="vaB"></div><div id="auB"></div>
 <section id="bookH" class="bkh" aria-label="DEFTERAM">
 <div class="bk-top"><span class="bk-dust" aria-hidden="true"><i style="--x:12%;--d:0s"></i><i style="--x:30%;--d:1.2s"></i><i style="--x:55%;--d:.6s"></i><i style="--x:72%;--d:2s"></i><i style="--x:88%;--d:1.5s"></i></span>
 <div class="bk-show" id="bkShow" aria-label="Photos"><div class="bk-cap"><b></b><small></small></div><div class="bk-dots"></div></div>
@@ -1992,7 +1999,7 @@ function home(){
  var lr=lastRead();qi.push(lr?['📍',T('Reprendre','Resume','متابعة'),lr]:['🧼',T('Apprendre','Learn','تعلّم'),function(){openCat('pratique')}]);
  qi.forEach(function(x){
   var b=document.createElement('button');b.className='qk';b.innerHTML='<i>'+x[0]+'</i>'+x[1];b.onclick=x[2];q.appendChild(b)});
- bookHero();evBanner();vaBanner();vaLoad();showStats();schoolCard();ptRender();waCard();pushBanner();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
+ bookHero();evBanner();vaBanner();vaLoad();auBanner();showStats();schoolCard();ptRender();waCard();pushBanner();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
  sarihaSec(g);libBanners(g);siteCss();siteRub(g);
  G.forEach(function(grp){if(grp.hide)return;var go=(SITE.g||{})[grp.i[0][0]]||{};if(go.h)return;
   var h=document.createElement('h2');h.className='gh';h.textContent=go.t?T2(go.t):L(grp.t);g.appendChild(h);
@@ -3901,7 +3908,7 @@ var ALIB=load('defteram_alib')||[],AUV={p:'',g:'',th:''},AUKEEP=load('defteram_a
 var AUP={pul:{ic:'🎙️',fr:'Waajuji Pulaar',ar:'مَوَاعِظُ بِالْبُولَارِيَّة',w:function(){return X5('Thierno','Thierno','شيخا','Ceerno','Ceerno')}},wol:{ic:'🗣️',fr:'Waxtaan Wolof',ar:'مُحَاضَرَاتٌ بِالْوُلُفِيَّة',w:function(){return X5('Serigne','Serigne','شيخا','Seriñ','Sëriñ')}},jim:{ic:'📜',fr:'Jimɗi · Poèmes',ar:'الْقَصَائِدُ الْمُنْشَدَة',w:function(){return X5('auteurs','authors','شعراء','winndiiɓe','bindkat')}}};
 var AUPK=['pul','wol','jim'];
 function alibLoad(){if(!/^https?:/.test(location.protocol)||!window.fetch)return;fetch('api/audio?a=lib',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!Array.isArray(j.lib))return;if(JSON.stringify(j.lib)===JSON.stringify(ALIB))return;ALIB=j.lib;save('defteram_alib',ALIB);
- if(view==='home')home();else if(view==='pg'&&/^au[012]$/.test($('pg').dataset.k)&&!RT.restoring)auRe()}).catch(function(){})}
+ if(view==='home')auBanner();else if(view==='pg'&&/^au[012]$/.test($('pg').dataset.k)&&!RT.restoring)auRe()}).catch(function(){})}
 function auRe(){var k=$('pg').dataset.k;RT.restoring=true;try{if(k==='au2')auGuide(AUV.p,AUV.g);else if(k==='au1')auPart(AUV.p);else audiosPage()}finally{setTimeout(function(){RT.restoring=false},0)}}
 function auSlug(s){return 'n-'+String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)}
 function auG(x){if(x.g){var g=gAll().filter(function(z){return z.id===x.g})[0];if(g)return {k:x.g,name:g.name,ar:g.name_ar||'',img:(g.photos&&g.photos[0])||''}}return {k:x.g||auSlug(x.gn),name:x.gn||x.g||'DEFTERAM',ar:'',img:''}}
@@ -3913,6 +3920,11 @@ function auFace(g,cls){var r=gel('span','auring'+(cls?' '+cls:''));if(g.img){var
 function auGuides(p){var m={},o=[];ALIB.forEach(function(x){if(x.part!==p)return;var g=auG(x);if(!m[g.k]){m[g.k]={g:g,n:0,d:0};o.push(m[g.k])}m[g.k].n++;m[g.k].d+=x.dur||0});return o}
 function auList(p,gk){return ALIB.filter(function(x){return x.part===p&&auG(x).k===gk})}
 function auPg(title,k){page(title,'<div class="aux" id="aux"></div>');var e=$('pg');e.dataset.k=k;e.classList.add('aupg');return $('aux')}
+function auBanner(){var w=$('auB');if(!w)return;w.innerHTML='';
+ var b=gel('button','auhome');b.type='button';b.id='auHome';b.setAttribute('aria-label',T('Audios : waajuji, waxtaan et jimɗi','Audios: talks and poems','الصوتيات'));
+ var hd=gel('span','auhh');hd.appendChild(gel('span','auhi','🎧'));var tx=gel('span','auht');tx.appendChild(gel('b','',X5('Audios','Audios','الصوتيات','Sowtiyaaji','Audio yi')));tx.appendChild(gel('small','',ALIB.length?ALIB.length+' audio'+(ALIB.length>1?'s':'')+' · '+T('même sans Internet','even offline','حتى دون إنترنت'):T('Écoute les guides, partout','Listen to the guides anywhere','استمع إلى المشايخ في كل مكان')));hd.appendChild(tx);hd.appendChild(gel('span','augo','›'));b.appendChild(hd);
+ var ps=gel('span','auhp');AUPK.forEach(function(p){var P=AUP[p],n=ALIB.filter(function(x){return x.part===p}).length,c=gel('span','auhc '+p);c.appendChild(gel('i','',P.ic));c.appendChild(gel('b','',P.fr));c.appendChild(gel('small','',n?n+' audio'+(n>1?'s':''):T('Bientôt','Soon','قريبا')));c.onclick=function(ev){ev.stopPropagation();auPart(p)};ps.appendChild(c)});b.appendChild(ps);
+ b.onclick=function(){audiosPage()};w.appendChild(b)}
 function audiosPage(){var w=auPg(X5('Audios','Audios','الصوتيات','Sowtiyaaji','Audio yi'),'au0');
  w.appendChild(gel('p','ausub',T('Écoute les guides, partout, même sans Internet','Listen to the guides anywhere, even offline','استمع إلى المشايخ في كل مكان، حتى دون إنترنت')));w.appendChild(gel('div','auorn','✦ ۞ ✦'));
  AUPK.forEach(function(p){var P=AUP[p],gs=auGuides(p),n=gs.reduce(function(s,x){return s+x.n},0);

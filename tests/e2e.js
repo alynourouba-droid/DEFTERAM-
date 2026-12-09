@@ -1178,6 +1178,9 @@ function mockSupabase(state){
     const cv=await b.newContext({serviceWorkers:'block',acceptDownloads:true}), pv=await newPage(cv,{name:'au-visiteur',allowErr:true,allow404:true});
     await pv.goto(BASE); await pv.waitForTimeout(900);
     ok(await pv.isVisible('.tile.tau'), 'accueil : case « 🎧 Audios » à côté de « Nos guides »');
+    ok(await pv.isVisible('#auHome') && (await pv.$$('#auHome .auhc')).length===3, 'accueil : grande carte « 🎧 Audios » en haut avec les 3 parties');
+    await pv.click('#auHome .auhc.wol'); await pv.waitForTimeout(400); ok(/#\/p\/audios\/wol$/.test(pv.url()), 'carte : « Waxtaan Wolof » ouvre sa partie');
+    await pv.goto(BASE); await pv.waitForTimeout(700);
     await pv.click('.tile.tau'); await pv.waitForTimeout(500);
     ok((await pv.$$('#aux .aupart')).length===3 && /Waajuji Pulaar/.test(await pv.textContent('#aux')) && /Waxtaan Wolof/.test(await pv.textContent('#aux')), 'page Audios : 3 parties (Waajuji Pulaar, Waxtaan Wolof, Jimɗi)');
     ok(/#\/p\/audios$/.test(pv.url()), 'adresse #/p/audios');
