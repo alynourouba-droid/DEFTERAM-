@@ -1226,6 +1226,11 @@ function mockSupabase(state){
     await pv.goto(BASE+'#/c/fav'); await pv.waitForTimeout(300); ok(await pv.isVisible('#aumini'), 'la petite barre reste sur les autres pages');
     await pv.click('#aumini .aumx'); ok(!(await pv.isVisible('#aumini')), '✕ arrête l’audio');
     await pa.evaluate(()=>{ADM.tab='ad';admin()}); await pa.waitForTimeout(800);
+    ok(await pa.isVisible('#auPh') && /Thierno El Hadji Mouhamadou Saïdou Ba/.test(await pa.textContent('#auPh')), 'administration : « 📷 Photos des profils » avec Thierno Saïdou Ba');
+    await pa.setInputFiles('#auPh .auphr input[type=file]',{name:'p.png',mimeType:'image/png',buffer:require('fs').readFileSync('icons/icon-192.png')}); await pa.waitForTimeout(1500);
+    const ph=(REDIS['defteram:auph']||{})['b-saidou']; ok(/^data:image\/jpeg;base64,/.test(ph||'') && ph.length<200000, 'photo du profil enregistrée (ronde, légère)');
+    r=await fetch(BASE+'api/audio?a=lib').then(r=>r.json()); ok(r.ph && r.ph['b-saidou']===ph, 'la nouvelle photo est envoyée à tout le monde');
+    await pa.evaluate(()=>{ADM.tab='ad';admin()}); await pa.waitForTimeout(800);
     await pa.click('#adm .psit button:has-text("Modifier")'); await pa.waitForTimeout(200); await pa.fill('#auT','Ramadan · partie 1'); await pa.click('#adm .aupw button[data-p="wol"]'); await pa.click('#auGo'); await pa.waitForTimeout(1200);
     const x2=JSON.parse(REDIS['defteram:lib'][x.id]); ok(x2.t==='Ramadan · partie 1' && x2.part==='wol' && x2.lang==='wo' && x2.src.id===x.src.id, 'modifier : nouveau titre, partie Wolof, même son');
     pa.once('dialog',d=>d.accept()); await pa.click('#adm .psit .psdel'); await pa.waitForTimeout(1000);

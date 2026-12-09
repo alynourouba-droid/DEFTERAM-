@@ -12,6 +12,7 @@
 //   POST /api/audio?a=pulset { k, v }                    (mot pulaar d'une leçon d'arabe ; v vide = effacer)
 // Partie « 🎧 Audios » (waajuji pulaar, waxtaan wolof, jimɗi), rangée par partie, guide et thème :
 //   GET  /api/audio?a=lib → { lib: [{ id, t, part, g, gn, th, lang, src:{ id | url, size, m }, dur, lines, sync, at }] }
+//   (admin) POST /api/audio?a=phset { k, data } photo de profil d'un guide (JPEG en data:, 200 Ko max ; data vide = photo d'origine)
 //   (admin) POST /api/audio?a=libset { x } (le son est envoyé avant, sous l'item « lb_<id> ») · POST ?a=libdel { id }
 // Maqâmât (fichiers sur Vercel Blob) :
 //   GET  /api/audio?a=mqlist → { map: { n: { url, size, t } } }
@@ -57,11 +58,12 @@ module.exports = async (req, res) => {
       return res.end(JSON.stringify({ map, pul }));
     }
     if (a === 'lib') {
-      const [h] = await redis(c, [['HVALS', P + 'lib']]);
+      const [h, hp] = await redis(c, [['HVALS', P + 'lib'], ['HGETALL', P + 'auph']]);
       const lib = (h || []).map(parse).filter(Boolean).sort((x, y) => (x.ord || x.at) - (y.ord || y.at));
+      const ph = {}; for (let i = 0; hp && i < hp.length; i += 2) ph[hp[i]] = hp[i + 1];
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      return res.end(JSON.stringify({ lib }));
+      return res.end(JSON.stringify({ lib, ph }));
     }
     if (a === 'mqlist') {
       const [h] = await redis(c, [['HGETALL', P + 'mqaudio']]);
@@ -110,6 +112,13 @@ module.exports = async (req, res) => {
     const item = String(b.item || '');
     const okItem = /^[A-Za-z0-9_-]{1,40}$/.test(item);
 
+    if (a === 'phset') {
+      const k = String(b.k || ''), d = String(b.data || '');
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(k)) return send(400, { error: 'bad_guide' });
+      if (d && (!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(d) || d.length > 200000)) return send(400, { error: 'bad_image' });
+      await redis(c, [d ? ['HSET', P + 'auph', k, d] : ['HDEL', P + 'auph', k]]);
+      return send(200, { ok: true });
+    }
     if (a === 'libset' || a === 'libdel') {
       const x = b.x || b, id = String(x.id || '');
       if (!/^a[a-z0-9]{6,14}$/.test(id)) return send(400, { error: 'bad_id' });
