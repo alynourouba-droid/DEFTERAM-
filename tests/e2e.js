@@ -40,6 +40,7 @@ global.fetch = async (u, o) => {
       if(op==='LSET'){ REDIS[k][+a[0]]=a[1]; return {result:'OK'}; }
       if(op==='LREM'){ const L=REDIS[k]||[]; const i=L.indexOf(a[1]); if(i>-1) L.splice(i,1); return {result:i>-1?1:0}; }
       if(op==='HSET'){ const H=REDIS[k]=REDIS[k]||{}; for(let i=0;i+1<a.length;i+=2) H[a[i]]=a[i+1]; return {result:1}; }
+      if(op==='HEXISTS') return {result:REDIS[k]&&typeof REDIS[k]==='object'&&REDIS[k][a[0]]!=null?1:0};
       if(op==='HLEN') return {result:Object.keys(REDIS[k]||{}).length};
       if(op==='HDEL'){ const H=REDIS[k]; if(H&&typeof H==='object') a.forEach(x=>delete H[x]); return {result:1}; }
       if(op==='SCAN'){ const pre=a[1].replace(/\*$/,''); return {result:['0',Object.keys(REDIS).filter(x=>x.startsWith(pre))]}; }
@@ -1221,6 +1222,33 @@ function mockSupabase(state){
     const [dl]=await Promise.all([pv.waitForEvent('download',{timeout:8000}),pv.click('#aufs .aucp button:has-text("Télécharger")')]);
     ok(/^Thierno El Hadji Mouhamadou Saidou Ba - Ramadan - 1re partie\.wav$/.test(dl.suggestedFilename()), 'télécharger : le fichier va dans les téléchargements du téléphone', dl.suggestedFilename());
     const fp=await dl.path(); ok(require('fs').statSync(fp).size===buf.length, 'fichier téléchargé complet', require('fs').statSync(fp).size);
+    await pv.waitForTimeout(400); ok(await pv.isVisible('#aufs #auLike') && /J’aime · 0/.test(await pv.textContent('#auLike')) && /Commentaires · 0/.test(await pv.textContent('#auCmB')), 'lecteur : boutons ❤️ J’aime et 💬 Commentaires');
+    await pv.click('#auLike'); await pv.waitForTimeout(600);
+    ok(/J’aime · 1/.test(await pv.textContent('#auLike')) && (REDIS['defteram:aulk:'+x.id]||new Set()).size===1, 'J’aime : compté une fois sur le serveur');
+    r=await fetch(BASE+'api/audio?a=like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:x.id,d:'autre-telephone-1',on:true})}).then(r=>r.json()); ok(r.lk===2, 'un autre téléphone aime aussi → 2');
+    r=await fetch(BASE+'api/audio?a=like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:x.id,d:'autre-telephone-1',on:true})}).then(r=>r.json()); ok(r.lk===2, 'le même téléphone ne compte pas deux fois');
+    r=await fetch(BASE+'api/audio?a=like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'anexistepas',d:'autre-telephone-1',on:true})}); ok(r.status===404||r.status===400, 'J’aime sur un audio inconnu refusé', r.status);
+    await pv.click('#auCmB'); await pv.waitForTimeout(400); ok(await pv.isVisible('#auCm') && /premier à commenter/.test(await pv.textContent('#auCm')), 'commentaires : liste vide « Sois le premier »');
+    if(await pv.$('#auCmN')) await pv.fill('#auCmN','Aminata');
+    await pv.fill('#auCmT','Machaa Allah, très beau waajuji 🤲'); await pv.click('#auCmGo'); await pv.waitForTimeout(800);
+    ok(/Machaa Allah, très beau waajuji/.test(await pv.textContent('#auCm')) && /Commentaires · 1/.test(await pv.textContent('#auCmB')), 'commentaire publié tout de suite');
+    r=await fetch(BASE+'api/audio?a=cm&id='+x.id+'&d=x1234567890').then(r=>r.json()); ok(r.cm.length===1 && r.cm[0].n && /Machaa Allah/.test(r.cm[0].t) && r.lk===2, 'commentaire public : tout le monde le voit');
+    r=await fetch(BASE+'api/audio?a=cmall',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); ok(r.status===401||r.status===403, 'liste admin des commentaires refusée sans connexion', r.status);
+    r=await fetch(BASE+'api/audio?a=cmdel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:x.id,i:'000000000000'})}); ok(r.status===401||r.status===403, 'supprimer un commentaire refusé sans connexion', r.status);
+    r=await fetch(BASE+'api/audio?a=lib').then(r=>r.json()); ok(r.lib[0].lk===2 && r.lib[0].cn===1, 'la liste des audios donne ❤️ et 💬', JSON.stringify([r.lib[0].lk,r.lib[0].cn]));
+    await pa.evaluate(()=>{ADM.tab='ad';admin()}); await pa.waitForTimeout(800);
+    ok(/Commentaires des audios \(1\)/.test(await pa.textContent('#auCmOpen')), 'administration : bouton « 💬 Commentaires des audios (1) »');
+    await pa.click('#auCmOpen'); await pa.waitForTimeout(800);
+    ok(/nouveau/.test(await pa.textContent('#auCmAdm')) && /Machaa Allah/.test(await pa.textContent('#auCmAdm')), 'administration : le commentaire apparaît, marqué « nouveau »');
+    await pa.fill('#auCmAdm .aucmrt','Amine, merci beaucoup !'); await pa.click('#auCmAdm button:has-text("Répondre en public")'); await pa.waitForTimeout(1000);
+    ok(/répondu/.test(await pa.textContent('#auCmAdm')) && !(REDIS['defteram:aucm:new']||new Set()).size, 'réponse publiée, plus de « nouveau »');
+    r=await fetch(BASE+'api/audio?a=cm&id='+x.id).then(r=>r.json()); ok(r.cm[0].r && r.cm[0].r.t==='Amine, merci beaucoup !', 'la réponse de l’admin est publique');
+    await pv.click('#auCmB'); await pv.click('#auCmB'); await pv.waitForTimeout(100);
+    await pv.evaluate(()=>auFull(true)); await pv.waitForTimeout(800); await pv.click('#auCmB'); await pv.waitForTimeout(300);
+    ok(/DEFTERAM/.test(await pv.textContent('#auCm .aucmrp')) && /✓ Admin/.test(await pv.textContent('#auCm .aucmrp')) && /Amine, merci/.test(await pv.textContent('#auCm .aucmrp')), 'le visiteur voit la réponse « DEFTERAM ✓ Admin »');
+    pa.once('dialog',d=>d.accept()); await pa.click('#auCmAdm .psdel'); await pa.waitForTimeout(800);
+    r=await fetch(BASE+'api/audio?a=cm&id='+x.id).then(r=>r.json()); ok(r.cm.length===0, 'admin : commentaire supprimé');
+    await pa.click('#auCmAdm button:has-text("Retour")'); await pa.waitForTimeout(300);
     await pv.click('#aufs .aufh button:first-child'); await pv.waitForTimeout(300);
     ok(!(await pv.isVisible('#aufs')) && await pv.isVisible('#aumini'), 'réduire : petite barre en bas, le son continue');
     await pv.goto(BASE+'#/c/fav'); await pv.waitForTimeout(300); ok(await pv.isVisible('#aumini'), 'la petite barre reste sur les autres pages');

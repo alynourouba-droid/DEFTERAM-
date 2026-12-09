@@ -12,13 +12,16 @@
 //   POST /api/audio?a=pulset { k, v }                    (mot pulaar d'une leçon d'arabe ; v vide = effacer)
 // Partie « 🎧 Audios » (waajuji pulaar, waxtaan wolof, jimɗi), rangée par partie, guide et thème :
 //   GET  /api/audio?a=lib → { lib: [{ id, t, part, g, gn, th, lang, src:{ id | url, size, m }, dur, lines, sync, at }] }
+//   GET  /api/audio?a=cm&id=<audio>&d=<appareil> → { cm:[{ i, n, t, at, r:{ t, at } }], lk, liked }   commentaires et j'aime (public)
+//   POST /api/audio?a=like { id, d, on } · POST ?a=cmadd { id, n, t }   (public, limités)
+//   (admin) POST ?a=cmall → tous les commentaires · ?a=cmrep { id, i, t } · ?a=cmdel { id, i } · ?a=cmread
 //   (admin) POST /api/audio?a=phset { k, data } photo de profil d'un guide (JPEG en data:, 200 Ko max ; data vide = photo d'origine)
 //   (admin) POST /api/audio?a=libset { x } (le son est envoyé avant, sous l'item « lb_<id> ») · POST ?a=libdel { id }
 // Maqâmât (fichiers sur Vercel Blob) :
 //   GET  /api/audio?a=mqlist → { map: { n: { url, size, t } } }
 //   POST /api/audio?a=mqset { n, url, size }   ·   POST /api/audio?a=mqdel { n }
 const crypto = require('crypto');
-const { P, cfg, redis, readBody, adminFromToken } = require('./_lib');
+const { P, cfg, redis, sha, readBody, adminFromToken } = require('./_lib');
 
 const CHUNK = 700 * 1024;              // octets par morceau
 const MAX = 15 * 1024 * 1024;          // 15 Mo par audio
@@ -61,6 +64,7 @@ module.exports = async (req, res) => {
       const [h, hp] = await redis(c, [['HVALS', P + 'lib'], ['HGETALL', P + 'auph']]);
       const lib = (h || []).map(parse).filter(Boolean).sort((x, y) => (x.ord || x.at) - (y.ord || y.at));
       const ph = {}; for (let i = 0; hp && i < hp.length; i += 2) ph[hp[i]] = hp[i + 1];
+      if (lib.length) { const cn = await redis(c, lib.flatMap(x => [['SCARD', P + 'aulk:' + x.id], ['HLEN', P + 'aucm:' + x.id]])); lib.forEach((x, i) => { x.lk = +cn[2 * i] || 0; x.cn = +cn[2 * i + 1] || 0; }); }
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
       return res.end(JSON.stringify({ lib, ph }));
@@ -103,6 +107,43 @@ module.exports = async (req, res) => {
       return res.end(buf);
     }
 
+    // ---- j'aime et commentaires des audios (public) ----
+    const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || 'x').split(',')[0].trim();
+    const lim = async (tag, max, win) => { const k = P + 'rl:' + tag + ':' + sha(ip).slice(0, 24) + ':' + Math.floor(Date.now() / (win || 60000)); const [n] = await redis(c, [['INCR', k], ['EXPIRE', k, Math.ceil((win || 60000) / 1000) * 2]]); return n > max; };
+    const okId = v => /^a[a-z0-9]{6,14}$/.test(String(v || ''));
+    const okDev = v => /^[A-Za-z0-9_-]{8,40}$/.test(String(v || ''));
+    const cmList = async id => { const [h] = await redis(c, [['HVALS', P + 'aucm:' + id]]); return (h || []).map(parse).filter(Boolean).sort((x, y) => y.at - x.at); };
+    if (a === 'cm' && req.method === 'GET') {
+      const id = String(q.id || ''), d = String(q.d || '');
+      if (!okId(id)) return send(400, { error: 'bad_id' });
+      const [lk, me] = await redis(c, [['SCARD', P + 'aulk:' + id], okDev(d) ? ['SISMEMBER', P + 'aulk:' + id, d] : ['SCARD', P + 'x']]);
+      const cm = (await cmList(id)).slice(0, 300).map(x => ({ i: x.i, n: x.n, t: x.t, at: x.at, r: x.r || null }));
+      return send(200, { cm, lk: +lk || 0, liked: okDev(d) ? !!+me : false });
+    }
+    if (a === 'like' && req.method === 'POST') {
+      if (await lim('aulike', 40)) return send(429, { error: 'rate_limit' });
+      const b = await readBody(req) || {}, id = String(b.id || ''), d = String(b.d || '');
+      if (!okId(id) || !okDev(d)) return send(400, { error: 'bad_request' });
+      const [ex] = await redis(c, [['HEXISTS', P + 'lib', id]]);
+      if (!+ex) return send(404, { error: 'not_found' });
+      const [, n] = await redis(c, [[b.on ? 'SADD' : 'SREM', P + 'aulk:' + id, d], ['SCARD', P + 'aulk:' + id]]);
+      return send(200, { ok: true, lk: +n || 0, liked: !!b.on });
+    }
+    if (a === 'cmadd' && req.method === 'POST') {
+      if (await lim('aucm', 4) || await lim('aucmh', 30, 3600000)) return send(429, { error: 'rate_limit' });
+      const b = await readBody(req) || {}, id = String(b.id || '');
+      const t = String(b.t || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f<>]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 500);
+      const n = String(b.n || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 40) || 'Anonyme';
+      if (!okId(id)) return send(400, { error: 'bad_id' });
+      if (t.length < 2) return send(400, { error: 'empty' });
+      const [ex, hl] = await redis(c, [['HEXISTS', P + 'lib', id], ['HLEN', P + 'aucm:' + id]]);
+      if (!+ex) return send(404, { error: 'not_found' });
+      if (+hl >= 1000) return send(503, { error: 'full' });
+      const x = { i: crypto.randomBytes(6).toString('hex'), n, t, at: Date.now() };
+      await redis(c, [['HSET', P + 'aucm:' + id, x.i, JSON.stringify(x)], ['SADD', P + 'aucm:new', id + ':' + x.i]]);
+      return send(200, { ok: true, cm: x });
+    }
+
     const hm = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
     const admin = hm ? await adminFromToken(c, hm[1]) : null;
     if (!admin) return send(403, { error: 'not_admin' });
@@ -112,6 +153,25 @@ module.exports = async (req, res) => {
     const item = String(b.item || '');
     const okItem = /^[A-Za-z0-9_-]{1,40}$/.test(item);
 
+    if (a === 'cmall') {
+      const [h, nw] = await redis(c, [['HVALS', P + 'lib'], ['SMEMBERS', P + 'aucm:new']]);
+      const lib = (h || []).map(parse).filter(Boolean), isNew = new Set(nw || []), out = [];
+      for (const x of lib) (await cmList(x.id)).forEach(m => out.push(Object.assign({ id: x.id, au: x.t, nw: isNew.has(x.id + ':' + m.i) }, m)));
+      out.sort((u, v) => v.at - u.at);
+      return send(200, { cm: out.slice(0, 500), nw: isNew.size });
+    }
+    if (a === 'cmread') { await redis(c, [['DEL', P + 'aucm:new']]); return send(200, { ok: true }); }
+    if (a === 'cmrep' || a === 'cmdel') {
+      const id = String(b.id || ''), i = String(b.i || '');
+      if (!okId(id) || !/^[a-f0-9]{12}$/.test(i)) return send(400, { error: 'bad_request' });
+      if (a === 'cmdel') { await redis(c, [['HDEL', P + 'aucm:' + id, i], ['SREM', P + 'aucm:new', id + ':' + i]]); return send(200, { ok: true }); }
+      const [raw] = await redis(c, [['HGET', P + 'aucm:' + id, i]]);
+      const x = parse(raw); if (!x) return send(404, { error: 'not_found' });
+      const t = String(b.t || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f<>]/g, ' ').trim().slice(0, 800);
+      if (t) x.r = { t, at: Date.now() }; else delete x.r;
+      await redis(c, [['HSET', P + 'aucm:' + id, i, JSON.stringify(x)], ['SREM', P + 'aucm:new', id + ':' + i]]);
+      return send(200, { ok: true, cm: x });
+    }
     if (a === 'phset') {
       const k = String(b.k || ''), d = String(b.data || '');
       if (!/^[A-Za-z0-9_-]{1,40}$/.test(k)) return send(400, { error: 'bad_guide' });
@@ -124,7 +184,7 @@ module.exports = async (req, res) => {
       if (!/^a[a-z0-9]{6,14}$/.test(id)) return send(400, { error: 'bad_id' });
       if (a === 'libdel') {
         const [old] = await redis(c, [['HGET', P + 'audios', 'lb_' + id]]);
-        const o = parse(old), cmds = [['HDEL', P + 'lib', id], ['HDEL', P + 'audios', 'lb_' + id]];
+        const o = parse(old), cmds = [['HDEL', P + 'lib', id], ['HDEL', P + 'audios', 'lb_' + id], ['DEL', P + 'aulk:' + id, P + 'aucm:' + id]];
         if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
         await redis(c, cmds);
         return send(200, { ok: true });
