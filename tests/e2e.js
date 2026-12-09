@@ -1215,6 +1215,7 @@ function mockSupabase(state){
     ok(await pv.isVisible('#aufs .aupp') && await pv.isVisible('#aufs .aurng') && (await pv.$$('#aufs .aucp button')).length>=7, 'boutons : lecture, barre, File, Paroles, Fond, Taille, Minuteur, Garder, Télécharger, Partager');
     await pv.evaluate(()=>{AU.el.pause();AU.el.currentTime=AU.q[0].sync[1]+0.05;auTick()}); await pv.waitForTimeout(500);
     ok(/الْحَمْدُ لِلَّهِ/.test(await pv.textContent('#aufs .aulyc')), 'paroles : le bon vers s’affiche au bon moment');
+    ok(await pv.evaluate(()=>{var l=auPair(['بِسْمِ اللَّهِ','Bismillâhi','Ndikkiri Pulaar']);return l.length===2&&auSplit(l[0])[0]==='بِسْمِ اللَّهِ'&&auTl(l[0])==='Bismillâhi'&&!auTl(l[1])}), 'paroles : la prononciation en lettres latines va sous le vers arabe');
     await pv.click('#aufs .aucp button:has-text("Fond")'); ok(await pv.evaluate(()=>$('aufs').classList.contains('bg1')), 'fond : change de couleur');
     await pv.click('#aufs .aucp button:has-text("Minuteur")'); ok(/15 min/.test(await pv.textContent('#aufs .aucp')), 'minuteur : 15 min');
     await pv.click('#aufs .aucp button:has-text("Garder")'); await pv.waitForTimeout(1500);
