@@ -1168,6 +1168,67 @@ function mockSupabase(state){
     ok(!H().some(x=>x.id===pr.id) && !REDIS['defteram:ps:pdf:'+pr.id+':0'], 'supprimer : le PDF reçu est effacé');
     REDIS['defteram:admin']=old; delete REDIS['defteram:ps']; delete REDIS['defteram:pp']; delete REDIS['defteram:ps:new']; await ca.close(); await cv.close(); }
 
+  console.log('\n12a6. 🎧 Audios : parties, Thierno, lecteur, paroles, téléchargement');
+  { STATS_ON=true; Object.keys(REDIS).filter(k=>k.startsWith('defteram:rl:')).forEach(k=>delete REDIS[k]);
+    const up=async(pg,id)=>{ await pg.goto(BASE+'#/p/compte'); await pg.waitForSelector('#acc .tabs2 button:nth-child(2)',{timeout:8000}); await pg.click('.tabs2 button:nth-child(2)'); await pg.fill('#aId',id); await pg.fill('#aPw','123456'); await pg.fill('#aPw2','123456'); await pg.click('#acc [type=submit]'); await pg.waitForTimeout(1000); };
+    const sr=8000,n=sr*3,buf=Buffer.alloc(44+n*2); buf.write('RIFF',0); buf.writeUInt32LE(36+n*2,4); buf.write('WAVEfmt ',8); buf.writeUInt32LE(16,16); buf.writeUInt16LE(1,20); buf.writeUInt16LE(1,22); buf.writeUInt32LE(sr,24); buf.writeUInt32LE(sr*2,28); buf.writeUInt16LE(2,32); buf.writeUInt16LE(16,34); buf.write('data',36); buf.writeUInt32LE(n*2,40);
+    for(let i=0;i<n;i++) buf.writeInt16LE(Math.round(Math.sin(i/8)*8000),44+i*2);
+    const old=REDIS['defteram:admin'];
+    let r=await fetch(BASE+'api/audio?a=lib').then(r=>r.json()); ok(Array.isArray(r.lib)&&!r.lib.length, 'audios : liste vide au départ');
+    const cv=await b.newContext({serviceWorkers:'block',acceptDownloads:true}), pv=await newPage(cv,{name:'au-visiteur',allowErr:true,allow404:true});
+    await pv.goto(BASE); await pv.waitForTimeout(900);
+    ok(await pv.isVisible('.tile.tau'), 'accueil : case « 🎧 Audios » à côté de « Nos guides »');
+    await pv.click('.tile.tau'); await pv.waitForTimeout(500);
+    ok((await pv.$$('#aux .aupart')).length===3 && /Waajuji Pulaar/.test(await pv.textContent('#aux')) && /Waxtaan Wolof/.test(await pv.textContent('#aux')), 'page Audios : 3 parties (Waajuji Pulaar, Waxtaan Wolof, Jimɗi)');
+    ok(/#\/p\/audios$/.test(pv.url()), 'adresse #/p/audios');
+    await up(pv,'visiteur.au');
+    r=await pv.evaluate(()=>apiAu('libset',{x:{id:'abcdefgh',t:'x',part:'pul',lang:'ff',gn:'x'}}).then(()=>'ok',e=>e.code)); ok(r==='not_admin', 'seul l’administrateur ajoute un audio');
+    const ca=await b.newContext({serviceWorkers:'block'}), pa=await newPage(ca,{name:'au-admin',allowErr:true,allow404:true}); await up(pa,'chef.au'); REDIS['defteram:admin']='chef.au';
+    await pa.evaluate(()=>{AUTH.admin=true;ADM.tab='ad';admin()}); await pa.waitForTimeout(800);
+    ok(/Audios/.test(await pa.textContent('#adm .tabs2')) && await pa.isVisible('#auAdd'), 'administration : onglet 🎧 Audios et bouton Ajouter');
+    await pa.click('#auAdd'); await pa.waitForTimeout(300);
+    await pa.setInputFiles('#auFile',{name:'waaju.wav',mimeType:'audio/wav',buffer:buf}); await pa.waitForTimeout(800);
+    ok(await pa.isVisible('#adm .vapv .vapb'), 'audio choisi : réécoute avant de publier');
+    await pa.fill('#auT','Ramadan · 1re partie'); await pa.selectOption('#auG','b-saidou'); await pa.fill('#auTh','Ramadan');
+    await pa.fill('#auX','بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ\nالْحَمْدُ لِلَّهِ\nصَلَّى اللهُ عَلَيْهِ وَسَلَّمَ'); await pa.click('#adm button:has-text("Utiliser ce texte")'); await pa.waitForTimeout(200);
+    ok(/3 vers/.test(await pa.textContent('#adm')), 'paroles collées : 3 vers');
+    await pa.click('#auSync'); await pa.waitForTimeout(400); ok(await pa.isVisible('#auNext'), 'outil « Caler les paroles » : gros bouton Vers suivant');
+    for(let i=0;i<3;i++){ await pa.click('#auNext'); await pa.waitForTimeout(450); }
+    await pa.click('#auSyncOk'); await pa.waitForTimeout(200); ok(/3 calés/.test(await pa.textContent('#adm')), 'les 3 vers sont calés sur l’audio');
+    await pa.click('#auGo'); await pa.waitForTimeout(2000);
+    const lib=Object.values(REDIS['defteram:lib']||{}).map(x=>JSON.parse(x)); const x=lib[0];
+    ok(lib.length===1 && x.t==='Ramadan · 1re partie' && x.part==='pul' && x.g==='b-saidou' && x.th==='Ramadan' && x.lang==='ff' && x.lines.length===3 && x.sync.length===3 && x.src && x.src.id, 'publié : partie, Thierno, thème, langue, paroles et son', x);
+    ok(x.sync.every((v,i)=>!i||v>=x.sync[i-1]), 'temps des vers dans l’ordre', x&&x.sync);
+    await pv.goto(BASE+'#/c/fav'); await pv.goto(BASE); await pv.waitForTimeout(1200);
+    ok(/1 audios/.test(await pv.textContent('.tile.tau')), 'accueil : la case compte 1 audio');
+    await pv.goto(BASE+'#/p/audios'); await pv.waitForTimeout(700); ok(/1 Thierno · 1 audio\b/.test(await pv.textContent('#aux .aupart.pul')) && await pv.isVisible('#aux .aupart.pul .aufc img'), 'Waajuji Pulaar : 1 Thierno, sa photo');
+    await pv.click('#aux .aupart.pul'); await pv.waitForTimeout(500);
+    ok(/Saïdou Ba/.test(await pv.textContent('#aux .augrid')) && /#\/p\/audios\/pul$/.test(pv.url()), 'partie : la photo et le nom de Thierno Saïdou Ba');
+    await pv.click('#aux .augd'); await pv.waitForTimeout(500);
+    ok(await pv.isVisible('#aux .augh .auring.big') && /Ramadan · 1/.test(await pv.textContent('#aux .auchips')) && /#\/p\/audios\/pul\/b-saidou$/.test(pv.url()), 'page du Thierno : grande photo, thème « Ramadan », adresse propre');
+    await pv.click('#aux .auit'); await pv.waitForTimeout(1200);
+    ok(await pv.isVisible('#aufs') && /Ramadan · 1re partie/.test(await pv.textContent('#aufs .autit')), 'lecteur en plein écran ouvert');
+    ok(await pv.isVisible('#aufs .aupp') && await pv.isVisible('#aufs .aurng') && (await pv.$$('#aufs .aucp button')).length>=7, 'boutons : lecture, barre, File, Paroles, Fond, Taille, Minuteur, Garder, Télécharger, Partager');
+    await pv.evaluate(()=>{AU.el.pause();AU.el.currentTime=AU.q[0].sync[1]+0.05;auTick()}); await pv.waitForTimeout(500);
+    ok(/الْحَمْدُ لِلَّهِ/.test(await pv.textContent('#aufs .aulyc')), 'paroles : le bon vers s’affiche au bon moment');
+    await pv.click('#aufs .aucp button:has-text("Fond")'); ok(await pv.evaluate(()=>$('aufs').classList.contains('bg1')), 'fond : change de couleur');
+    await pv.click('#aufs .aucp button:has-text("Minuteur")'); ok(/15 min/.test(await pv.textContent('#aufs .aucp')), 'minuteur : 15 min');
+    await pv.click('#aufs .aucp button:has-text("Garder")'); await pv.waitForTimeout(1500);
+    ok(/Gardé/.test(await pv.textContent('#aufs .aucp')) && await pv.evaluate(id=>caches.open('defteram-keep-audios').then(c=>c.keys()).then(k=>k.length===1&&!!AUKEEP[id]),x.id), 'garder : l’audio est dans le téléphone (sans Internet)');
+    const [dl]=await Promise.all([pv.waitForEvent('download',{timeout:8000}),pv.click('#aufs .aucp button:has-text("Télécharger")')]);
+    ok(/^Thierno El Hadji Mouhamadou Saidou Ba - Ramadan - 1re partie\.wav$/.test(dl.suggestedFilename()), 'télécharger : le fichier va dans les téléchargements du téléphone', dl.suggestedFilename());
+    const fp=await dl.path(); ok(require('fs').statSync(fp).size===buf.length, 'fichier téléchargé complet', require('fs').statSync(fp).size);
+    await pv.click('#aufs .aufh button:first-child'); await pv.waitForTimeout(300);
+    ok(!(await pv.isVisible('#aufs')) && await pv.isVisible('#aumini'), 'réduire : petite barre en bas, le son continue');
+    await pv.goto(BASE+'#/c/fav'); await pv.waitForTimeout(300); ok(await pv.isVisible('#aumini'), 'la petite barre reste sur les autres pages');
+    await pv.click('#aumini .aumx'); ok(!(await pv.isVisible('#aumini')), '✕ arrête l’audio');
+    await pa.evaluate(()=>{ADM.tab='ad';admin()}); await pa.waitForTimeout(800);
+    await pa.click('#adm .psit button:has-text("Modifier")'); await pa.waitForTimeout(200); await pa.fill('#auT','Ramadan · partie 1'); await pa.click('#adm .aupw button[data-p="wol"]'); await pa.click('#auGo'); await pa.waitForTimeout(1200);
+    const x2=JSON.parse(REDIS['defteram:lib'][x.id]); ok(x2.t==='Ramadan · partie 1' && x2.part==='wol' && x2.lang==='wo' && x2.src.id===x.src.id, 'modifier : nouveau titre, partie Wolof, même son');
+    pa.once('dialog',d=>d.accept()); await pa.click('#adm .psit .psdel'); await pa.waitForTimeout(1000);
+    ok(!Object.keys(REDIS['defteram:lib']).length && !REDIS['defteram:audios']['lb_'+x.id], 'retirer : l’audio et son fichier sont supprimés');
+    REDIS['defteram:admin']=old; await ca.close(); await cv.close(); }
+
   console.log('\n12b. Écran de bienvenue');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'bienvenue',welcome:true});
     await p.goto(BASE); await p.waitForTimeout(400);

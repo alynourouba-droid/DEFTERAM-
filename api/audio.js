@@ -10,6 +10,9 @@
 //   POST /api/audio?a=blobset { item, url, size, mime, title } (gros fichier déjà envoyé sur Vercel Blob, dossier audios/)
 //   POST /api/audio?a=ytset  { item, url, title }         (lien YouTube : le son se joue dans l'application)
 //   POST /api/audio?a=pulset { k, v }                    (mot pulaar d'une leçon d'arabe ; v vide = effacer)
+// Partie « 🎧 Audios » (waajuji pulaar, waxtaan wolof, jimɗi), rangée par partie, guide et thème :
+//   GET  /api/audio?a=lib → { lib: [{ id, t, part, g, gn, th, lang, src:{ id | url, size, m }, dur, lines, sync, at }] }
+//   (admin) POST /api/audio?a=libset { x } (le son est envoyé avant, sous l'item « lb_<id> ») · POST ?a=libdel { id }
 // Maqâmât (fichiers sur Vercel Blob) :
 //   GET  /api/audio?a=mqlist → { map: { n: { url, size, t } } }
 //   POST /api/audio?a=mqset { n, url, size }   ·   POST /api/audio?a=mqdel { n }
@@ -52,6 +55,13 @@ module.exports = async (req, res) => {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
       return res.end(JSON.stringify({ map, pul }));
+    }
+    if (a === 'lib') {
+      const [h] = await redis(c, [['HVALS', P + 'lib']]);
+      const lib = (h || []).map(parse).filter(Boolean).sort((x, y) => (x.ord || x.at) - (y.ord || y.at));
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
+      res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      return res.end(JSON.stringify({ lib }));
     }
     if (a === 'mqlist') {
       const [h] = await redis(c, [['HGETALL', P + 'mqaudio']]);
@@ -100,6 +110,36 @@ module.exports = async (req, res) => {
     const item = String(b.item || '');
     const okItem = /^[A-Za-z0-9_-]{1,40}$/.test(item);
 
+    if (a === 'libset' || a === 'libdel') {
+      const x = b.x || b, id = String(x.id || '');
+      if (!/^a[a-z0-9]{6,14}$/.test(id)) return send(400, { error: 'bad_id' });
+      if (a === 'libdel') {
+        const [old] = await redis(c, [['HGET', P + 'audios', 'lb_' + id]]);
+        const o = parse(old), cmds = [['HDEL', P + 'lib', id], ['HDEL', P + 'audios', 'lb_' + id]];
+        if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
+        await redis(c, cmds);
+        return send(200, { ok: true });
+      }
+      const one = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+      const part = String(x.part || ''), lang = String(x.lang || '');
+      if (!['pul', 'wol', 'jim'].includes(part)) return send(400, { error: 'bad_part' });
+      if (!['ff', 'wo', 'ar', 'fr'].includes(lang)) return send(400, { error: 'bad_lang' });
+      const t = one(x.t, 120), g = String(x.g || ''), gn = one(x.gn, 80), th = one(x.th, 40);
+      if (!t) return send(400, { error: 'no_title' });
+      if (g && !/^[A-Za-z0-9_-]{1,40}$/.test(g)) return send(400, { error: 'bad_guide' });
+      if (!g && !gn) return send(400, { error: 'no_guide' });
+      const lines = (Array.isArray(x.lines) ? x.lines : []).map(v => one(v, 600)).filter(Boolean).slice(0, 2000);
+      let sync = (Array.isArray(x.sync) ? x.sync : []).slice(0, lines.length).map(v => Math.max(0, Math.round((+v || 0) * 10) / 10));
+      for (let i = 1; i < sync.length; i++) if (sync[i] < sync[i - 1]) return send(400, { error: 'bad_sync' });
+      const [src0, old0] = await redis(c, [['HGET', P + 'audios', 'lb_' + id], ['HGET', P + 'lib', id]]);
+      const sv = parse(src0), o = parse(old0);
+      if (!sv || !(sv.id || sv.url)) return send(400, { error: 'no_audio' });
+      const src = sv.url ? { url: sv.url, size: sv.size || 0, m: sv.m || 'audio/mpeg' } : { id: sv.id, size: sv.size || 0, m: sv.m || 'audio/mpeg' };
+      const v = { id, t, part, g, gn: g ? '' : gn, th, lang, src, dur: Math.max(0, Math.min(36000, Math.round(+x.dur || 0))), lines, sync, at: o ? o.at : Date.now() };
+      if (+x.ord) v.ord = +x.ord;
+      await redis(c, [['HSET', P + 'lib', id, JSON.stringify(v)]]);
+      return send(200, { ok: true, x: v });
+    }
     if (a === 'pulset') {
       const k = String(b.k || ''), v = String(b.v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 80);
       if (!/^al-[a-z0-9]{1,15}-[a-z0-9]{1,15}$/.test(k)) return send(400, { error: 'bad_item' });
