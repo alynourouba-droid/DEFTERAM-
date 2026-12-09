@@ -21,7 +21,7 @@
 //   GET  /api/audio?a=mqlist → { map: { n: { url, size, t } } }
 //   POST /api/audio?a=mqset { n, url, size }   ·   POST /api/audio?a=mqdel { n }
 const crypto = require('crypto');
-const { P, cfg, redis, sha, readBody, adminFromToken } = require('./_lib');
+const { P, cfg, redis, sha, readBody, adminFromToken, blobToken } = require('./_lib');
 
 const CHUNK = 700 * 1024;              // octets par morceau
 const MAX = 15 * 1024 * 1024;          // 15 Mo par audio
@@ -187,6 +187,7 @@ module.exports = async (req, res) => {
         const o = parse(old), cmds = [['HDEL', P + 'lib', id], ['HDEL', P + 'audios', 'lb_' + id], ['DEL', P + 'aulk:' + id, P + 'aucm:' + id]];
         if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
         await redis(c, cmds);
+        if (o && /^https:/.test(o.url || '') && blobToken()) { try { await require('@vercel/blob').del([o.url], { token: blobToken() }); } catch (e) {} }   // libère la place dans le stockage
         return send(200, { ok: true });
       }
       const one = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
