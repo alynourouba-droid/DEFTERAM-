@@ -66,7 +66,7 @@ module.exports = async (req, res) => {
   const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
   const a = q.a;
   try {
-    if (a === 'ping') return send(200, { ok: true });
+    if (a === 'ping') { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600'); return send(200, { ok: true }); }
 
     async function newSession(id) {
       const tk = crypto.randomBytes(32).toString('base64url');

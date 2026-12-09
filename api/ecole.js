@@ -51,7 +51,7 @@ module.exports = async (req, res) => {
   try {
     const [praw] = await redis(c, [['GET', P + 'ecole']]);
     const prof = Object.assign({}, DEF, parse(praw) || {});
-    if (a === 'info') return send(200, { prof, subjects: SUBJ, levels: LEVELS, slots: SLOTS });
+    if (a === 'info') { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300'); return send(200, { prof, subjects: SUBJ, levels: LEVELS, slots: SLOTS }); }
 
     const hm = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
     if (!hm) return send(401, { error: 'not_signed_in' });

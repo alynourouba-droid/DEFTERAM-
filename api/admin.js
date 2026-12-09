@@ -95,6 +95,7 @@ module.exports = async (req, res) => {
     if (a === 'theme' && req.method === 'GET') {
       const [t] = await redis(c, [['GET', P + 'theme']]);
       let th = null; try { th = t ? JSON.parse(t) : null; } catch (e) {}
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
       return send(200, { theme: th });
     }
     // ---- contenu de l'accueil modifié par l'administrateur (public, lecture) ----
@@ -127,6 +128,7 @@ module.exports = async (req, res) => {
       const [l] = await redis(c, [['GET', P + 'live']]);
       let lv = null; try { lv = l ? JSON.parse(l) : null; } catch (e) {}
       if (lv && Date.now() - lv.t > 6 * 3600000) lv = null;
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=60');
       return send(200, { live: lv });
     }
     // ---- message public ----

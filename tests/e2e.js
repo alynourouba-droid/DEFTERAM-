@@ -925,7 +925,7 @@ function mockSupabase(state){
     await p.goto(BASE+'#/t/mq1'); await p.waitForTimeout(300); await p.goto(BASE+'#/t/ib1'); await p.waitForTimeout(800); ok(/عَاشِرِ/.test(await p.textContent('#mqt')), 'Ibn Âshir lisible hors connexion');
     await ctx.close(); }
   { const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8'), html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
-    const off=JSON.parse(/const OFF=(\[.*?\]);/.exec(sw)[1]), refs=[...html.matchAll(/"txt": "(txt\/[^"]+)"/g)].map(m=>'./'+m[1]);
+    const off=Object.keys(JSON.parse(/const OFF=(\{.*?\});/.exec(sw)[1])), refs=[...html.matchAll(/"txt": "(txt\/[^"]+)"/g)].map(m=>'./'+m[1]);
     const miss=refs.filter(r=>!off.includes(r)).concat(off.filter(u=>!fs.existsSync(path.join(ROOT,u))));
     ok(!miss.length, 'tous les textes des livres sont enregistrés d’avance pour le hors connexion', miss); }
 
@@ -1289,6 +1289,15 @@ function mockSupabase(state){
     ok(!(await p.$('#wel')), 'lien direct vers un texte : pas d’écran de bienvenue');
     await ctx.close();
   }
+
+  console.log('\n12c. Consommation Vercel (plan gratuit)');
+  { ok(require('./sw-hash.js').changed===0, 'empreintes des livres à jour dans sw.js (node tests/sw-hash.js)');
+    const vj=JSON.parse(require('fs').readFileSync(path.join(ROOT,'vercel.json'),'utf8')); ok(!vj.headers.some(h=>h.source==='/api/(.*)'), 'vercel.json ne bloque plus le cache des API publiques');
+    const vi=require('fs').readFileSync(path.join(ROOT,'.vercelignore'),'utf8'); ok(/^android$/m.test(vi)&&/^affiches-audios$/m.test(vi), 'android/ et affiches-audios/ ne sont pas envoyés sur Vercel');
+    const old=STATS_ON; STATS_ON=true;
+    for(const u of ['api/admin?a=theme','api/admin?a=live','api/admin?a=site','api/admin?a=va','api/auth?a=ping','api/ecole?a=info','api/audio?a=lib','api/guides']){ const r=await fetch(BASE+u); ok(/s-maxage=\d+/.test(r.headers.get('cache-control')||''), 'gardé par le CDN : '+u, r.headers.get('cache-control')); }
+    const r2=await fetch(BASE+'api/stats?e=new',{method:'POST'}); ok(!/s-maxage/.test(r2.headers.get('cache-control')||''), 'compteur de visites : jamais gardé en cache');
+    STATS_ON=old; }
 
   console.log('\n13. Page 404');
   { const ctx=await b.newContext({serviceWorkers:'block'}), p=await newPage(ctx,{name:'404',allow404:true,allowErr:true}); const r=await p.goto(BASE+'nexiste-pas'); ok(r.status()===404 && /404/.test(await p.textContent('h1')), 'page 404'); await ctx.close(); }
