@@ -827,6 +827,8 @@ function mockSupabase(state){
     ok(await p.isVisible('.kur-done') && (await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('defteram_kur'));return Object.values(s.d)[0].waz}))===1, 'Kurusam : fin de la Wazifa enregistrée sur le téléphone');
     await p.goto(BASE+'#/'); await p.waitForTimeout(400); await p.click('.badb'); await p.waitForTimeout(400);
     ok(/al-badri/.test(p.url()) && (await p.$$('#bad .bad-v')).length===13 && (await p.$$('#bad .bad-v.r')).length===4 && /Jaraama Al badri jàmbaar laa ci diine dji/.test(await p.textContent('#bad')), 'Al Badri : 13 vers recopiés, 4 vers de refrain');
+    await p.goto(BASE+'#/t/j5'); await p.waitForTimeout(600);
+    ok((await p.$$('#rText .jv')).length===32 && /32 vers/.test(await p.textContent('#rText .jvh')) && /Hayyo Mala/.test(await p.textContent('#rText .jv >> nth=1')), 'Yimre Daaka : 32 vers numérotés, un par case');
     ok(await p.evaluate(()=>TXL.sync===0 && !!TXL.d && BOOKS.filter(b=>b.lz).every(b=>Array.isArray(b.bayts)||Array.isArray(b.lines))), 'textes des poèmes : chargés à part, sans blocage, aucun manquant');
     await p.goto(BASE+'#/t/spbabacar13'); await p.waitForTimeout(600); ok((await p.$$('#rText .bayt')).length===23 && /Sarâ tayfu man yâ akhî/.test(await p.textContent('#rText')) && !(await p.$('#rText .pm-head')), 'Sarâ Tayfu Man : 23 vers + prononciation, sans bandeau vide');
     await p.goto(BASE+'#/t/spbabacar8'); await p.waitForTimeout(500);
