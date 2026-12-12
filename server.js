@@ -122,7 +122,7 @@ function notFound(req, res) {
   res.end('Introuvable');
 }
 
-async function callApi(name, req, res, query) {
+async function runApi(name, req, res, query) {
   req.query = query;
   try {
     const fn = require('./api/' + name + '.js');
@@ -136,6 +136,106 @@ async function callApi(name, req, res, query) {
       res.end(JSON.stringify({ error: 'server_error' }));
     } else res.end();
   }
+}
+
+// ---- Cache des réponses publiques (remplace le cache CDN de Vercel) ----
+// Une réponse GET marquée « public, s-maxage » est gardée en mémoire : la base Upstash n'est relue
+// qu'une fois par période, quel que soit le nombre de visiteurs. Toute écriture (POST…) vers la même
+// fonction vide son cache, donc les changements de l'administrateur apparaissent tout de suite.
+const ACACHE = new Map();            // clé → { name, status, headers, body, gz, exp, imm }
+const AFLIGHT = new Map();           // clé → promesse (une seule lecture à la fois pour la même clé)
+const ACACHE_MAX = 64 * 1024 * 1024; // mémoire maximale du cache
+const ACACHE_ITEM = 4 * 1024 * 1024; // taille maximale d'une réponse gardée
+const ATTL_MIN = 15 * 60;            // durée minimale (s) des réponses publiques
+let acacheBytes = 0;
+const NO_INVALIDATE = new Set(['stats']);   // compteurs de visites : ne changent aucune donnée gardée
+
+function cacheKey(name, query) {
+  return name + '?' + Object.keys(query).sort().map(k => k + '=' + query[k]).join('&');
+}
+function cacheDrop(k) { const e = ACACHE.get(k); if (e) { acacheBytes -= e.size; ACACHE.delete(k); } }
+function cacheInvalidate(name) {
+  for (const [k, e] of ACACHE) if (e.name === name && !e.imm) cacheDrop(k);
+}
+// Réponse « capturée » : mêmes méthodes que celles utilisées par les fonctions api/*.js.
+function capture() {
+  const h = {};
+  const r = {
+    statusCode: 200, headersSent: false, chunks: [],
+    setHeader(k, v) { h[k.toLowerCase()] = v; return r; },
+    getHeader(k) { return h[k.toLowerCase()]; },
+    hasHeader(k) { return k.toLowerCase() in h; },
+    removeHeader(k) { delete h[k.toLowerCase()]; },
+    writeHead(code, hd) { r.statusCode = code; if (hd) for (const k in hd) r.setHeader(k, hd[k]); return r; },
+    write(c) { if (c != null) r.chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(String(c))); return true; },
+    end(c) { if (c != null) r.write(c); r.headersSent = true; },
+  };
+  r.headers = h;
+  return r;
+}
+function cacheable(cap) {
+  const cc = String(cap.headers['cache-control'] || '');
+  if (cap.statusCode !== 200 || !/\bpublic\b/.test(cc)) return 0;
+  if (/\bimmutable\b/.test(cc)) return { ttl: 24 * 3600, imm: true };
+  const m = /s-maxage=(\d+)/.exec(cc);
+  if (!m) return 0;
+  return { ttl: Math.max(+m[1], ATTL_MIN), imm: false };
+}
+function sendCached(req, res, e) {
+  for (const k in e.headers) res.setHeader(k, e.headers[k]);
+  res.setHeader('X-Cache', e.hit ? 'HIT' : 'MISS');
+  res.statusCode = e.status;
+  if (e.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    res.setHeader('Content-Encoding', 'gzip'); res.setHeader('Vary', 'Accept-Encoding');
+    res.setHeader('Content-Length', e.gz.length);
+    return res.end(req.method === 'HEAD' ? undefined : e.gz);
+  }
+  res.setHeader('Content-Length', e.body.length);
+  res.end(req.method === 'HEAD' ? undefined : e.body);
+}
+async function fetchEntry(name, req, query, key) {
+  const cap = capture();
+  await runApi(name, req, cap, query);
+  const body = Buffer.concat(cap.chunks);
+  const c = cacheable(cap);
+  const headers = Object.assign({}, cap.headers); delete headers['content-length'];
+  const e = { name, status: cap.statusCode, headers, body, gz: null, exp: 0, imm: false, size: body.length };
+  if (body.length > 1024 && !headers['content-encoding'] && /json|text|javascript|xml/.test(String(headers['content-type'] || ''))) {
+    try { e.gz = zlib.gzipSync(body); e.size += e.gz.length; } catch (er) {}
+  }
+  if (c && e.size <= ACACHE_ITEM) {
+    e.exp = Date.now() + c.ttl * 1000; e.imm = c.imm;
+    cacheDrop(key); ACACHE.set(key, e); acacheBytes += e.size;
+    for (const k of ACACHE.keys()) { if (acacheBytes <= ACACHE_MAX) break; cacheDrop(k); }  // les plus anciennes d'abord
+  }
+  return e;
+}
+const PUBLIC_KEYS = new Set();   // adresses dont la réponse s'est déjà révélée publique
+async function callApi(name, req, res, query) {
+  if (req.method !== 'GET') {
+    if (req.method === 'HEAD') return runApi(name, req, res, query);
+    if (!NO_INVALIDATE.has(name)) cacheInvalidate(name);
+    await runApi(name, req, res, query);
+    if (!NO_INVALIDATE.has(name)) cacheInvalidate(name);   // et encore après l'écriture
+    return;
+  }
+  const key = cacheKey(name, query);
+  const e = ACACHE.get(key);
+  if (e && e.exp > Date.now()) { ACACHE.delete(key); ACACHE.set(key, e); return sendCached(req, res, Object.assign({}, e, { hit: true })); }
+  try {
+    // Lecture partagée seulement pour une adresse déjà connue comme publique :
+    // une réponse personnelle (compte, messages…) n'est jamais donnée à quelqu'un d'autre.
+    if (!PUBLIC_KEYS.has(key)) {
+      const r = await fetchEntry(name, req, query, key);
+      if (r.exp) { PUBLIC_KEYS.add(key); if (PUBLIC_KEYS.size > 20000) PUBLIC_KEYS.clear(); }
+      return sendCached(req, res, r);
+    }
+    let p = AFLIGHT.get(key), own = false;
+    if (!p) { own = true; p = fetchEntry(name, req, query, key).finally(() => AFLIGHT.delete(key)); AFLIGHT.set(key, p); }
+    let r = await p;
+    if (!r.exp) { PUBLIC_KEYS.delete(key); if (!own) r = await fetchEntry(name, req, query, key); }
+    sendCached(req, res, r);
+  } catch (er) { console.error('[cache]', er); if (!res.headersSent) { res.statusCode = 500; res.end(); } }
 }
 
 const server = http.createServer((req, res) => {

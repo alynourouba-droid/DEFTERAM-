@@ -592,6 +592,15 @@ function mockSupabase(state){
     r=await N(pt,'thread',null,'&u=aissa.ba&k=a'); ok(r.err==='forbidden', 'l’enseignante ne lit pas la conversation avec l’administrateur');
     r=await N(pa,'send',{u:'aissa.ba',k:'a',text:'Bienvenue'}); ok(r.ok, 'administrateur : écrit en privé');
     r=await N(pa,'thread',null,'&u=aissa.ba&k=t'); ok(r.ok && r.j.msgs.length===2, 'administrateur : voit aussi la conversation avec l’enseignante');
+    { const tp=r.j.msgs[r.j.msgs.length-1].i; let r2=await N(pa,'thread',null,'&u=aissa.ba&k=t&top='+tp); ok(r2.ok && r2.j.same===1 && r2.j.msgs.length===0, 'fil privé : « rien de neuf » sans renvoyer les messages (économie de la base)');
+      r2=await N(pa,'thread',null,'&u=aissa.ba&k=t&top=autreidentifiant'); ok(r2.ok && !r2.j.same && r2.j.msgs.length===2, 'fil privé : tout est renvoyé quand il y a du nouveau');
+      r2=await N(ph,'thread',null,'&u=aissa.ba&k=t&top='+tp); ok(r2.err==='forbidden', 'fil privé : « rien de neuf » reste interdit aux autres membres');
+      const C=(pg,body)=>pg.evaluate(b=>apiC('thread',{body:b}).then(j=>({ok:1,j}),e=>({err:e.code})),body);
+      const sd=await pm.evaluate(()=>apiC('send',{body:{room:'dir',text:'Salam direction'}}).then(j=>({ok:1,j}),e=>({err:e.code})));
+      ok(sd.ok && sd.j.msg && sd.j.msg.i, 'école : message à la direction envoyé');
+      let c1=await C(pm,{room:'dir'}); ok(c1.ok && c1.j.msgs.length===1, 'école : discussion chargée');
+      let c2=await C(pm,{room:'dir',last:sd.j.msg.i}); ok(c2.ok && c2.j.same===1 && c2.j.msgs.length===0, 'école : « rien de neuf » sans renvoyer les messages');
+      c2=await C(pm,{room:'dir',last:'abcdef123456'}); ok(c2.ok && !c2.j.same && c2.j.msgs.length===1, 'école : tout est renvoyé quand il y a du nouveau'); }
     r=await pm.evaluate(()=>dnUpload(new Blob([new Uint8Array(5000)],{type:'audio/webm'}),'th:t:aissa.ba').then(id=>apiDn('send',{body:{u:'aissa.ba',k:'t',media:[id]}})).then(j=>({ok:1,j}),e=>({err:e.code})));
     ok(r.ok && r.j.msg.media.length===1, 'membre : message vocal envoyé');
     const g=await pt.evaluate(id=>fetch('api/dn?a=m&id='+id).then(x=>[x.status,x.headers.get('content-type')]),r.j.msg.media[0].id); ok(g[0]===200 && g[1]==='audio/webm', 'le vocal se lit');
@@ -1138,7 +1147,7 @@ function mockSupabase(state){
     ok(r2.error==='bad_key', 'morceau sans la bonne clé : refusé');
     // visiteur : pas d'accès à la liste
     await up(pv,'visiteur.ps');
-    r=await pv.evaluate(()=>apiAdmin('ps_list').then(()=>'ok',e=>e.code)); ok(r==='not_admin', 'un visiteur ne voit pas les poèmes reçus');
+    r=await pv.evaluate(()=>apiAdmin('ps_list').then(()=>'ok',e=>e.code)); ok(r==='not_admin', 'un visiteur ne voit pas les poèmes reçus', r);
     r=await pv.evaluate(()=>apiAdmin('ps_pub',{body:{t:'x',cat:'niass',lang:'ar',lines:['a']}}).then(()=>'ok',e=>e.code)); ok(r==='not_admin', 'un visiteur ne peut pas publier');
     // administrateur
     const ca=await b.newContext({serviceWorkers:'block'}), pa=await newPage(ca,{name:'ps-admin',allowErr:true,allow404:true}); await up(pa,'chef.ps'); REDIS['defteram:admin']='chef.ps';

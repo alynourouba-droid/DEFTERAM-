@@ -93,6 +93,7 @@ const cleanTeacher = b => ({
   wave: cleanNum(b.wave), om: cleanNum(b.om),
 });
 
+let TCACHE = null;
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const send = (code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(obj)); };
@@ -101,7 +102,10 @@ module.exports = async (req, res) => {
   const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
   const a = q.a;
   try {
-    const [traw, scraw] = await redis(c, [['HGETALL', P + 'teachers'], ['GET', P + 'school']]);
+    // Liste des enseignants : relue au plus toutes les 30 s pendant les discussions (économise la base).
+    let traw, scraw;
+    if (a === 'thread' && TCACHE && Date.now() - TCACHE.t < 30000) [traw, scraw] = TCACHE.v;
+    else { [traw, scraw] = await redis(c, [['HGETALL', P + 'teachers'], ['GET', P + 'school']]); TCACHE = { t: Date.now(), v: [traw, scraw] }; }
     const teachers = {}; for (let i = 0; traw && i < traw.length; i += 2) { const t = parse(traw[i + 1]); if (t && t.subjects) teachers[traw[i]] = t; }
     const sc = parse(scraw) || {};
     const school = Object.assign(cleanSched(sc, SCHOOL), {
@@ -305,6 +309,9 @@ module.exports = async (req, res) => {
       } else return send(400, { error: 'bad_room' });
       const tk = P + 'thr:' + key + ':' + user, ik = P + 'thi:' + key;
       if (a === 'thread') {
+        // Le téléphone envoie l'identifiant du dernier message qu'il a déjà : si rien de neuf, réponse minuscule.
+        const last = typeof b.last === 'string' && /^[0-9a-f]{6,40}$/.test(b.last) ? b.last : '';
+        if (last) { const [tl] = await redis(c, [['LRANGE', tk, -1, -1]]); const lm = parse((tl || [])[0]); if (lm && lm.i === last) return send(200, { msgs: [], same: 1 }); }
         const [list, info] = await redis(c, [['LRANGE', tk, -200, -1], ['HGET', ik, user]]);
         const inf = parse(info);
         if (inf && (staff ? inf.ut : inf.us)) { if (staff) inf.ut = 0; else inf.us = 0; await redis(c, [['HSET', ik, user, JSON.stringify(inf)]]); }

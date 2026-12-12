@@ -200,6 +200,9 @@ module.exports = async (req, res) => {
     if (req.method === 'GET' && a === 'thread') {
       const u = String(q.u || me), k = q.k === 'a' ? 'a' : 't';
       if (!(await threadAccess(u, k))) return send(403, { error: 'forbidden' });
+      // Le téléphone envoie l'identifiant du message le plus récent qu'il a déjà : si rien de neuf, réponse minuscule.
+      const top = /^[A-Za-z0-9_-]{4,40}$/.test(q.top || '') ? q.top : '';
+      if (top) { const [h] = await redis(c, [['LRANGE', D + 'th:' + k + ':' + u, 0, 0]]); const hm0 = parse((h || [])[0]); if (hm0 && hm0.i === top) return send(200, { msgs: [], same: 1 }); }
       const [l, r] = await redis(c, [['LRANGE', D + 'th:' + k + ':' + u, 0, 299], ['GET', D + 'u:' + u]]);
       const x = parse(r);
       return send(200, { msgs: (l || []).map(parse).filter(Boolean).reverse(), who: x ? { disp: x.disp, s: x.s } : null });

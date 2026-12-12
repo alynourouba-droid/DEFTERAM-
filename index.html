@@ -3544,7 +3544,7 @@ function applyData(d){if(!d)return;
 function pushData(){if(!AUTH.s||!sbOn())return Promise.resolve();
  return apiAuth('data',{method:'POST',body:{data:localData()}}).then(function(){AUTH.sync=Date.now();save('defteram_synced',AUTH.sync);if(view==='pg'&&$('pg').dataset.k==='acc')account()})}
 function pullData(){if(!AUTH.s||!sbOn())return Promise.resolve();
- return apiAuth('data').then(function(j){if(j&&j.data)applyData(j.data);return pushData()})}
+ return apiAuth('data').then(function(j){if(j&&j.data)applyData(j.data);try{if(j&&j.data&&JSON.stringify(localData())===JSON.stringify(j.data)){AUTH.sync=Date.now();save('defteram_synced',AUTH.sync);return}}catch(e){}return pushData()})}
 function syncSoon(){if(!AUTH.s||!sbOn())return;clearTimeout(AUTH.tm);AUTH.tm=setTimeout(function(){pushData().catch(function(){})},1500)}
 window.addEventListener('online',function(){if(AUTH.s)syncSoon()});
 
@@ -4546,14 +4546,14 @@ function chatPage(room,other,oname){
  var ch0=$('pg').querySelector('.chat');
  if(cls&&!staff){var c=CRS.me&&CRS.me.classes&&CRS.me.classes[tU];if(c&&c.call)$('pg').insertBefore(callBanner({t:tU,room:c.call}),ch0)}
  if(CRS.school&&!isOpen(CRS.school)&&!staff)$('pg').insertBefore(gel('p','wnote','🌙 '+T('L’école est fermée maintenant (','The school is closed now (','المدرسة مغلقة الآن (')+sched(CRS.school)+T('). Ton message sera lu à l’ouverture.','). Your message will be read when it opens.','). ستُقرأ رسالتك عند الفتح.')),ch0);
- var box=$('cmsgs'),seen={},ch={room:room,other:other};CRS.chat=ch;
+ var box=$('cmsgs'),seen={},lastI='',dly=6000,ch={room:room,other:other};CRS.chat=ch;
  function sysText(x){var m=/^ok:(\d+)$/.exec(x||'');if(m)return '✅ '+T('Paiement confirmé : ta classe est ouverte jusqu’au ','Payment confirmed: your class is open until ','تم تأكيد الدفع: فصلك مفتوح حتى ')+cDate(+m[1]);
   if(x==='refused')return '⛔ '+T('Paiement non confirmé. Vérifie ton paiement puis renvoie ta demande.','Payment not confirmed. Check your payment and send again.','لم يتم تأكيد الدفع.');
   if(x==='removed')return T('Tu n’es plus dans cette classe.','You are no longer in this class.','لم تعد في هذا الفصل.');
   var so=/^school_ok:(\d+)$/.exec(x||'');if(so)return '✅ '+T('Paiement reçu : ton école est ouverte jusqu’au ','Payment received: your school is open until ','تم استلام الدفع: مدرستك مفتوحة حتى ')+cDate(+so[1]);
   if(x==='school_refused')return '⛔ '+T('Paiement de ton école non confirmé. Vérifie et renvoie.','Your school payment was not confirmed.','لم يتم تأكيد دفع مدرستك.');
   if(x==='teacher_ok')return '✅ '+T('Bienvenue ! Tu es maintenant enseignant à l’école Ar Jangou. Ouvre « Mon école ».','Welcome! You are now a teacher at the Ar Jangou school. Open “My school”.','مرحبا! أنت الآن معلّم في مدرسة أر جانغو.');return x}
- function add(m){if(seen[m.i])return;seen[m.i]=1;var mine=staff?m.f==='t':m.f==='s',d;
+ function add(m){if(seen[m.i])return;seen[m.i]=1;lastI=m.i;var mine=staff?m.f==='t':m.f==='s',d;
   if(m.f==='sys'){d=gel('div','cm sys',sysText(m.x))}
   else{d=gel('div','cm '+(mine?'me':'them'));if(!mine)d.appendChild(gel('small','cn',m.f==='t'?(m.r==='dir'?'🏫 '+T('Direction','Direction','الإدارة'):'👩‍🏫 '+m.n):'🧑‍🎓 '+m.n));
    if(m.a){var au=document.createElement('audio');au.controls=true;au.preload='none';au.src='api/courses?a=voice&id='+encodeURIComponent(m.a);d.appendChild(gel('span','cv','🎤 '+(m.d?Math.floor(m.d/60)+':'+('0'+m.d%60).slice(-2):'')));d.appendChild(au)}
@@ -4561,20 +4561,21 @@ function chatPage(room,other,oname){
   d.appendChild(gel('time','',cTime(m.t)));box.appendChild(d)}
  function hello(){return staff?T('Aucun message. Écris le premier message.','No messages. Write the first message.','لا توجد رسائل.'):room==='dir'?T('Écris à la direction de l’école : questions, inscription, devenir enseignant… Tu peux aussi envoyer un message vocal 🎤.','Write to the school direction: questions, enrolment, becoming a teacher… You can also send a voice message 🎤.','راسل إدارة المدرسة… ويمكنك إرسال رسالة صوتية 🎤.'):room==='prof'?T('Écris à la direction de l’école.','Write to the school direction.','راسل إدارة المدرسة.'):T('Salue ton enseignant et présente-toi : ton niveau, ce que tu veux apprendre. Tu peux écrire ou envoyer un message vocal 🎤.','Greet your teacher and introduce yourself. You can write or send a voice message 🎤.','سلّم على معلّمك وعرّف بنفسك 🎤.')}
  function load(first){if(CRS.chat!==ch||!$('cmsgs'))return stop();
-  apiC('thread',{body:{room:room,student:other||undefined}}).then(function(j){if(CRS.chat!==ch||!$('cmsgs'))return;if(first)box.innerHTML='';
+  return apiC('thread',{body:{room:room,student:other||undefined,last:first?undefined:lastI||undefined}}).then(function(j){if(CRS.chat!==ch||!$('cmsgs'))return;if(j.same)return false;if(first)box.innerHTML='';
    var near=box.scrollHeight-box.scrollTop-box.clientHeight<80,n=Object.keys(seen).length;
    if(first&&!j.msgs.length)box.appendChild(gel('p','note cempty',hello()));
    j.msgs.forEach(add);var grew=Object.keys(seen).length>n;if(grew){var ce=box.querySelector('.cempty');if(ce)ce.remove()}
-   if(first||(grew&&near))box.scrollTop=box.scrollHeight},
-   function(e){if(first){box.innerHTML='';box.appendChild(gel('p','note',cErr(e)))}})}
- function stop(){if(CRS.timer){clearInterval(CRS.timer);CRS.timer=null}}
- stop();load(true);CRS.timer=setInterval(function(){if(document.hidden)return;load(false)},6000);
+   if(first||(grew&&near))box.scrollTop=box.scrollHeight;return grew},
+   function(e){if(first){box.innerHTML='';box.appendChild(gel('p','note',cErr(e)))}return false})}
+ function stop(){if(CRS.timer){clearTimeout(CRS.timer);CRS.timer=null}}
+ function nxt(){CRS.timer=setTimeout(function(){if(!CRS.timer||CRS.chat!==ch)return;if(document.hidden)return nxt();var r=load(false);if(!r)return;r.then(function(g){dly=g?6000:Math.min(30000,Math.round(dly*1.5));if(CRS.timer&&CRS.chat===ch)nxt()})},dly)}
+ stop();load(true);nxt();
  var cp=$('ccomp'),ta=gel('textarea');ta.rows=1;ta.placeholder=T('Écris ton message…','Write your message…','اكتب رسالتك…');ta.setAttribute('aria-label',ta.placeholder);ta.maxLength=4000;
  var mic=gel('button','cbtn mic','🎤'),sd=gel('button','cbtn send','➤');mic.setAttribute('aria-label',T('Message vocal','Voice message','رسالة صوتية'));sd.setAttribute('aria-label',T('Envoyer','Send','إرسال'));
  cp.appendChild(ta);cp.appendChild(mic);cp.appendChild(sd);
  ta.oninput=function(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px'};
  function post(body,done){body.room=room;if(other)body.student=other;sd.disabled=mic.disabled=true;
-  apiC('send',{body:body}).then(function(j){sd.disabled=mic.disabled=false;add(j.msg);var ce=box.querySelector('.cempty');if(ce)ce.remove();box.scrollTop=box.scrollHeight;done&&done()},function(e){sd.disabled=mic.disabled=false;toast(cErr(e))})}
+  apiC('send',{body:body}).then(function(j){sd.disabled=mic.disabled=false;add(j.msg);dly=6000;var ce=box.querySelector('.cempty');if(ce)ce.remove();box.scrollTop=box.scrollHeight;done&&done()},function(e){sd.disabled=mic.disabled=false;toast(cErr(e))})}
  sd.onclick=function(){var x=ta.value.trim();if(!x)return;post({text:x},function(){ta.value='';ta.oninput()})};
  ta.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover: hover)').matches){e.preventDefault();sd.click()}};
  var rec=null,chunks=[],t0=0,tick=null,rb=null;
@@ -4675,7 +4676,7 @@ function dnCounts(w){w.innerHTML='';w.title=T('Seulement toi (administrateur)','
  apiDn('counts').then(function(j){w.innerHTML='';var m=j.members||{};tile('👁️',j.visitors,T('visites','visits','زيارات'));tile('📅',j.today,T('auj.','today','اليوم'));tile('📝',(m.f||0)+(m.h||0),T('inscrits','registered','مسجلون'));tile('🧕',m.f||0,'');tile('🧔',m.h||0,'');if(j.pending)tile('⏳',j.pending,'')}).catch(function(){w.innerHTML='';w.appendChild(gel('span','dn-cnt-l','🔒 '+T('Compteur indisponible','Counter unavailable','غير متاح')))})}
 function apiDn(a,o){o=o||{};var h={};if(AUTH.s&&AUTH.s.tk)h.Authorization='Bearer '+AUTH.s.tk;if(o.body)h['Content-Type']='application/json';
  return fetch('api/dn?a='+a+(o.q||''),{method:o.body?'POST':'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){var er=new Error((j&&j.error)||('HTTP '+r.status));er.code=(j&&j.error)||String(r.status);throw er}return j})})}
-function dnStop(){if(DN.timer){clearInterval(DN.timer);DN.timer=null}}
+function dnStop(){if(DN.timer){clearTimeout(DN.timer);clearInterval(DN.timer);DN.timer=null}}
 function dnSide(s){return s==='f'?T('Femmes','Women','النساء'):T('Hommes','Men','الرجال')}
 function dnErr(e){var c=e&&e.code;return c==='closed'?T('Cet espace n’est pas encore ouvert.','This space is not open yet.','هذا الفضاء غير مفتوح بعد.'):c==='not_signed_in'?T('Connecte-toi d’abord.','Sign in first.','سجّل الدخول أولا.'):c==='too_large'?T('Fichier trop lourd.','File too large.','الملف كبير جدا.'):c==='bad_type'?T('Ce type de fichier n’est pas accepté.','File type not accepted.','نوع الملف غير مقبول.'):c==='rate_limit'?T('Trop d’envois, attends un peu.','Too many messages, wait a little.','انتظر قليلا.'):c==='bad_selfie'?T('Ajoute ton selfie.','Add your selfie.','أضف صورتك.'):c==='missing'?T('Remplis toutes les cases.','Fill in every field.','املأ كل الخانات.'):c==='consent'?T('Coche les deux cases.','Tick both boxes.','ضع العلامتين.'):c==='no_user'?T('Ce compte n’existe pas.','This account does not exist.','هذا الحساب غير موجود.'):c==='max3'?T('3 répondant(e)s au maximum.','3 at most.','ثلاثة على الأكثر.'):c==='max4'?T('4 enseignant(e)s au maximum.','4 at most.','أربعة على الأكثر.'):c==='bad_choice'?T('Choisis ce que tu veux et ta langue.','Choose what you want and your language.','اختر ما تريد ولغتك.'):c==='other_side'?T('Déjà enseignant(e) de l’autre côté.','Already teaching on the other side.','مدرّس في الجهة الأخرى.'):T('Erreur : ','Error: ','خطأ: ')+(c||'')}
 function dnB64(buf){var s='',u=new Uint8Array(buf);for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
@@ -5013,12 +5014,13 @@ function dnFeed(box,s,canPost){var hd=gel('div','dnp-st');hd.appendChild(gel('b'
  function load(){return apiDn('feed',{q:'&s='+s+'&c='+R.c+'&g='+R.g}).then(function(j){list.innerHTML='';if(!j.posts.length)list.appendChild(gel('p','note',T('Pas encore de message.','No message yet.','لا رسائل بعد.')));var meId=DN.me&&DN.me.me;
   (DN.ms==='B'?j.posts:j.posts.slice().reverse()).forEach(function(p){var d=dnPost(p,canPost&&(AUTH.admin||p.by===meId),s,load);if(DN.ms!=='B')d.classList.add(p.by===meId?'me':'th');list.appendChild(d)});if(DN.ms!=='B')list.scrollTop=1e9},function(e){list.innerHTML='';list.appendChild(gel('p','err',dnErr(e)))})}
  load();if(!canPost)wrap.appendChild(gel('p','note dn-ro','🔒 '+(s==='f'?T('Seules les enseignantes écrivent ici. Pour une question, utilise l’onglet 💬 Privé.','Only the teachers write here. For a question, use the 💬 Private tab.','تكتب هنا المعلّمات فقط.'):T('Seuls les enseignants écrivent ici. Pour une question, utilise l’onglet 💬 Privé.','Only the teachers write here. For a question, use the 💬 Private tab.','يكتب هنا المعلّمون فقط.'))))}
-function dnThread(box,u,k,title){var hd=title?gel('div','dn-th-h',title):null;if(hd)box.appendChild(hd);var list=gel('div','dn-chat');box.appendChild(list);var seen='';
- function load(){return apiDn('thread',{q:'&u='+encodeURIComponent(u)+'&k='+k}).then(function(j){var sig=j.msgs.length+':'+(j.msgs.length?j.msgs[j.msgs.length-1].i:'');if(sig===seen)return;seen=sig;list.innerHTML='';
+function dnThread(box,u,k,title){var hd=title?gel('div','dn-th-h',title):null;if(hd)box.appendChild(hd);var list=gel('div','dn-chat');box.appendChild(list);var seen='',top='',dly=8000;
+ function load(){return apiDn('thread',{q:'&u='+encodeURIComponent(u)+'&k='+k+(top?'&top='+encodeURIComponent(top):'')}).then(function(j){if(j.same)return false;top=j.msgs.length?j.msgs[j.msgs.length-1].i||'':'';var sig=j.msgs.length+':'+top;if(sig===seen)return false;seen=sig;list.innerHTML='';
   if(!j.msgs.length)list.appendChild(gel('p','note',k==='a'?T('Écris à l’administrateur en privé.','Write privately to the admin.','اكتب للمسؤول.'):T('Pose ta question en privé : texte, vocal, image ou vidéo.','Ask privately: text, voice, image or video.','اطرح سؤالك.')));
-  var meId=DN.me&&DN.me.me;j.msgs.forEach(function(m){list.appendChild(dnMsg(m,m.by===meId,{u:u,k:k}))});list.scrollTop=1e9;window.scrollTo(0,document.body.scrollHeight)},function(e){list.innerHTML='';list.appendChild(gel('p','err',dnErr(e)))})}
- dnComposer(box,'th:'+k+':'+u,function(text,media){return apiDn('send',{body:{u:u,k:k,text:text,media:media}}).then(load)});
- load();dnStop();DN.timer=setInterval(function(){if(view!=='pg'||!$('dn'))return dnStop();load()},8000)}
+  var meId=DN.me&&DN.me.me;j.msgs.forEach(function(m){list.appendChild(dnMsg(m,m.by===meId,{u:u,k:k}))});list.scrollTop=1e9;window.scrollTo(0,document.body.scrollHeight);return true},function(e){list.innerHTML='';list.appendChild(gel('p','err',dnErr(e)));return false})}
+ dnComposer(box,'th:'+k+':'+u,function(text,media){return apiDn('send',{body:{u:u,k:k,text:text,media:media}}).then(function(){dly=8000;return load()})});
+ function nxt(me){DN.timer=setTimeout(function(){if(DN.timer!==me.t)return;if(view!=='pg'||!$('dn'))return dnStop();if(document.hidden)return nxt(me);load().then(function(g){dly=g?8000:Math.min(40000,Math.round(dly*1.5));if(DN.timer===me.t)nxt(me)})},dly);me.t=DN.timer}
+ load();dnStop();nxt({})}
 function dnMember(w,s){var me=DN.me.me;var tn=DN.me.teachers.map(function(t){return t.name}).join(', ');
  dnRoomBar(w);dnInfo(w,s);
  dnTabs(w,['📢 '+T('Groupe','Group','المجموعة'),'💬 '+T('Privé','Private','خاص'),'📚 '+T('Leçons','Lessons','الدروس'),'✉️ '+T('Admin','Admin','المسؤول')],
