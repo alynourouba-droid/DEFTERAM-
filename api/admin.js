@@ -95,6 +95,8 @@ module.exports = async (req, res) => {
     if (a === 'theme' && req.method === 'GET') {
       const [t] = await redis(c, [['GET', P + 'theme']]);
       let th = null; try { th = t ? JSON.parse(t) : null; } catch (e) {}
+      // rien d'enregistré (base neuve ou vide) : l'accueil habituel, 2 pages + grand livre en haut
+      if (!th) th = { c: 1, s: 'classique', f: 'auto', p: 'nunito', n: 'flottant', h: 'tuiles', g: 'C', v: 'normal', e: 'livre' };
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
       return send(200, { theme: th });
     }

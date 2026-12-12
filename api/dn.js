@@ -114,7 +114,7 @@ module.exports = async (req, res) => {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20');
       return send(200, { items: Array.isArray(L) ? L : [] });
     }
-    if (a === 'status') { const [on, th, mh, ms, sf] = await redis(c, [['GET', D + 'on'], ['GET', D + 'th'], ['GET', D + 'mh'], ['GET', D + 'ms'], ['GET', D + 'sf']]); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20'); return send(200, { on: on === '1', th: +th || 1, mh: /^[ABC]$/.test(mh || '') ? mh : 'C', ms: /^[ABC]$/.test(ms || '') ? ms : 'A', sf: sf === '1' }); }
+    if (a === 'status') { const [on, th, mh, ms, sf] = await redis(c, [['GET', D + 'on'], ['GET', D + 'th'], ['GET', D + 'mh'], ['GET', D + 'ms'], ['GET', D + 'sf']]); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20'); return send(200, { on: on !== '0', th: +th || 1, mh: /^[ABC]$/.test(mh || '') ? mh : 'C', ms: /^[ABC]$/.test(ms || '') ? ms : 'A', sf: sf === '1' }); }
     if (a === 'visit' && req.method === 'POST') {
       const b = await readBody(req);
       const v = String((b && b.v) || '');
@@ -132,7 +132,7 @@ module.exports = async (req, res) => {
     const [me, admin, onv] = await redis(c, [['GET', P + 'sess:' + sha(hm[1])], ['GET', P + 'admin'], ['GET', D + 'on']]);
     if (!me) return send(401, { error: 'not_signed_in' });
     const isAdmin = admin === me;
-    if (onv !== '1' && !isAdmin && a !== 'leave' && a !== 'me') return send(403, { error: 'closed' });
+    if (onv === '0' && !isAdmin && a !== 'leave' && a !== 'me') return send(403, { error: 'closed' });
     const [regRaw, tf, th, tiRaw] = await redis(c, [['GET', D + 'u:' + me], ['SISMEMBER', D + 'teach:f', me], ['SISMEMBER', D + 'teach:h', me], ['GET', D + 'tinfo:' + me]]);
     const reg = parse(regRaw);
     const tSide = tf ? 'f' : th ? 'h' : null;
