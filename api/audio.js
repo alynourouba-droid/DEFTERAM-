@@ -21,11 +21,25 @@
 //   GET  /api/audio?a=mqlist → { map: { n: { url, size, t } } }
 //   POST /api/audio?a=mqset { n, url, size }   ·   POST /api/audio?a=mqdel { n }
 const crypto = require('crypto');
-const { P, cfg, redis, sha, readBody, adminFromToken, blobToken } = require('./_lib');
+const fs = require('fs'), path = require('path');
+const { P, cfg, redis, sha, readBody, adminFromToken, blobToken, mediaDir } = require('./_lib');
 
 const CHUNK = 700 * 1024;              // octets par morceau
 const MAX = 15 * 1024 * 1024;          // 15 Mo par audio
 const PART = 2 * 1024 * 1024;          // 2 Mo maximum par réponse (limite des fonctions Vercel : 4,5 Mo)
+const DMAX = 300 * 1024 * 1024;       // 300 Mo par audio quand le fichier est gardé sur le disque du serveur
+const EXT = { 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg',
+  'audio/webm': 'webm', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/3gpp': '3gp', 'audio/amr': 'amr' };
+// Fichier sur le disque du serveur correspondant à une adresse « media/audios/… » (sinon null)
+function localFile(url) {
+  const d = mediaDir(), m = /^media\/audios\/([A-Za-z0-9_-]{16,40}\.[a-z0-9]{2,4})$/.exec(url || '');
+  return d && m ? path.join(d, 'audios', m[1]) : null;
+}
+function rmLocal(o) { const f = o && localFile(o.url); if (f) { try { fs.unlinkSync(f); } catch (e) {} } }
+function tmpMeta(id) {
+  const d = mediaDir(); if (!d || !/^[A-Za-z0-9_-]{16,40}$/.test(id)) return null;
+  try { return JSON.parse(fs.readFileSync(path.join(d, 'tmp', id + '.json'), 'utf8')); } catch (e) { return null; }
+}
 const MIME = /^audio\/(mpeg|mp3|mp4|x-m4a|m4a|aac|ogg|webm|wav|x-wav|3gpp|amr)(;[ a-z0-9=.,-]*)?$/i;
 // Identifiant d'une vidéo YouTube (11 caractères) à partir d'un lien youtube.com, youtu.be, shorts, live ou music
 const ytId = u => {
@@ -184,9 +198,11 @@ module.exports = async (req, res) => {
     if (a === 'views') { const [h] = await redis(c, [['HGETALL', P + 'auvw']]); const v = {}; if (Array.isArray(h)) for (let i = 0; i < h.length; i += 2) v[h[i]] = +h[i + 1] || 0; else Object.assign(v, h || {}); return send(200, { v }); }
     if (a === 'usage') {   // place utilisée : gros fichiers (Vercel Blob) et petits fichiers (base Redis)
       const [h] = await redis(c, [['HVALS', P + 'audios']]);
-      let blob = 0, nb = 0, db = 0, nd = 0;
-      (h || []).map(parse).filter(Boolean).forEach(x => { const z = +x.size || 0; if (x.url) { blob += z; nb++; } else if (x.id) { db += Math.ceil(z * 4 / 3); nd++; } });
-      return send(200, { blob, nb, db, nd, blobOn: !!blobToken() });
+      let blob = 0, nb = 0, db = 0, nd = 0, dk = 0, nk = 0;
+      (h || []).map(parse).filter(Boolean).forEach(x => { const z = +x.size || 0; if (localFile(x.url)) { dk += z; nk++; } else if (x.url) { blob += z; nb++; } else if (x.id) { db += Math.ceil(z * 4 / 3); nd++; } });
+      let disk = null; const md = mediaDir();
+      if (md) { disk = { bytes: dk, n: nk, free: null }; try { const st = fs.statfsSync(md); disk.free = st.bavail * st.bsize; } catch (e) {} }
+      return send(200, { blob, nb, db, nd, blobOn: !!blobToken(), disk });
     }
     if (a === 'phset') {
       const k = String(b.k || ''), d = String(b.data || '');
@@ -201,7 +217,7 @@ module.exports = async (req, res) => {
       if (a === 'libdel') {
         const [old] = await redis(c, [['HGET', P + 'audios', 'lb_' + id]]);
         const o = parse(old), cmds = [['HDEL', P + 'lib', id], ['HDEL', P + 'audios', 'lb_' + id], ['DEL', P + 'aulk:' + id, P + 'aucm:' + id], ['HDEL', P + 'auvw', id]];
-        if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
+        rmLocal(o); if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
         await redis(c, cmds);
         if (o && /^https:/.test(o.url || '') && blobToken()) { try { await require('@vercel/blob').del([o.url], { token: blobToken() }); } catch (e) {} }   // libère la place dans le stockage
         return send(200, { ok: true });
@@ -241,7 +257,7 @@ module.exports = async (req, res) => {
       const v = { url, title, size: Math.max(0, Math.round(+b.size || 0)), m: MIME.test(mime) ? mime : 'audio/mpeg', t: Date.now() };
       const [old] = await redis(c, [['HGET', P + 'audios', item]]);
       const o = parse(old), cmds = [['HSET', P + 'audios', item, JSON.stringify(v)]];
-      if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
+      rmLocal(o); if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
       await redis(c, cmds);
       return send(200, { ok: true, audio: v });
     }
@@ -253,7 +269,7 @@ module.exports = async (req, res) => {
       const v = { yt: vid, title, t: Date.now() };
       const [old] = await redis(c, [['HGET', P + 'audios', item]]);
       const o = parse(old), cmds = [['HSET', P + 'audios', item, JSON.stringify(v)]];
-      if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
+      rmLocal(o); if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
       await redis(c, cmds);
       return send(200, { ok: true, audio: v });
     }
@@ -270,6 +286,19 @@ module.exports = async (req, res) => {
     if (a === 'begin') {
       const size = Math.round(+b.size), mime = String(b.mime || '');
       if (!okItem) return send(400, { error: 'bad_item' });
+      const md = mediaDir();
+      if (md) {   // serveur avec disque (Hostinger) : le fichier va sur le disque, pas dans la base
+        if (!(size > 0 && size <= DMAX)) return send(413, { error: 'too_large' });
+        const m0 = mime.split(';')[0].trim().toLowerCase().replace('audio/mp3', 'audio/mpeg'), ext = EXT[m0];
+        if (!MIME.test(mime) || !ext) return send(400, { error: 'bad_type' });
+        const td = path.join(md, 'tmp');
+        try { const now = Date.now(); for (const f of fs.readdirSync(td)) { const fp = path.join(td, f); if (now - fs.statSync(fp).mtimeMs > 86400000) fs.unlinkSync(fp); } } catch (e) {}
+        const id = crypto.randomBytes(15).toString('base64url');
+        const meta = { id, item, m: m0, ext, size, n: Math.ceil(size / CHUNK), got: [], title: String(b.title || '').trim().slice(0, 120), t: Date.now(), disk: 1 };
+        fs.writeFileSync(path.join(td, id + '.part'), Buffer.alloc(0));
+        fs.writeFileSync(path.join(td, id + '.json'), JSON.stringify(meta));
+        return send(200, { id, chunk: CHUNK, n: meta.n, disk: 1 });
+      }
       if (!(size > 0 && size <= MAX)) return send(413, { error: 'too_large' });
       if (!MIME.test(mime)) return send(400, { error: 'bad_type' });
       const id = crypto.randomBytes(15).toString('base64url');
@@ -278,6 +307,36 @@ module.exports = async (req, res) => {
       return send(200, { id, chunk: CHUNK, n: meta.n });
     }
     const id = String(b.id || '');
+    const dm = (a === 'chunk' || a === 'finish') ? tmpMeta(id) : null;
+    if (dm) {
+      const td = path.join(mediaDir(), 'tmp'), part = path.join(td, id + '.part');
+      if (a === 'chunk') {
+        const i = +b.i, d = String(b.data || '');
+        if (!(Number.isInteger(i) && i >= 0 && i < dm.n)) return send(400, { error: 'bad_chunk' });
+        if (!/^[A-Za-z0-9+/=]+$/.test(d) || d.length > Math.ceil(CHUNK / 3) * 4) return send(400, { error: 'bad_chunk' });
+        const buf = Buffer.from(d, 'base64');
+        const want = i < dm.n - 1 ? CHUNK : dm.size - i * CHUNK;
+        if (buf.length !== want) return send(400, { error: 'bad_chunk' });
+        const fd = fs.openSync(part, 'r+'); try { fs.writeSync(fd, buf, 0, buf.length, i * CHUNK); } finally { fs.closeSync(fd); }
+        if (dm.got.indexOf(i) < 0) dm.got.push(i);
+        fs.writeFileSync(path.join(td, id + '.json'), JSON.stringify(dm));
+        return send(200, { ok: true });
+      }
+      // finish : le fichier complet est rangé dans media/audios et remplace l'ancien audio
+      if (dm.got.length !== dm.n) return send(400, { error: 'missing_chunks' });
+      let st = null; try { st = fs.statSync(part); } catch (e) {}
+      if (!st || st.size !== dm.size) return send(400, { error: 'bad_size' });
+      const name = id + '.' + dm.ext;
+      fs.renameSync(part, path.join(mediaDir(), 'audios', name));
+      try { fs.unlinkSync(path.join(td, id + '.json')); } catch (e) {}
+      const v = { url: 'media/audios/' + name, title: dm.title, size: dm.size, m: dm.m, t: dm.t };
+      const [old] = await redis(c, [['HGET', P + 'audios', dm.item]]);
+      const o = parse(old), cmds = [['HSET', P + 'audios', dm.item, JSON.stringify(v)]];
+      if (o && o.url !== v.url) rmLocal(o);
+      if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
+      await redis(c, cmds);
+      return send(200, { ok: true, audio: v });
+    }
     if (a === 'chunk' || a === 'finish') {
       if (!/^[A-Za-z0-9_-]{16,40}$/.test(id)) return send(400, { error: 'bad_id' });
       const [raw] = await redis(c, [['GET', P + 'aum:' + id]]);
@@ -308,7 +367,7 @@ module.exports = async (req, res) => {
       if (!okItem) return send(400, { error: 'bad_item' });
       const [old] = await redis(c, [['HGET', P + 'audios', item]]);
       const o = parse(old), cmds = [['HDEL', P + 'audios', item]];
-      if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
+      rmLocal(o); if (o && o.id) { cmds.push(['DEL', P + 'aum:' + o.id]); for (let i = 0; i < (o.n || 0); i++) cmds.push(['DEL', P + 'auc:' + o.id + ':' + i]); }
       await redis(c, cmds);
       return send(200, { ok: true });
     }

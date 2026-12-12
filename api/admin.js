@@ -364,7 +364,7 @@ module.exports = async (req, res) => {
       const users = await scanKeys(c, P + 'user:*');
       const r = await redis(c, [['MGET', P + 'visitors', P + 'visits', P + 'shares', P + 'installs'], ['LLEN', P + 'msgs'], ['GET', P + 'msgs_unread'], ['HLEN', P + 'guides'], ['SCARD', P + 'ps:new']]);
       const v = r[0] || [];
-      return send(200, { visitors: +v[0] || 0, visits: +v[1] || 0, shares: +v[2] || 0, installs: +v[3] || 0, users: users.length, msgs: +r[1] || 0, unread: +r[2] || 0, guides: +r[3] || 0, psn: +r[4] || 0, blob: !!blobToken(), admin: me });
+      return send(200, { visitors: +v[0] || 0, visits: +v[1] || 0, shares: +v[2] || 0, installs: +v[3] || 0, users: users.length, msgs: +r[1] || 0, unread: +r[2] || 0, guides: +r[3] || 0, psn: +r[4] || 0, blob: !!blobToken(), disk: !!(require('./_lib').mediaDir && require('./_lib').mediaDir()), admin: me });
     }
     if (a === 'items') {
       const [views, sh] = await redis(c, [['HGETALL', P + 'views'], ['HGETALL', P + 'ishares']]);

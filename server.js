@@ -9,6 +9,10 @@ const zlib = require('zlib');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
+// Fichiers audio envoyés par l'administrateur : gardés HORS du dossier du site (un redéploiement
+// remplace le dossier du site, pas celui-ci). Modifiable avec la variable DEFTERAM_MEDIA_DIR.
+if (!process.env.DEFTERAM_MEDIA_DIR) process.env.DEFTERAM_MEDIA_DIR = path.join(require('os').homedir(), 'defteram-media');
+const MEDIA = process.env.DEFTERAM_MEDIA_DIR;
 
 // Fonctions serveur autorisées (les fichiers commençant par _ sont des aides internes).
 const API = new Set(fs.readdirSync(path.join(ROOT, 'api'))
@@ -25,6 +29,7 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.gif': 'image/gif', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg',
+  '.aac': 'audio/aac', '.wav': 'audio/wav', '.amr': 'audio/amr', '.3gp': 'audio/3gpp',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf', '.woff2': 'font/woff2'
 };
 const COMPRESS = /\.(html|js|json|webmanifest|css|txt|xml|svg)$/;
@@ -33,6 +38,7 @@ const COMPRESS = /\.(html|js|json|webmanifest|css|txt|xml|svg)$/;
 function cacheFor(p) {
   if (p === '/' || p === '/index.html' || p === '/sw.js') return 'no-cache';
   if (p === '/manifest.webmanifest') return 'public, max-age=3600';
+  if (p.startsWith('/media/')) return 'public, max-age=31536000, immutable';
   if (p.startsWith('/m/')) return 'public, max-age=31536000, immutable';
   if (p.startsWith('/b/') || p.startsWith('/videos/')) return 'public, max-age=604800';
   if (p.startsWith('/icons/') || /\.(mp3|jpg)$/.test(p) || p === '/robots.txt' || p === '/sitemap.xml') return 'public, max-age=86400';
@@ -262,6 +268,11 @@ const server = http.createServer((req, res) => {
     return res.end('');
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.statusCode = 405; return res.end(); }
+  // Audios gardés sur le disque (nom aléatoire, jamais modifié : cache d'un an)
+  if ((m = /^\/media\/audios\/([A-Za-z0-9_-]{16,40}\.(mp3|m4a|aac|ogg|webm|wav|amr|3gp))$/.exec(p))) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return sendFile(req, res, path.join(MEDIA, 'audios', m[1]), p);
+  }
   const f = publicPath(p);
   if (!f) return notFound(req, res);
   sendFile(req, res, f, p === '/' ? '/' : p);

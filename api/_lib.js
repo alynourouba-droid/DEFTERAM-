@@ -48,4 +48,12 @@ async function adminFromToken(c, tk) {
   const [id, admin] = await redis(c, [['GET', P + 'sess:' + sha(tk)], ['GET', P + 'admin']]);
   return id && id === admin ? id : null;
 }
-module.exports = { P, cfg, blobToken, redis, sha, readBody, adminFromToken };
+// Dossier des fichiers audio gardés sur le disque du serveur (Hostinger) : défini par server.js
+// (DEFTERAM_MEDIA_DIR). Absent sur Vercel : les audios restent alors dans la base ou sur Vercel Blob.
+function mediaDir() {
+  const d = process.env.DEFTERAM_MEDIA_DIR;
+  if (!d) return null;
+  try { require('fs').mkdirSync(require('path').join(d, 'audios'), { recursive: true }); require('fs').mkdirSync(require('path').join(d, 'tmp'), { recursive: true }); return d; } catch (e) { return null; }
+}
+
+module.exports = { P, cfg, blobToken, redis, sha, readBody, adminFromToken, mediaDir };
