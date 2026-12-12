@@ -3221,7 +3221,7 @@ function openYt(b,k){if(MQA===null){mqLoad().then(function(){if(cur===b&&$('ytv'
    var ub=document.createElement('button');ub.className='btn fill wide';ub.textContent=(A?'🔁 ':'📤 ')+T('Envoyer l’audio de la Maqâma ','Upload audio for Maqama ','رفع صوت المقامة ')+mqN(v[0]);ub.onclick=function(){fi.click()};
    var st=document.createElement('p');st.className='note';fi.onchange=function(){var file=fi.files[0];if(!file)return;ub.disabled=true;st.textContent='⏳ 0 %';
     var safe='mq'+mqN(v[0])+'.'+((file.name.match(/\.(\w{2,4})$/)||[0,'mp3'])[1].toLowerCase());
-    blobLib().then(function(VB){return VB.upload('maqama/'+safe,file,{access:'public',handleUploadUrl:'api/upload',clientPayload:AUTH.s.tk,multipart:file.size>8*1024*1024,onUploadProgress:function(e){st.textContent='⏳ '+Math.round(e.percentage)+' %'}})})
+    upDisk('maqama',file,function(p){st.textContent='⏳ '+Math.round(p)+' %'}).then(function(u){return {url:u}},function(e){if(e.code!=='no_disk'&&e.code!=='404')throw e;return blobLib().then(function(VB){return VB.upload('maqama/'+safe,file,{access:'public',handleUploadUrl:'api/upload',clientPayload:AUTH.s.tk,multipart:file.size>8*1024*1024,onUploadProgress:function(e){st.textContent='⏳ '+Math.round(e.percentage)+' %'}})})})
     .then(function(r){return fetch('api/audio?a=mqset',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AUTH.s.tk},body:JSON.stringify({n:v[0],url:r.url,size:file.size})}).then(function(x){if(!x.ok)throw 0;return x.json()})})
     .then(function(jj){MQA[v[0]]=jj.audio;toast(T('Audio enregistré ✅','Audio saved ✅','تم الحفظ ✅'));play(k,false)})
     .catch(function(){ub.disabled=false;st.textContent=T('Envoi impossible. Vérifie Internet et que le stockage Vercel Blob est activé.','Upload failed. Check the Internet and that Vercel Blob storage is enabled.','تعذر الرفع.')})};
@@ -5326,8 +5326,14 @@ function shrinkImage(file){return new Promise(function(ok){if(!/^image\/(jpeg|pn
  var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var m=1600,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,m/Math.max(w,h));
   var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
   c.toBlob(function(b){ok(b&&b.size<file.size?new File([b],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file)},'image/jpeg',.85)};im.onerror=function(){URL.revokeObjectURL(u);ok(file)};im.src=u})}
-function upFile(file,onp){return blobLib().then(function(VB){return shrinkImage(file).then(function(f){var safe=(f.name||'fichier').normalize('NFD').replace(/[^A-Za-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-80)||'fichier';
-  return VB.upload('guides/'+safe,f,{access:'public',handleUploadUrl:'api/upload',clientPayload:AUTH.s.tk,multipart:f.size>8*1024*1024,onUploadProgress:function(e){onp&&onp(e.percentage)}})})}).then(function(r){return r.url})}
+// Envoi d'un fichier sur le disque de defteram.com (par morceaux) ; erreur « no_disk » ailleurs (Vercel)
+function upDisk(kind,f,onp){var h={'Content-Type':'application/json',Authorization:'Bearer '+(AUTH.s&&AUTH.s.tk||'')};
+ function call(a,b){return fetch('api/upload?a='+a,{method:'POST',headers:h,body:JSON.stringify(b),cache:'no-store'}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||String(r.status));e.code=j.error||String(r.status);throw e}return j})})}
+ return call('dbegin',{kind:kind,mime:f.type||'',name:f.name||'',size:f.size}).then(function(j){var i=0;function next(){if(i>=j.n)return call('dfinish',{id:j.id}).then(function(r){return r.url});
+  return f.slice(i*j.chunk,(i+1)*j.chunk).arrayBuffer().then(function(buf){var tries=0;function go(){return call('dchunk',{id:j.id,i:i,data:psB64(buf)}).catch(function(e){if(++tries<3&&!/^(bad_|not_)/.test(e.code||''))return new Promise(function(ok){setTimeout(ok,1500)}).then(go);throw e})}return go()}).then(function(){i++;onp&&onp(i/j.n*100);return next()})}return next()})}
+function upFile(file,onp){return shrinkImage(file).then(function(f){return upDisk('guides',f,onp).catch(function(e){if(e.code!=='no_disk'&&e.code!=='404')throw e;
+ return blobLib().then(function(VB){var safe=(f.name||'fichier').normalize('NFD').replace(/[^A-Za-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-80)||'fichier';
+  return VB.upload('guides/'+safe,f,{access:'public',handleUploadUrl:'api/upload',clientPayload:AUTH.s.tk,multipart:f.size>8*1024*1024,onUploadProgress:function(e){onp&&onp(e.percentage)}})}).then(function(r){return r.url})})})}
 function adminAI(box){var d=gel('div','card mk-f');box.innerHTML='';box.appendChild(d);
  d.appendChild(gel('b','ec-ok','✨ Atelier IA · écrire un poème ou un texte'));d.appendChild(gel('p','note','Décris ce que tu veux : l’IA (Claude) écrit une proposition. Tu la relis, tu la corriges, puis tu l’ajoutes dans DEFTERAM. Toi seul as accès à cet atelier.'));
  function opts(lbl,id,L,sel){d.appendChild(gel('label','',lbl));var bx=gel('div','mk-op');bx.id=id;L.forEach(function(x){var b=gel('button',x[0]===sel?'on':'',x[1]);b.type='button';b.dataset.v=x[0];b.onclick=function(){[].forEach.call(bx.children,function(z){z.classList.remove('on')});b.classList.add('on')};bx.appendChild(b)});d.appendChild(bx);return function(){var o=bx.querySelector('.on');return o?o.dataset.v:sel}}
@@ -5389,7 +5395,7 @@ function adminTheme(box){var cur=JSON.parse(JSON.stringify(GTH||{}));cur.c=cur.c
  box.innerHTML='';box.appendChild(d)}
 function adminGuides(box){
  var d=gel('div');
- if(ADM.blob===false){var w=gel('div','wnote');w.textContent='⚠ Le stockage des photos et audios (Vercel Blob) n’est pas encore activé. Tu peux déjà enregistrer les noms et les histoires. Pour les photos et audios : Vercel → Storage → Create Database → Blob → Connect.';d.appendChild(w)}
+ if(ADM.blob===false&&!ADM.disk){var w=gel('div','wnote');w.textContent='⚠ Le stockage des photos et audios (Vercel Blob) n’est pas encore activé. Tu peux déjà enregistrer les noms et les histoires. Pour les photos et audios : Vercel → Storage → Create Database → Blob → Connect.';d.appendChild(w)}
  var add=gel('button','btn fill wide','➕ Ajouter un guide');add.onclick=function(){guideEditor(box,null)};d.appendChild(add);
  apiAdmin('overview').then(function(o){ADM.blob=o.blob;ADM.disk=!!o.disk});
  fetch('api/guides',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){GUIDES=j.guides||[];save('defteram_guides',GUIDES);
@@ -5422,7 +5428,7 @@ function guideEditor(box,x){
  f.appendChild(st);
  var busy=0;function upAll(files,kind){Array.prototype.forEach.call(files,function(file){busy++;st.textContent='Envoi de « '+file.name+' »…';
   upFile(file,function(p){st.textContent='Envoi de « '+file.name+' » : '+Math.round(p||0)+' %'}).then(function(url){if(kind==='p'){g.photos.push(url);drawP()}else{g.audios.push({url:url,title:file.name.replace(/\.\w+$/,'')});drawA()}busy--;st.textContent=busy?st.textContent:'✓ Fichier(s) envoyé(s). N’oublie pas d’enregistrer.'},
-   function(e){busy--;st.textContent='⚠ Échec de l’envoi de « '+file.name+' »'+(String(e&&e.message).indexOf('not_configured')>-1||ADM.blob===false?' : le stockage Vercel Blob n’est pas activé.':'.')})})}
+   function(e){busy--;st.textContent='⚠ Échec de l’envoi de « '+file.name+' »'+(String(e&&e.message).indexOf('not_configured')>-1||(ADM.blob===false&&!ADM.disk)?' : le stockage Vercel Blob n’est pas activé.':' ('+((e&&(e.code||e.message))||'')+').')})})}
  fp.onchange=function(){upAll(fp.files,'p');fp.value=''};fa.onchange=function(){upAll(fa.files,'a');fa.value=''};
  var bar=gel('div','bar');var sv=gel('button','btn fill','💾 Enregistrer');var cn=gel('button','btn','Annuler');cn.onclick=function(){admin()};
  sv.onclick=function(){if(busy){toast('Attends la fin des envois…');return}g.name=iN.value.trim();g.role=iR.value.trim();g.story=iS.value;Object.keys(LT).forEach(function(l){g['name_'+l]=LT[l][0].value.trim();g['role_'+l]=LT[l][1].value.trim();g['story_'+l]=LT[l][2].value});if(iO.value!==String((g.order||0)+1))g.order=Math.max(0,(parseInt(iO.value,10)||1)-1);

@@ -53,7 +53,15 @@ async function adminFromToken(c, tk) {
 function mediaDir() {
   const d = process.env.DEFTERAM_MEDIA_DIR;
   if (!d) return null;
-  try { require('fs').mkdirSync(require('path').join(d, 'audios'), { recursive: true }); require('fs').mkdirSync(require('path').join(d, 'tmp'), { recursive: true }); return d; } catch (e) { return null; }
+  try { for (const k of ['audios', 'guides', 'maqama', 'tmp']) require('fs').mkdirSync(require('path').join(d, k), { recursive: true }); return d; } catch (e) { return null; }
 }
 
-module.exports = { P, cfg, blobToken, redis, sha, readBody, adminFromToken, mediaDir };
+// Adresse d'un fichier gardé sur le disque du serveur : media/<dossier>/<nom aléatoire>.<ext>
+const MEDIA_URL = /^media\/(audios|guides|maqama)\/[A-Za-z0-9_-]{16,40}\.(mp3|m4a|aac|ogg|webm|wav|amr|3gp|jpg|png|webp)$/;
+function rmMedia(url) {
+  const d = mediaDir();
+  if (!d || !MEDIA_URL.test(url || '')) return;
+  try { require('fs').unlinkSync(require('path').join(d, url.slice(6))); } catch (e) {}
+}
+
+module.exports = { P, cfg, blobToken, redis, sha, readBody, adminFromToken, mediaDir, MEDIA_URL, rmMedia };

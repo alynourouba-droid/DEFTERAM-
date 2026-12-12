@@ -26,7 +26,7 @@
 //   POST /api/admin?a=del_msg { i } / ?a=read_msgs
 const crypto = require('crypto');
 const P = 'defteram:';
-const { blobToken } = require('./_lib');
+const { blobToken, mediaDir, MEDIA_URL, rmMedia } = require('./_lib');
 // Empreinte SHA-256 du code secret d'administration (le code lui-même n'est pas dans le code source).
 const PS_CHUNK = 512 * 1024, PS_MAX = 3 * 1024 * 1024;   // PDF des poèmes envoyés : morceaux de 512 Ko, 3 Mo max
 const CLAIM_HASH = 'bf4e4a9e0a9cfe47fa1c23ca8b6f6e9bf9a5deaa57885a9d13ccd20b9023965b';
@@ -340,7 +340,7 @@ module.exports = async (req, res) => {
         h: ['tuiles', 'liste', 'grandes', 'compact', 'defile', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10'].includes(t.h) ? t.h : 'tuiles',
         g: ['A', 'B', 'C'].includes(t.g) ? t.g : '',
         v: ['normal', 'papier'].includes(t.v) ? t.v : 'normal', e: ['normal', 'livre'].includes(t.e) ? t.e : 'normal',
-        ph: (Array.isArray(t.ph) ? t.ph : []).filter(x => x && (/^img\/[A-Za-z0-9._-]{1,80}$/.test(x.u) || /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\/[^\s"'<>]{1,300}$/.test(x.u))).slice(0, 12).map(x => ({ u: x.u, t: String(x.t || '').slice(0, 80), a: String(x.a || '').slice(0, 80) })),
+        ph: (Array.isArray(t.ph) ? t.ph : []).filter(x => x && (/^img\/[A-Za-z0-9._-]{1,80}$/.test(x.u) || MEDIA_URL.test(x.u) || /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\/[^\s"'<>]{1,300}$/.test(x.u))).slice(0, 12).map(x => ({ u: x.u, t: String(x.t || '').slice(0, 80), a: String(x.a || '').slice(0, 80) })),
         pt: (() => { const q = t.pt || {}, o = {}, x = {}; ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => {
           const n = parseInt((q.o || {})[k], 10); if (n && Math.abs(n) <= 240) o[k] = n;
           const f = String((q.x || {})[k] || ''); if (/^([01]\d|2[0-3]):[0-5]\d$/.test(f)) x[k] = f; }); return { o, x }; })(),
@@ -364,7 +364,7 @@ module.exports = async (req, res) => {
       const users = await scanKeys(c, P + 'user:*');
       const r = await redis(c, [['MGET', P + 'visitors', P + 'visits', P + 'shares', P + 'installs'], ['LLEN', P + 'msgs'], ['GET', P + 'msgs_unread'], ['HLEN', P + 'guides'], ['SCARD', P + 'ps:new']]);
       const v = r[0] || [];
-      return send(200, { visitors: +v[0] || 0, visits: +v[1] || 0, shares: +v[2] || 0, installs: +v[3] || 0, users: users.length, msgs: +r[1] || 0, unread: +r[2] || 0, guides: +r[3] || 0, psn: +r[4] || 0, blob: !!blobToken(), disk: !!(require('./_lib').mediaDir && require('./_lib').mediaDir()), admin: me });
+      return send(200, { visitors: +v[0] || 0, visits: +v[1] || 0, shares: +v[2] || 0, installs: +v[3] || 0, users: users.length, msgs: +r[1] || 0, unread: +r[2] || 0, guides: +r[3] || 0, psn: +r[4] || 0, blob: !!blobToken(), disk: !!mediaDir(), admin: me });
     }
     if (a === 'items') {
       const [views, sh] = await redis(c, [['HGETALL', P + 'views'], ['HGETALL', P + 'ishares']]);
@@ -403,7 +403,7 @@ module.exports = async (req, res) => {
     }
     if (a === 'guide_save') {
       const g = b.guide || {};
-      const isUrl = u => typeof u === 'string' && (/^img\/[A-Za-z0-9._-]{1,80}$/.test(u) || /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\/[^\s"'<>]{1,300}$/.test(u));
+      const isUrl = u => typeof u === 'string' && (/^img\/[A-Za-z0-9._-]{1,80}$/.test(u) || MEDIA_URL.test(u) || /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\/[^\s"'<>]{1,300}$/.test(u));
       const gid = /^[a-z0-9-]{3,24}$/.test(g.id || '') ? g.id : 'g' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
       const name = String(g.name || '').trim().slice(0, 120);
       if (!name) return send(400, { error: 'name_required' });
@@ -419,11 +419,13 @@ module.exports = async (req, res) => {
       }
       const [old] = await redis(c, [['HGET', P + 'guides', gid]]);
       await redis(c, [['HSET', P + 'guides', gid, JSON.stringify(clean)]]);
-      if (old && blobToken()) {   // supprime du stockage les fichiers retirés de la fiche
+      if (old) {   // supprime du stockage les fichiers retirés de la fiche
         try {
           const o = JSON.parse(old), keep = new Set(clean.photos.concat(clean.audios.map(x => x.url)));
-          const gone = (o.photos || []).concat((o.audios || []).map(x => x.url)).filter(u => !keep.has(u) && /^https:/.test(u));
-          if (gone.length) await require('@vercel/blob').del(gone, { token: blobToken() });
+          const all = (o.photos || []).concat((o.audios || []).map(x => x.url)).filter(u => !keep.has(u));
+          all.forEach(rmMedia);
+          const gone = all.filter(u => /^https:/.test(u));
+          if (gone.length && blobToken()) await require('@vercel/blob').del(gone, { token: blobToken() });
         } catch (e) {}
       }
       return send(200, { ok: true, guide: clean });
@@ -433,8 +435,8 @@ module.exports = async (req, res) => {
       if (!/^[a-z0-9-]{3,24}$/.test(gid)) return send(400, { error: 'bad_id' });
       const [old] = await redis(c, [['HGET', P + 'guides', gid]]);
       await redis(c, [['HDEL', P + 'guides', gid]]);
-      if (old && blobToken()) {
-        try { const o = JSON.parse(old); const urls = (o.photos || []).concat((o.audios || []).map(x => x.url)).filter(u => /^https:/.test(u)); if (urls.length) await require('@vercel/blob').del(urls, { token: blobToken() }); } catch (e) {}
+      if (old) {
+        try { const o = JSON.parse(old); const all = (o.photos || []).concat((o.audios || []).map(x => x.url)); all.forEach(rmMedia); const urls = all.filter(u => /^https:/.test(u)); if (urls.length && blobToken()) await require('@vercel/blob').del(urls, { token: blobToken() }); } catch (e) {}
       }
       return send(200, { ok: true });
     }

@@ -76,6 +76,29 @@ g=await fetch(ROOT+'media/audios/../../server.js');ok(g.status===404,'pas d’ac
 let bad=await A('chunk',{id:'AAAAAAAAAAAAAAAAAAAA',i:0,data:'AAAA'});ok(bad.s===404,'id inconnu refusé',bad);
 const vis=await fetch(B+'audio?a=begin',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"item":"x","mime":"audio/mpeg","size":10}'});ok(vis.status===403,'visiteur refusé');
 
+    console.log('Photos des guides et Maqâmât sur le disque');
+    const U = async (a, b, h) => { const r = await fetch(B + 'upload?a=' + a, { method: 'POST', headers: h || H, body: JSON.stringify(b) }); return { s: r.status, j: await r.json().catch(() => null) }; };
+    async function upk(kind, size, mime, name) { const data = crypto.randomBytes(size); let r = await U('dbegin', { kind, mime, name, size }); if (r.s !== 200) return r;
+      const { id, chunk, n } = r.j; for (let i = 0; i < n; i++) { const x = await U('dchunk', { id, i, data: data.subarray(i * chunk, (i + 1) * chunk).toString('base64') }); if (x.s !== 200) return x; }
+      const f = await U('dfinish', { id }); f.data = data; return f; }
+    let ph = await upk('guides', 900000, 'image/jpeg', 'photo.jpg');
+    ok(ph.s === 200 && /^media\/guides\/[A-Za-z0-9_-]+\.jpg$/.test(ph.j.url), 'photo envoyée sur le disque', ph);
+    let gr = await fetch(ROOT + ph.j.url); ok(gr.status === 200 && gr.headers.get('content-type') === 'image/jpeg' && Buffer.from(await gr.arrayBuffer()).equals(ph.data), 'photo servie');
+    let ph2 = await upk('guides', 5000, '', 'image.png'); ok(ph2.s === 200 && /\.png$/.test(ph2.j.url), 'type trouvé par le nom du fichier', ph2);
+    const A2 = async (a, b) => { const r = await fetch(B + 'admin?a=' + a, { method: 'POST', headers: H, body: JSON.stringify(b) }); return { s: r.status, j: await r.json().catch(() => null) }; };
+    let gs = await A2('guide_save', { guide: { id: 'test-guide', name: 'Guide', photos: [ph.j.url, ph2.j.url], audios: [] } });
+    ok(gs.s === 200 && gs.j.guide.photos.length === 2, 'fiche du guide : photos acceptées', gs);
+    gs = await A2('guide_save', { guide: { id: 'test-guide', name: 'Guide', photos: [ph.j.url], audios: [] } });
+    ok(gs.s === 200 && !fs.existsSync(path.join(MEDIA, ph2.j.url.slice(6))) && fs.existsSync(path.join(MEDIA, ph.j.url.slice(6))), 'photo retirée de la fiche : fichier effacé');
+    gs = await A2('guide_del', { id: 'test-guide' }); ok(gs.s === 200 && !fs.existsSync(path.join(MEDIA, ph.j.url.slice(6))), 'guide supprimé : photos effacées');
+    let mq = await upk('maqama', 1500000, 'audio/mpeg', 'mq1.mp3'); ok(mq.s === 200 && /^media\/maqama\//.test(mq.j.url), 'audio de Maqâma sur le disque', mq);
+    let ms = await A('mqset', { n: 1, url: mq.j.url, size: 1500000 }); ok(ms.s === 200, 'Maqâma : adresse acceptée', ms);
+    let md = await A('mqdel', { n: 1 }); ok(md.s === 200 && !fs.existsSync(path.join(MEDIA, mq.j.url.slice(6))), 'Maqâma supprimée : fichier effacé');
+    let bk = await U('dbegin', { kind: 'autre', mime: 'image/jpeg', size: 10 }); ok(bk.s === 400, 'dossier inconnu refusé');
+    let bt = await U('dbegin', { kind: 'guides', mime: 'text/html', name: 'x.html', size: 10 }); ok(bt.s === 400 && bt.j.error === 'bad_type', 'type interdit refusé');
+    let tg = await U('dbegin', { kind: 'guides', mime: 'image/jpeg', size: 61 * 1024 * 1024 }); ok(tg.s === 413, 'photo trop lourde refusée');
+    let vv = await U('dbegin', { kind: 'guides', mime: 'image/jpeg', size: 10 }, { 'Content-Type': 'application/json' }); ok(vv.s === 403, 'visiteur : envoi refusé');
+    let bu = await A2('guide_save', { guide: { id: 'test-g2', name: 'G', photos: ['media/guides/../../x.jpg', 'http://evil/x.jpg'], audios: [] } }); ok(bu.s === 200 && bu.j.guide.photos.length === 0, 'adresses invalides ignorées');
   } catch (e) { fail++; console.log('  ✗ erreur : ' + (e && e.stack || e)); }
   srv.kill(); fake.close(); fs.rmSync(MEDIA, { recursive: true, force: true });
   console.log('\nRésultat : ' + pass + ' réussis, ' + fail + ' échoués');

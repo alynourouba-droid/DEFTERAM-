@@ -22,7 +22,7 @@
 //   POST /api/audio?a=mqset { n, url, size }   ·   POST /api/audio?a=mqdel { n }
 const crypto = require('crypto');
 const fs = require('fs'), path = require('path');
-const { P, cfg, redis, sha, readBody, adminFromToken, blobToken, mediaDir } = require('./_lib');
+const { P, cfg, redis, sha, readBody, adminFromToken, blobToken, mediaDir, MEDIA_URL, rmMedia } = require('./_lib');
 
 const CHUNK = 700 * 1024;              // octets par morceau
 const MAX = 15 * 1024 * 1024;          // 15 Mo par audio
@@ -251,7 +251,8 @@ module.exports = async (req, res) => {
     if (a === 'blobset') {
       if (!okItem) return send(400, { error: 'bad_item' });
       const url = String(b.url || '');
-      if (!/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/audios\/[A-Za-z0-9._-]+$/.test(url)) return send(400, { error: 'bad_url' });
+      if (!/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/audios\/[A-Za-z0-9._-]+$/.test(url) && !/^media\/audios\//.test(url)) return send(400, { error: 'bad_url' });
+      if (/^media\//.test(url) && !MEDIA_URL.test(url)) return send(400, { error: 'bad_url' });
       const title = String(b.title || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 120);
       const mime = String(b.mime || 'audio/mpeg');
       const v = { url, title, size: Math.max(0, Math.round(+b.size || 0)), m: MIME.test(mime) ? mime : 'audio/mpeg', t: Date.now() };
@@ -276,11 +277,14 @@ module.exports = async (req, res) => {
     if (a === 'mqset' || a === 'mqdel') {
       const n = Math.round(+b.n);
       if (!(n >= 1 && n <= 200)) return send(400, { error: 'bad_n' });
-      if (a === 'mqdel') { await redis(c, [['HDEL', P + 'mqaudio', String(n)]]); return send(200, { ok: true }); }
+      const [mqo] = await redis(c, [['HGET', P + 'mqaudio', String(n)]]);
+      const mqOld = parse(mqo);
+      if (a === 'mqdel') { await redis(c, [['HDEL', P + 'mqaudio', String(n)]]); if (mqOld) rmMedia(mqOld.url); return send(200, { ok: true }); }
       const url = String(b.url || '');
-      if (!/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/maqama\/[A-Za-z0-9._-]+$/.test(url)) return send(400, { error: 'bad_url' });
+      if (!/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/maqama\/[A-Za-z0-9._-]+$/.test(url) && !(MEDIA_URL.test(url) && /^media\/maqama\//.test(url))) return send(400, { error: 'bad_url' });
       const v = { url, size: Math.max(0, Math.round(+b.size || 0)), t: Date.now() };
       await redis(c, [['HSET', P + 'mqaudio', String(n), JSON.stringify(v)]]);
+      if (mqOld && mqOld.url !== url) rmMedia(mqOld.url);
       return send(200, { ok: true, audio: v });
     }
     if (a === 'begin') {

@@ -18,7 +18,7 @@
 //   POST /api/ecole?a=add     { k: 'cours' | 'lecons' | 'devoirs' | 'ann', item }   ·   POST /api/ecole?a=del { k, id }
 //   POST /api/ecole?a=live    { on }
 const crypto = require('crypto');
-const { P, cfg, redis, sha, readBody } = require('./_lib');
+const { P, cfg, redis, sha, readBody, MEDIA_URL } = require('./_lib');
 
 const SUBJ = [
   { id: 'quran', g: 'coran', icon: '📖', fr: 'Le Saint Coran', ar: 'القرآن الكريم', d: 'Lecture, tajwid et mémorisation' },
@@ -38,7 +38,7 @@ const parse = s => { try { return s ? JSON.parse(s) : null; } catch (e) { return
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
 const cleanML = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, n);
 const nameOf = id => { const at = id.indexOf('@'); return at > -1 ? id.slice(0, at) : id; };
-const isUrl = u => typeof u === 'string' && (/^img\/[A-Za-z0-9._-]{1,80}$/.test(u) || /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\/[^\s"'<>]{1,300}$/.test(u));
+const isUrl = u => typeof u === 'string' && (/^img\/[A-Za-z0-9._-]{1,80}$/.test(u) || MEDIA_URL.test(u) || /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\/[^\s"'<>]{1,300}$/.test(u));
 const isLink = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]{4,400}$/.test(u);
 
 module.exports = async (req, res) => {

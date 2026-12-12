@@ -268,10 +268,10 @@ const server = http.createServer((req, res) => {
     return res.end('');
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.statusCode = 405; return res.end(); }
-  // Audios gardés sur le disque (nom aléatoire, jamais modifié : cache d'un an)
-  if ((m = /^\/media\/audios\/([A-Za-z0-9_-]{16,40}\.(mp3|m4a|aac|ogg|webm|wav|amr|3gp))$/.exec(p))) {
+  // Photos et audios gardés sur le disque (nom aléatoire, jamais modifié : cache d'un an)
+  if ((m = /^\/media\/(audios|guides|maqama)\/([A-Za-z0-9_-]{16,40}\.(mp3|m4a|aac|ogg|webm|wav|amr|3gp|jpg|png|webp))$/.exec(p))) {
     res.setHeader('Access-Control-Allow-Origin', '*');
-    return sendFile(req, res, path.join(MEDIA, 'audios', m[1]), p);
+    return sendFile(req, res, path.join(MEDIA, m[1], m[2]), p);
   }
   const f = publicPath(p);
   if (!f) return notFound(req, res);
