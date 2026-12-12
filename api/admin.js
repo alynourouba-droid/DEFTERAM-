@@ -29,7 +29,7 @@ const P = 'defteram:';
 const { blobToken } = require('./_lib');
 // Empreinte SHA-256 du code secret d'administration (le code lui-même n'est pas dans le code source).
 const PS_CHUNK = 512 * 1024, PS_MAX = 3 * 1024 * 1024;   // PDF des poèmes envoyés : morceaux de 512 Ko, 3 Mo max
-const CLAIM_HASH = '75fb5d14b1fb4fc24d8fc2286c868f3edc5fdff3c6d2a02cd68b7e30bee3c628';
+const CLAIM_HASH = 'bf4e4a9e0a9cfe47fa1c23ca8b6f6e9bf9a5deaa57885a9d13ccd20b9023965b';
 
 function cfg() {
   const e = process.env;
