@@ -3581,7 +3581,7 @@ function account(){
  g.appendChild(f);setTimeout(function(){try{iu.focus({preventScroll:true})}catch(e){}},50)}
 (function(){if(!/^https?:/.test(location.protocol)||!window.fetch)return;
  setTimeout(function(){fetch('api/auth?a=ping',{cache:'no-store'}).then(function(r){if(!r.ok)return;AUTH.on=true;nav(curNav());if(!$('drawer').classList.contains('hide'))drawer(true);
-  if(view==='pg'&&$('pg').dataset.k==='acc')account();if(AUTH.s){pullData().catch(function(){});checkAdmin()}}).catch(function(){})},400)})();
+  if(view==='pg'&&$('pg').dataset.k==='acc')account();if(view==='pg'&&$('pg').dataset.k==='adm')admin();if(AUTH.s){pullData().catch(function(){});checkAdmin()}}).catch(function(){})},400)})();
 
 /* ===== Animations : apparition 3D, inclinaison au survol, parallax ===== */
 (function(){
@@ -3664,7 +3664,7 @@ function apiGd(a,b){var h={'Content-Type':'application/json'};if(AUTH.s&&AUTH.s.
 function apiAdmin(a,o){o=o||{};var h={'Content-Type':'application/json'};if(AUTH.s&&AUTH.s.tk)h.Authorization='Bearer '+AUTH.s.tk;
  return fetch('api/admin?a='+a,{method:o.method||(o.body?'POST':'GET'),headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'}).then(function(r){
   return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){var er=new Error((j&&j.error)||('HTTP '+r.status));er.code=(j&&j.error)||String(r.status);throw er}return j})})}
-function checkAdmin(){if(!AUTH.s||!AUTH.on)return;cMe();checkEditor();apiAuth('me').then(function(j){var wa=AUTH.admin;AUTH.admin=!!(j&&j.admin);if(wa!==AUTH.admin)showStats();var hadP=!!AUTH.profile;AUTH.profile=(j&&j.profile)||null;if(!hadP&&AUTH.profile&&view==='pg'&&$('pg').dataset.k==='acc')account();if(AUTH.admin!==wa)refreshAudBar();if(AUTH.admin)apiAdmin('overview').then(function(o){AUTH.unread=o.unread||0;ADM.psn=o.psn||0}).catch(function(){})}).catch(function(){})}
+function checkAdmin(){if(!AUTH.s||!AUTH.on)return;cMe();checkEditor();apiAuth('me').then(function(j){var wa=AUTH.admin;AUTH.admin=!!(j&&j.admin);if(wa!==AUTH.admin)showStats();var hadP=!!AUTH.profile;AUTH.profile=(j&&j.profile)||null;if(!hadP&&AUTH.profile&&view==='pg'&&$('pg').dataset.k==='acc')account();if(AUTH.admin!==wa){refreshAudBar();if(view==='pg'&&$('pg').dataset.k==='adm')admin()}if(AUTH.admin)apiAdmin('overview').then(function(o){AUTH.unread=o.unread||0;ADM.psn=o.psn||0}).catch(function(){})}).catch(function(){})}
 var ADM={tab:'ov'};
 function admin(){
  page('🛠️ Administration','<div id="adm"></div>');$('pg').dataset.k='adm';
