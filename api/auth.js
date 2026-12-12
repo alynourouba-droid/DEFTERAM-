@@ -66,6 +66,12 @@ module.exports = async (req, res) => {
   const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
   const a = q.a;
   try {
+    if (a === 'ping' && q.db) {   // diagnostic : la base répond-elle ? (aucun secret renvoyé, seulement le nom du serveur)
+      let db = 'ok', host = '';
+      try { host = new URL(c.url).hostname; } catch (e) { host = 'adresse_invalide'; }
+      try { const [p] = await redis(c, [['PING']]); if (p !== 'PONG') db = 'reponse_' + String(p).slice(0, 20); } catch (e) { db = String(e && e.message || e).slice(0, 60); }
+      return send(200, { ok: db === 'ok', db, host });
+    }
     if (a === 'ping') { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600'); return send(200, { ok: true }); }
 
     async function newSession(id) {
