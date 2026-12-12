@@ -817,6 +817,13 @@ function mockSupabase(state){
     ok(/Bibliothèque de Tivaouane/.test(await p.textContent('#groups')) , 'accueil : bibliothèques de Tivaouane');
     await p.goto(BASE+'#/c/babacar'); await p.waitForTimeout(600);
     ok((await p.$$('#list .book')).length===13 && /Ya Qutbu Ya Ghawth/.test(await p.textContent('#list')) && /Sarâ Tayfu Man/.test(await p.textContent('#list')) && await p.isVisible('#cHead img'), 'Serigne Babacar Sy : photo, 12 PDF et Sarâ Tayfu Man');
+    await p.goto(BASE+'#/p/kurusam'); await p.waitForTimeout(500);
+    ok((await p.$$('#kur .kur-c')).length===3, 'Kurusam : Wird, Wazifa et Hadra proposés');
+    await p.click('#kur .kur-c >> nth=1'); await p.waitForTimeout(200); await p.click('.kur-one'); await p.click('.kur-one');
+    for (let k=0;k<30;k++) await p.click('.kur-tap'); await p.waitForTimeout(1000);
+    ok(/ÉTAPE 4/.test(await p.textContent('.kur-l')) && /Fâtihi/.test(await p.textContent('.kur-n')), 'Kurusam : 30 Astaghfirullah puis passage seul à la Salât al-Fâtih');
+    await p.evaluate(()=>{KUR.i=8;KUR.c=0;kurDraw()}); await p.click('.kur-one'); await p.waitForTimeout(300);
+    ok(await p.isVisible('.kur-done') && (await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('defteram_kur'));return Object.values(s.d)[0].waz}))===1, 'Kurusam : fin de la Wazifa enregistrée sur le téléphone');
     await p.goto(BASE+'#/t/spbabacar13'); await p.waitForTimeout(600); ok((await p.$$('#rText .bayt')).length===23 && /Sarâ tayfu man yâ akhî/.test(await p.textContent('#rText')) && !(await p.$('#rText .pm-head')), 'Sarâ Tayfu Man : 23 vers + prononciation, sans bandeau vide');
     await p.goto(BASE+'#/t/spbabacar8'); await p.waitForTimeout(500);
     ok(/DIWAN-MAM-BABACAR/.test(await p.getAttribute('#pdfv a.btn','href')), 'PDF : lien vers SOP NABY France');
