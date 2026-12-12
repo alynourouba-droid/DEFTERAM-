@@ -816,7 +816,8 @@ function mockSupabase(state){
     await p.goto(BASE); await p.waitForTimeout(600);
     ok(/Bibliothèque de Tivaouane/.test(await p.textContent('#groups')) , 'accueil : bibliothèques de Tivaouane');
     await p.goto(BASE+'#/c/babacar'); await p.waitForTimeout(600);
-    ok((await p.$$('#list .book')).length===12 && /Ya Qutbu Ya Ghawth/.test(await p.textContent('#list')) && await p.isVisible('#cHead img'), 'Serigne Babacar Sy : photo et 12 PDF');
+    ok((await p.$$('#list .book')).length===13 && /Ya Qutbu Ya Ghawth/.test(await p.textContent('#list')) && /Sarâ Tayfu Man/.test(await p.textContent('#list')) && await p.isVisible('#cHead img'), 'Serigne Babacar Sy : photo, 12 PDF et Sarâ Tayfu Man');
+    await p.goto(BASE+'#/t/spbabacar13'); await p.waitForTimeout(600); ok((await p.$$('#rText .bayt')).length===23 && /Sarâ tayfu man yâ akhî/.test(await p.textContent('#rText')) && !(await p.$('#rText .pm-head')), 'Sarâ Tayfu Man : 23 vers + prononciation, sans bandeau vide');
     await p.goto(BASE+'#/t/spbabacar8'); await p.waitForTimeout(500);
     ok(/DIWAN-MAM-BABACAR/.test(await p.getAttribute('#pdfv a.btn','href')), 'PDF : lien vers SOP NABY France');
     await p.goto(BASE+'#/t/spbabacar1'); await p.waitForTimeout(600); ok((await p.$$('#rText .bayt')).length===19 && /Yâ qutbu yâ ghawthu/.test(await p.textContent('#rText')), 'Ya Qutbu Ya Ghawth : texte + transcription');
