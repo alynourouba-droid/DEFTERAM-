@@ -12,4 +12,4 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Envoyer le rappel de cette heure
-        run: curl -fsS -m 60 -X POST "https://defteram.vercel.app/api/push?a=remind" || true
+        run: curl -fsS -m 60 -X POST "https://defteram.com/api/push?a=remind" || true

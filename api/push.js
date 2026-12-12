@@ -76,7 +76,7 @@ module.exports = async (req, res) => {
       const subs = (vals || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(r => r && r.h === h);
       if (!subs.length) return send(200, { ok: true, sent: 0 });
       const k = await keys(c);
-      webpush.setVapidDetails('https://defteram.vercel.app', k.publicKey, k.privateKey);
+      webpush.setVapidDetails('https://defteram.com', k.publicKey, k.privateKey);
       let sent = 0; const gone = [];
       for (let i = 0; i < subs.length; i += 50) {
         await Promise.all(subs.slice(i, i + 50).map(s => {
@@ -107,7 +107,7 @@ module.exports = async (req, res) => {
       const snd = [1, 2, 3, 4].includes(b.snd) ? b.snd : 1;
       if (!title) return send(400, { error: 'empty' });
       const k = await keys(c);
-      webpush.setVapidDetails('https://defteram.vercel.app', k.publicKey, k.privateKey);
+      webpush.setVapidDetails('https://defteram.com', k.publicKey, k.privateKey);
       const [vals] = await redis(c, [['HVALS', HK]]);
       const subs = (vals || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
       const payload = JSON.stringify({ title, body, url, image, snd, icon: 'icons/notif-256.png', t: Date.now() });

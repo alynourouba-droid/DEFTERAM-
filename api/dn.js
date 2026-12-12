@@ -67,7 +67,7 @@ async function notifyAdmin(c, n) {
     const k = parse(kv), subs = (vals || []).map(parse).filter(Boolean);
     if (!k || !subs.length) return;
     const webpush = require('web-push');
-    webpush.setVapidDetails('https://defteram.vercel.app', k.publicKey, k.privateKey);
+    webpush.setVapidDetails('https://defteram.com', k.publicKey, k.privateKey);
     const payload = JSON.stringify({ title: rec.title, body: rec.body || '', url: '#/p/admin', icon: 'icons/notif-256.png', t: rec.t });
     await Promise.race([Promise.all(subs.slice(0, 5).map(x => webpush.sendNotification(x, payload, { TTL: 86400 }).catch(() => null))), new Promise(ok => setTimeout(ok, 4000))]);
   } catch (e) { /* la notification reste dans la liste */ }

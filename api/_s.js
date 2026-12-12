@@ -5,7 +5,7 @@
 //   /s/g/<idGuide>   → aperçu de la page d'un guide, puis ouvre #/g/<id>
 // Les robots des réseaux lisent les balises og:* ; une personne est renvoyée tout de suite vers l'application.
 const SHARE = require('./_share.json');
-const BASE = 'https://defteram.vercel.app';
+const BASE = 'https://defteram.com';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const okId = x => /^[A-Za-z0-9_-]{1,40}$/.test(x || '');
 

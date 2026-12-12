@@ -1,10 +1,17 @@
 {
   "name": "defteram",
   "private": true,
-  "description": "DEFTERAM – bibliothèque islamique (site statique + fonctions Vercel)",
+  "description": "DEFTERAM – bibliothèque islamique (site + serveur Node.js : Hostinger ou Vercel)",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@vercel/blob": "2.8.2",
     "web-push": "^3.6.7"
+  },
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

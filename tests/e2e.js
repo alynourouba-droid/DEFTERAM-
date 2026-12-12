@@ -1057,7 +1057,7 @@ function mockSupabase(state){
     const miss=await p.evaluate(ids=>BOOKS.concat(SUR).filter(x=>!ids.includes(x.id)).map(x=>x.id),Object.keys(SH.t));
     ok(miss.length===0, 'api/_share.json à jour (sinon : node tests/mkshare.js)', miss.slice(0,5));
     let r=await fetch(BASE+'s/ss1',{redirect:'manual'}); let h=await r.text();
-    ok(r.status===200 && /og:image" content="https:\/\/defteram\.vercel\.app\/img\/saidou-ba\.jpg"/.test(h) && /og:title" content="Duʿâ’ as-Silsila/.test(h), 'lien /s/ss1 : aperçu avec titre et photo du guide');
+    ok(r.status===200 && /og:image" content="https:\/\/defteram\.com\/img\/saidou-ba\.jpg"/.test(h) && /og:title" content="Duʿâ’ as-Silsila/.test(h), 'lien /s/ss1 : aperçu avec titre et photo du guide');
     r=await fetch(BASE+'s/c/tivaouane',{redirect:'manual'}); h=await r.text(); ok(r.status===200 && /Bibliothèque de Tivaouane · DEFTERAM/.test(h), 'lien d’une liste : aperçu de la bibliothèque');
     r=await fetch(BASE+'s/inconnu',{redirect:'manual'}); ok(r.status===302, 'lien inconnu : renvoi vers l’accueil');
     ok(fs.readdirSync(path.join(ROOT,'api')).filter(f=>/\.js$/.test(f)&&!f.startsWith('_')).length<=12, 'au plus 12 fonctions serveur (limite du forfait Vercel)');
@@ -1068,7 +1068,7 @@ function mockSupabase(state){
     const sz=await p.evaluate(()=>{const i=document.querySelector('.shc-pv img');return [i.naturalWidth,i.naturalHeight]}); ok(sz[0]===1080&&sz[1]===1350, 'image 1080×1350 (WhatsApp, statut, TikTok)', sz);
     await p.evaluate(()=>{window._sh=null;navigator.share=o=>{window._sh=o;return Promise.resolve()}});
     await p.click('.shc button:has-text("lien seulement")'); await p.waitForTimeout(300);
-    ok(await p.evaluate(()=>window._sh&&window._sh.url==='https://defteram.vercel.app/s/ss1'), 'partage du lien court /s/ss1');
+    ok(await p.evaluate(()=>window._sh&&window._sh.url==='https://defteram.com/s/ss1'), 'partage du lien court /s/ss1');
     ok(!(await p.$('#shc')), 'fenêtre de partage fermée après le partage');
     await ctx.close(); }
 
