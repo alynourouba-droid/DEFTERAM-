@@ -303,8 +303,9 @@ function mockSupabase(state){
     await q.evaluate(()=>{ localStorage.setItem('defteram_auth', JSON.stringify({tk:'x'.repeat(43),user:{name:'aly.ba'}})); }); await q.reload(); await q.waitForTimeout(1500);
     ok((await accName(q)).includes('Connexion'), 'session invalide → déconnecté proprement');
     STATS_ON=false; const c3=await b.newContext({serviceWorkers:'block'}); const r=await newPage(c3,{name:'sans-config',allowErr:true,allow404:true}); await r.goto(BASE); await r.waitForTimeout(900);
-    ok(!(await accName(r)).includes('Connexion') && !(await r.$('#nav [data-n=acc]')), 'sans base reliée : pas de Connexion dans le menu');
-    await r.goto(BASE+'#/p/compte'); await r.waitForTimeout(300); ok(/pas encore activée/.test(await r.textContent('#acc')), 'sans base reliée : message clair, pas de faux formulaire');
+    ok((await accName(r)).includes('Connexion') && !(await r.$('#nav [data-n=acc]')), 'sans base reliée : Connexion reste dans le menu (le serveur peut revenir)');
+    await r.goto(BASE+'#/p/compte'); await r.waitForTimeout(300); ok(/Connexion au serveur/.test(await r.textContent('#acc')) && !(await r.$('#aPw')), 'sans base reliée : « Connexion au serveur… », pas de faux formulaire');
+    await r.waitForTimeout(13500); ok(/pas encore activée/.test(await r.textContent('#acc')), 'sans base reliée : après 3 essais, message clair');
     STATS_ON=true; await c1.close(); await c2.close(); await c3.close(); }
 
   console.log('\n7b. Espace administrateur et messages');
@@ -824,6 +825,7 @@ function mockSupabase(state){
     ok(/ÉTAPE 4/.test(await p.textContent('.kur-l')) && /Fâtihi/.test(await p.textContent('.kur-n')), 'Kurusam : 30 Astaghfirullah puis passage seul à la Salât al-Fâtih');
     await p.evaluate(()=>{KUR.i=8;KUR.c=0;kurDraw()}); await p.click('.kur-one'); await p.waitForTimeout(300);
     ok(await p.isVisible('.kur-done') && (await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('defteram_kur'));return Object.values(s.d)[0].waz}))===1, 'Kurusam : fin de la Wazifa enregistrée sur le téléphone');
+    ok(await p.evaluate(()=>TXL.sync===0 && !!TXL.d && BOOKS.filter(b=>b.lz).every(b=>Array.isArray(b.bayts)||Array.isArray(b.lines))), 'textes des poèmes : chargés à part, sans blocage, aucun manquant');
     await p.goto(BASE+'#/t/spbabacar13'); await p.waitForTimeout(600); ok((await p.$$('#rText .bayt')).length===23 && /Sarâ tayfu man yâ akhî/.test(await p.textContent('#rText')) && !(await p.$('#rText .pm-head')), 'Sarâ Tayfu Man : 23 vers + prononciation, sans bandeau vide');
     await p.goto(BASE+'#/t/spbabacar8'); await p.waitForTimeout(500);
     ok(/DIWAN-MAM-BABACAR/.test(await p.getAttribute('#pdfv a.btn','href')), 'PDF : lien vers SOP NABY France');

@@ -13,7 +13,15 @@ for (const u of Object.keys(off)) {
   if (h !== off[u]) changed++;
   out[u] = h;
 }
+// Textes des poèmes chargés à part (txt/poemes.json) : l'empreinte est dans l'adresse utilisée par index.html.
+const IX = path.join(ROOT, 'index.html');
+let ix = fs.readFileSync(IX, 'utf8');
+const ph = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'txt/poemes.json'))).digest('hex').slice(0, 10);
+const pm = /txt\/poemes\.json\?v=([0-9a-f]{10})/.exec(ix);
+if (!pm) throw new Error('adresse txt/poemes.json introuvable dans index.html');
+if (pm[1] !== ph) changed++;
 if (require.main === module) {
+  if (pm[1] !== ph) fs.writeFileSync(IX, ix.replace(pm[0], 'txt/poemes.json?v=' + ph));
   if (changed) {
     s = s.replace(m[0], 'const OFF=' + JSON.stringify(out) + ';');
     fs.writeFileSync(F, s);

@@ -2,7 +2,7 @@
 // - Pages : réseau d'abord (avec délai max), donc les nouveautés du site s'affichent dès l'ouverture.
 //   Sans connexion, la dernière version enregistrée est affichée.
 // - Autres fichiers du site : affichés depuis le cache puis rafraîchis en arrière-plan.
-const V='defteram-v239';
+const V='defteram-v240';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 // Textes des livres : gardés d'une version à l'autre dans un cache à part.
 // Chaque fichier a une empreinte : il n'est téléchargé de nouveau que si son contenu a changé
@@ -18,7 +18,9 @@ function offline(){if(OFFRUN)return Promise.resolve();OFFRUN=true;
   return fetch(u,{cache:'no-cache'}).then(x=>{if(!x||!x.ok)return;return x.blob().then(b=>{const h=new Headers(x.headers);h.set('x-h',OFF[u]);h.set('x-t',String(Date.now()));return c.put(u,new Response(b,{status:200,headers:h}))})})}).catch(()=>{});
  return caches.open(BK).then(c=>Object.keys(OFF).reduce((p,u)=>p.then(()=>one(c,u)),Promise.resolve())).then(()=>{OFFRUN=false},()=>{OFFRUN=false})}
 self.addEventListener('message',e=>{if(e.data==='offline')e.waitUntil(offline())});
-function put(req,res,name){if(res&&res.ok&&res.status===200&&!res.redirected){const c=res.clone();caches.open(name||V).then(h=>h.put(req,c))}return res}
+// Textes des poèmes : une seule version gardée (l'ancienne est effacée quand la nouvelle arrive).
+function put(req,res,name){if(res&&res.ok&&res.status===200&&!res.redirected){const c=res.clone();caches.open(name||V).then(h=>{const u=new URL(typeof req==='string'?req:req.url,location.href);
+  return (u.pathname==='/txt/poemes.json'?h.keys().then(K=>Promise.all(K.filter(k=>{const x=new URL(k.url);return x.pathname===u.pathname&&x.search!==u.search}).map(k=>h.delete(k)))):Promise.resolve()).then(()=>h.put(req,c))})}return res}
 // Fichiers du site (images, icônes, scripts…) : gardés dans le téléphone et vérifiés au plus une fois tous les 3 jours.
 function fresh(m,u){if(OFF['.'+u.pathname])return true;const t=Date.parse(m.headers.get('date')||'');return t>0&&Date.now()-t<3*DAY}
 self.addEventListener('fetch',e=>{
