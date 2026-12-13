@@ -845,6 +845,19 @@ function mockSupabase(state){
       await cp.close();
       const c9=await b.newContext({serviceWorkers:'block'}); await c9.addInitScript(()=>{window.EV_NOW=Date.UTC(2026,11,19,12)}); const p9=await newPage(c9,{name:'pratiques-fin'});
       await p9.goto(BASE); await p9.waitForTimeout(900); ok(!(await p9.isVisible('#prB .prb')), 'Pratiques : le bandeau disparaît tout seul après la date de fin'); await c9.close(); }
+    await p.evaluate(()=>{KUR.k=null;KUR.done=false;kurDraw()}); await p.waitForTimeout(200);
+    ok(await p.isVisible('#kur .kur-mk') && (await p.$$('#kur .kur-mk .kmr')).length===2 && await p.$eval('#kur .kmg',b=>b.disabled), 'Kurusam rattrapage : Wird et Wazifa, rien à rattraper au départ');
+    await p.click('#kur .kmr >> nth=0 >> .kmb >> nth=1'); await p.click('#kur .kmr >> nth=0 >> .kmb >> nth=1');
+    ok((await p.textContent('#kur .kmr >> nth=0 >> .kmv'))==='2' && /2 à rattraper/.test(await p.textContent('#kur .kur-c >> nth=0')), 'rattrapage : la personne note 2 wirds manqués à la main');
+    const dayBefore=await p.evaluate(()=>JSON.stringify(kurGet().d));
+    await p.click('#kur .kmr >> nth=0 >> .kmg'); await p.waitForTimeout(200);
+    ok(/Rattrapage · reste 2/.test(await p.textContent('.kur-mkt')), 'rattrapage : le compteur du wird s’ouvre en mode rattrapage');
+    await p.evaluate(()=>{KUR.i=kurP().steps.length-1;KUR.c=0;kurDraw()}); const lastN=await p.evaluate(()=>kurP().steps[KUR.i][1]);
+    if(lastN===1) await p.click('.kur-one'); else for(let k=0;k<lastN;k++) await p.click('.kur-tap'); await p.waitForTimeout(1100);
+    const ks=await p.evaluate(()=>kurGet());
+    ok(ks.mk.wird===1 && ks.mkd.wird===1 && JSON.stringify(ks.d)===dayBefore && /Rattrapage terminé/.test(await p.textContent('.kur-done')), 'rattrapage terminé : reste 1, rattrapés 1, le jour d’aujourd’hui n’est pas changé', ks);
+    await p.click('.kur-done .k1'); await p.waitForTimeout(200); await p.click('#kur .kmr >> nth=0 >> .kmb >> nth=0');
+    ok((await p.textContent('#kur .kmr >> nth=0 >> .kmv'))==='0' && /Rattrapés : 1/.test(await p.textContent('#kur .kmr >> nth=0')), 'rattrapage : « − » enlève un wird noté par erreur');
     await p.goto(BASE+'#/'); await p.waitForTimeout(400); await p.click('.badb'); await p.waitForTimeout(400);
     ok(/al-badri/.test(p.url()) && (await p.$$('#bad .bad-v')).length===13 && (await p.$$('#bad .bad-v.r')).length===4 && /Jaraama Al badri jàmbaar laa ci diine dji/.test(await p.textContent('#bad')), 'Al Badri : 13 vers recopiés, 4 vers de refrain');
     await p.goto(BASE+'#/t/j5'); await p.waitForTimeout(600);
