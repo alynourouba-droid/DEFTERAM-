@@ -135,6 +135,10 @@
   ],
   "rewrites": [
     {
+      "source": "/s/p/:id",
+      "destination": "/api/guides?a=share&k=p&id=:id"
+    },
+    {
       "source": "/s/c/:id",
       "destination": "/api/guides?a=share&k=c&id=:id"
     },
