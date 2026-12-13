@@ -11,13 +11,14 @@ android {
         applicationId 'com.defteram.app'
         minSdk 24
         targetSdk 36
-        versionCode 3
-        versionName '1.0.2'
+        versionCode 4
+        versionName '1.1.0'
         manifestPlaceholders = [
-            hostName: 'defteram.vercel.app',
-            defaultUrl: 'https://defteram.vercel.app/?src=app',
+            hostName: 'defteram.com',
+            oldHostName: 'defteram.vercel.app',
+            defaultUrl: 'https://defteram.com/?src=app',
             launcherName: 'DEFTERAM',
-            assetStatements: '[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://defteram.vercel.app"}}]'
+            assetStatements: '[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://defteram.com"}}, { "relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://defteram.vercel.app"}}]'
         ]
     }
     signingConfigs {

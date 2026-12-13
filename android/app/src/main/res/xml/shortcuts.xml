@@ -10,6 +10,6 @@
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.defteram.app"
             android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
-            android:data="https://defteram.vercel.app/?src=app#/p/calendrier" />
+            android:data="https://defteram.com/?src=app#/p/calendrier" />
     </shortcut>
 </shortcuts>
