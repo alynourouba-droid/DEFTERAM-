@@ -1973,9 +1973,14 @@ function cnt(id){if(id==='guides')return GUIDES.length;if(id==='audios')return A
 var BKDEF=[{u:'img/dudal-fass.jpg',t:'Dudal Faas Gunaas',a:'دودال فاس غناس'},{u:'img/guides-collage.jpg',t:'Nos guides',a:'مشايخنا'},{u:'img/dental-mosquee.jpg',t:'Jimɗi Dental Gounass',a:'جامع دنتال غناس'},{u:'img/tidiane-medina-2.jpg',t:'Thierno Ahmadou Tidiane Ba',a:'الشيخ أحمد التجاني با'},{u:'img/saidou-ba.jpg',t:'Thierno Mouhamadou Saïdou Ba',a:'الشيخ محمد سعيد با'},{u:'img/malick-sy.jpg',t:'Seydi El Hadji Malick Sy',a:'السيد الحاج مالك سي'}];
 var BKT=null;
 function bkSlides(){var L=GTH&&GTH.ph&&GTH.ph.length?GTH.ph:BKDEF;return L}
-function bookShow(){var box=$('bkShow');if(!box)return;clearInterval(BKT);[].slice.call(box.querySelectorAll('img')).forEach(function(i){i.remove()});var L=bkSlides(),dots=box.querySelector('.bk-dots'),cap=box.querySelector('.bk-cap');dots.innerHTML='';
- var ims=L.map(function(x,i){var im=document.createElement('img');im.src=x.u;im.alt='';im.decoding='async';if(i)im.loading='lazy';box.insertBefore(im,cap);dots.appendChild(document.createElement('i'));return im});var k=-1;
- function go(){if(!document.documentElement.hasAttribute('data-head'))return;var p=k;k=(k+1)%L.length;ims.forEach(function(im,i){im.classList.toggle('on',i===k);if(i===k){im.className='on kb'+(k%3)}});
+function bookShow(){var box=$('bkShow');if(!box)return;var L=bkSlides(),sig=JSON.stringify(L)+'|'+lang;
+ // Même diaporama déjà affiché : on le garde (sinon les photos s'effacent et redeviennent noires à chaque mise à jour de l'accueil)
+ if(box.dataset.sig===sig&&box.querySelector('img')&&BKT)return;box.dataset.sig=sig;
+ clearInterval(BKT);[].slice.call(box.querySelectorAll('img')).forEach(function(i){i.remove()});var dots=box.querySelector('.bk-dots'),cap=box.querySelector('.bk-cap');dots.innerHTML='';
+ var ims=L.map(function(x,i){var im=document.createElement('img');im.src=x.u;im.alt='';im.decoding='async';if(i)im.fetchPriority='low';box.insertBefore(im,cap);dots.appendChild(document.createElement('i'));return im});var k=-1;
+ function go(){if(!document.documentElement.hasAttribute('data-head'))return;var nx=(k+1)%L.length;
+  // la photo suivante n'est pas encore arrivée : on garde l'actuelle au lieu d'afficher une case noire
+  if(k>=0&&!(ims[nx].complete&&ims[nx].naturalWidth))return;var p=k;k=nx;ims.forEach(function(im,i){im.classList.toggle('on',i===k);if(i===k){im.className='on kb'+(k%3)}});
   [].forEach.call(dots.children,function(d,i){d.classList.toggle('on',i===k)});cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in');cap.firstChild.textContent=L[k].t||'';cap.lastChild.textContent=L[k].a||'';}
  go();if(L.length>1)BKT=setInterval(go,5000)}
 function bookHero(){var c=$('bkChips');if(!c)return;bookShow();var pm=all().filter(function(b){return b.lz||b.bayts||b.lines}).length;
@@ -3892,8 +3897,8 @@ function gViews(key,box){var e=gel('p','gvue');e.classList.add('hide');box.appen
  stat(seen?'':'view',key).then(function(j){if(j&&j.item){try{sessionStorage.setItem(k,'1')}catch(x){}e.textContent='👁️ '+fmtN(j.item.views||0)+' '+TG('vues','مشاهدة','njeewaali','xool');e.classList.remove('hide')}})}
 function gAll(){var ids=GUIDES.map(function(x){return x.id});return GBUILT.filter(function(x){return ids.indexOf(x.id)<0}).sort(function(a,b){return a.order-b.order}).concat(GUIDES)}
 function loadGuides(cb){if(!/^https?:/.test(location.protocol)||!window.fetch)return;
- fetch('api/guides',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.guides)return;GUIDES=j.guides;save('defteram_guides',GUIDES);
-  if(cb)cb();else if(view==='home')home();else if(view==='pg'&&$('pg').dataset.k==='gd'){if(GPEND)guidePage(GPEND);else guidesPage()}else if(view==='pg'&&$('pg').dataset.k==='g1'&&GCUR)guidePage(GCUR.id)}).catch(function(){})}
+ fetch('api/guides',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.guides)return;var same=JSON.stringify(j.guides)===JSON.stringify(GUIDES);GUIDES=j.guides;if(!same)save('defteram_guides',GUIDES);
+  if(cb)cb();else if(same)return;else if(view==='home')home();else if(view==='pg'&&$('pg').dataset.k==='gd'){if(GPEND)guidePage(GPEND);else guidesPage()}else if(view==='pg'&&$('pg').dataset.k==='g1'&&GCUR)guidePage(GCUR.id)}).catch(function(){})}
 setTimeout(function(){loadGuides()},700);
 var GCUR=null,GPEND=null;
 function gel(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
@@ -4052,7 +4057,7 @@ var APH=load('defteram_aph')||{},ALIB=load('defteram_alib')||[],AUV={p:'',g:'',t
 var AUP={pul:{ic:'🎙️',fr:'Waajuji Pulaar',ar:'مَوَاعِظُ بِالْبُولَارِيَّة',w:function(){return X5('Thierno','Thierno','شيخا','Ceerno','Ceerno')}},wol:{ic:'🗣️',fr:'Waxtaan Wolof',ar:'مُحَاضَرَاتٌ بِالْوُلُفِيَّة',w:function(){return X5('Serigne','Serigne','شيخا','Seriñ','Sëriñ')}},jim:{ic:'📜',fr:'Jimɗi · Poèmes',ar:'الْقَصَائِدُ الْمُنْشَدَة',w:function(){return X5('auteurs','authors','شعراء','winndiiɓe','bindkat')}}};
 var AUPK=['pul','wol','jim'];
 function alibLoad(){if(!/^https?:/.test(location.protocol)||!window.fetch)return;fetch('api/audio?a=lib',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!Array.isArray(j.lib))return;var ph=j.ph||{};if(JSON.stringify(j.lib)===JSON.stringify(ALIB)&&JSON.stringify(ph)===JSON.stringify(APH))return;ALIB=j.lib;APH=ph;save('defteram_alib',ALIB);save('defteram_aph',APH);
- if(view==='home')auBanner();else if(view==='pg'&&/^au[012]$/.test($('pg').dataset.k)&&!RT.restoring)auRe()}).catch(function(){})}
+ if(view==='home')home();else if(view==='pg'&&/^au[012]$/.test($('pg').dataset.k)&&!RT.restoring)auRe()}).catch(function(){})}
 function auRe(){var k=$('pg').dataset.k;RT.restoring=true;try{if(k==='au2')auGuide(AUV.p,AUV.g);else if(k==='au1')auPart(AUV.p);else audiosPage()}finally{setTimeout(function(){RT.restoring=false},0)}}
 function auSlug(s){return 'n-'+String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)}
 function auG(x){if(x.g){var g=gAll().filter(function(z){return z.id===x.g})[0];if(g)return {k:x.g,name:g.name,ar:g.name_ar||'',img:APH[x.g]||(g.photos&&g.photos[0])||''}}var k=x.g||auSlug(x.gn);return {k:k,name:x.gn||x.g||'DEFTERAM',ar:'',img:APH[k]||''}}
@@ -4370,11 +4375,11 @@ var EVENTS=[{id:'nafar4',img:'img/nafar-affiche.jpg',th:'img/nafar-thumb.jpg',ar
 function evNow(){return window.EV_NOW||Date.now()}
 function evDays(e){var n=new Date(evNow()),a=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()),b=Date.UTC(e.day[0],e.day[1],e.day[2]);return Math.round((b-a)/864e5)}
 function evShow(e){var x=document.createElement('div');x.className='evx';x.setAttribute('role','dialog');x.innerHTML='<img alt="">'+'<button type="button" aria-label="Fermer">×</button>';x.querySelector('img').src=e.img;x.querySelector('img').alt=e.name;x.onclick=function(ev){if(ev.target===x||ev.target.tagName==='BUTTON')x.remove()};document.body.appendChild(x)}
-function evBanner(){var w=$('evB');if(!w)return;w.innerHTML='';var e=EVENTS.filter(function(e){return evNow()<e.end})[0];if(!e)return;
- var d=evDays(e),b=document.createElement('button');b.type='button';b.className='evb';b.id='evb-'+e.id;
+function evBanner(){var w=$('evB');if(!w)return;var e=EVENTS.filter(function(e){return evNow()<e.end})[0];if(!e){w.innerHTML='';w.dataset.sig='';return}
+ var d=evDays(e),sig=e.id+'|'+d+'|'+lang;if(w.dataset.sig===sig&&w.firstChild)return;w.dataset.sig=sig;w.innerHTML='';var b=document.createElement('button');b.type='button';b.className='evb';b.id='evb-'+e.id;
  var j=d>0?'J-'+d:T('Aujourd’hui','Today','اليوم'),dots='';for(var k=0;k<9;k++)dots+='<i style="left:'+(46+k*6)+'%;animation-delay:'+(k*0.6).toFixed(2)+'s"></i>';
  var cal='<svg viewBox="0 0 24 24" fill="none" stroke="#e0b44c" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',pin='<svg viewBox="0 0 24 24" fill="#e0b44c"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
- b.innerHTML='<span class="evbg"></span><span class="evry"></span><span class="evar"></span><span class="evp"><img alt="" width="372" height="420" loading="lazy" decoding="async"></span><span class="evd">'+dots+'</span><span class="evj"></span><span class="evt"><span class="evk">'+T('CONCOURS · 4ᵉ ÉDITION','CONTEST · 4TH EDITION','مسابقة · الطبعة 4')+'</span><span class="evn"><b>ALKHOURAN</b><b>NAFAR</b></span><span class="eva" lang="ar"></span><span class="evr"><span>'+cal+'<em></em></span><span>'+pin+'Dakar Arena</span></span></span><span class="evl"><img src="icons/icon-192.png" alt="" width="16" height="16">DEFTERAM</span>';
+ b.innerHTML='<span class="evbg"></span><span class="evry"></span><span class="evar"></span><span class="evp"><img alt="" width="372" height="420" decoding="async"></span><span class="evd">'+dots+'</span><span class="evj"></span><span class="evt"><span class="evk">'+T('CONCOURS · 4ᵉ ÉDITION','CONTEST · 4TH EDITION','مسابقة · الطبعة 4')+'</span><span class="evn"><b>ALKHOURAN</b><b>NAFAR</b></span><span class="eva" lang="ar"></span><span class="evr"><span>'+cal+'<em></em></span><span>'+pin+'Dakar Arena</span></span></span><span class="evl"><img src="icons/icon-192.png" alt="" width="16" height="16">DEFTERAM</span>';
  b.querySelector('.evp img').src=e.th;var jj=b.querySelector('.evj');jj.textContent=j;if(d<=0)jj.classList.add('now');
  b.querySelector('.eva').textContent=e.ar;var em=b.querySelector('.evr em');em.textContent=T('13 déc. 2026','13 Dec 2026','13 ديسمبر 2026');em.style.fontStyle='normal';
  b.setAttribute('aria-label',e.name+' · '+(e.info[lang]||e.info.fr)+' · '+j);b.onclick=function(){evShow(e)};w.appendChild(b)}
