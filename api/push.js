@@ -9,6 +9,12 @@ const { P, cfg, redis, sha, readBody } = require('./_lib');
 
 const HK = P + 'push:subs';
 const XK = P + 'push:xs';
+const PK = P + 'push:pr';   // rappel des pratiques spirituelles recommandées
+const PMSG = {
+  fr: ['🤲 Pratiques spirituelles', 'N’oublie pas les pratiques recommandées par le Khalif aujourd’hui.'],
+  en: ['🤲 Spiritual practices', 'Don’t forget the practices recommended by the Khalif today.'],
+  ar: ['🤲 أعمال روحية', 'لا تنس الأعمال التي أوصى بها الخليفة اليوم.']
+};
 const XMSG = {
   fr: ['📖 Xam sa diine', 'C’est l’heure d’étudier ta religion. Une leçon aujourd’hui ?'],
   en: ['📖 Know your religion', 'Time to learn about your religion. One lesson today?'],
@@ -62,6 +68,22 @@ module.exports = async (req, res) => {
       await redis(c, [['HSET', XK, sha(s.endpoint), JSON.stringify(rec)]]);
       return send(200, { ok: true });
     }
+    // Pratiques spirituelles : rappel chaque jour à l'heure choisie, jusqu'à la date de fin (e = AAAA-MM-JJ)
+    if (a === 'prrem' && req.method === 'POST') {
+      const b = await readBody(req) || {}, s = b.sub || {}, h = Number(b.h), e = String(b.e || '');
+      if (!s.endpoint || !okUrl(s.endpoint) || !s.keys || typeof s.keys.p256dh !== 'string' || typeof s.keys.auth !== 'string' || s.keys.p256dh.length > 200 || s.keys.auth.length > 100 || !Number.isInteger(h) || h < 0 || h > 23 || !/^20\d\d-\d\d-\d\d$/.test(e)) return send(400, { error: 'bad_sub' });
+      const rk = P + 'rl:push:' + Math.floor(Date.now() / 3600000);
+      const [n] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 7200]]);
+      if (n > 5000) return send(429, { error: 'rate_limit' });
+      const rec = { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, lang: /^(fr|en|ar|ff|wo)$/.test(b.lang || '') ? b.lang : 'fr', h, e, t: Date.now() };
+      await redis(c, [['HSET', PK, sha(s.endpoint), JSON.stringify(rec)]]);
+      return send(200, { ok: true });
+    }
+    if (a === 'prremoff' && req.method === 'POST') {
+      const b = await readBody(req) || {};
+      if (b.endpoint) await redis(c, [['HDEL', PK, sha(String(b.endpoint))]]);
+      return send(200, { ok: true });
+    }
     if (a === 'xsremoff' && req.method === 'POST') {
       const b = await readBody(req) || {};
       if (b.endpoint) await redis(c, [['HDEL', XK, sha(String(b.endpoint))]]);
@@ -72,20 +94,24 @@ module.exports = async (req, res) => {
       const now = new Date(), h = now.getUTCHours(), key = P + 'push:xs:sent:' + now.toISOString().slice(0, 13);
       const [first] = await redis(c, [['SET', key, '1', 'NX', 'EX', 7200]]);
       if (first !== 'OK') return send(200, { ok: true, skip: true });
-      const [vals] = await redis(c, [['HVALS', XK]]);
-      const subs = (vals || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(r => r && r.h === h);
-      if (!subs.length) return send(200, { ok: true, sent: 0 });
+      const [vals, pvals, pv] = await redis(c, [['HVALS', XK], ['HVALS', PK], ['GET', P + 'prs']]);
+      const parse = x => { try { return JSON.parse(x); } catch (e) { return null; } };
+      const subs = (vals || []).map(parse).filter(r => r && r.h === h);
+      const prs = parse(pv), today = now.toISOString().slice(0, 10);
+      const psubs = (pvals || []).map(parse).filter(r => r && r.h === h && (prs ? prs.s <= today && today <= prs.e : today <= r.e));
+      if (!subs.length && !psubs.length) return send(200, { ok: true, sent: 0 });
       const k = await keys(c);
       webpush.setVapidDetails('https://defteram.com', k.publicKey, k.privateKey);
-      let sent = 0; const gone = [];
-      for (let i = 0; i < subs.length; i += 50) {
-        await Promise.all(subs.slice(i, i + 50).map(s => {
-          const m = XMSG[s.lang] || XMSG.fr;
-          const payload = JSON.stringify({ title: m[0], body: m[1], url: '#/p/xam-sa-diine', snd: 1, icon: 'icons/notif-256.png', t: Date.now() });
-          return webpush.sendNotification(s, payload, { TTL: 6 * 3600 }).then(() => { sent++; }, e => { if (e && (e.statusCode === 404 || e.statusCode === 410)) gone.push(sha(s.endpoint)); });
-        }));
-      }
+      let sent = 0; const gone = [], pgone = [];
+      const go = (list, msg, url, out) => list.reduce((pr, _, i) => i % 50 ? pr : pr.then(() => Promise.all(list.slice(i, i + 50).map(s => {
+        const m = msg[s.lang] || msg.fr;
+        const payload = JSON.stringify({ title: m[0], body: m[1], url, snd: 1, icon: 'icons/notif-256.png', t: Date.now() });
+        return webpush.sendNotification(s, payload, { TTL: 6 * 3600 }).then(() => { sent++; }, e => { if (e && (e.statusCode === 404 || e.statusCode === 410)) out.push(sha(s.endpoint)); });
+      }))), Promise.resolve());
+      await go(subs, XMSG, '#/p/xam-sa-diine', gone);
+      await go(psubs, PMSG, '#/p/pratiques', pgone);
       if (gone.length) await redis(c, [['HDEL', XK, ...gone]]);
+      if (pgone.length) await redis(c, [['HDEL', PK, ...pgone]]);
       return send(200, { ok: true, sent, removed: gone.length });
     }
 

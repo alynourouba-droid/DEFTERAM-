@@ -829,6 +829,7 @@ function mockSupabase(state){
       await pp.goto(BASE); await pp.waitForTimeout(900);
       ok(await pp.isVisible('#prB .prb') && /Il reste 6 jours/.test(await pp.textContent('#prB')), 'Pratiques : bandeau « Recommandation du Khalif » sur l’accueil, 6 jours restants');
       await pp.click('#prB .prb'); await pp.waitForTimeout(400);
+      ok(await pp.isVisible('#prx .pr-av') && await pp.isVisible('#prx .xs-rem .xs-sw') && /Pas encore fait aujourd/.test(await pp.evaluate(()=>{prBanner();return document.getElementById('prB').textContent})), 'Pratiques : photo de profil ronde, interrupteur « Me rappeler chaque jour », bandeau « pas encore fait »');
       ok(/pratiques/.test(pp.url()) && (await pp.$$('#prx .pr-it')).length===3 && (await pp.$$('#prx .pr-days i')).length===8 && /Thierno Amadou Tidiane Ba/.test(await pp.textContent('#prx')), 'Pratiques : photo, 3 pratiques, 8 jours du vendredi au vendredi');
       await pp.click('#prx .pr-go >> nth=0'); await pp.waitForTimeout(200);
       ok(await pp.evaluate(()=>document.querySelector('.pr-c .pra').textContent)===(await pp.evaluate(()=>fetch('q/001.json').then(r=>r.json()).then(j=>j.a[0]))), 'compteur : Basmala recopiée du Coran de l’application');
@@ -1085,6 +1086,12 @@ function mockSupabase(state){
     ok(r.error==='bad_sub', 'serveur : heure invalide refusée');
     r=await p.evaluate(()=>fetch('api/push?a=xsremoff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:'https://fcm.googleapis.com/x/abc'})}).then(r=>r.json()));
     ok(r.ok, 'serveur : rappel désactivé');
+    r=await p.evaluate(()=>fetch('api/push?a=prrem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:{endpoint:'https://fcm.googleapis.com/x/pr1',keys:{p256dh:'k',auth:'a'}},h:7,lang:'fr',e:'2026-12-18'})}).then(r=>r.json()));
+    ok(r.ok && Object.keys(REDIS['defteram:push:pr']||{}).length===1, 'serveur : rappel des pratiques enregistré (jusqu’à la date de fin)', r);
+    r=await fetch(BASE+'api/push?a=prrem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:{endpoint:'https://fcm.googleapis.com/x/pr1',keys:{p256dh:'k',auth:'a'}},h:7,e:'demain'})}).then(r=>r.json());
+    ok(r.error==='bad_sub', 'serveur : rappel des pratiques sans date de fin refusé');
+    r=await p.evaluate(()=>fetch('api/push?a=prremoff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:'https://fcm.googleapis.com/x/pr1'})}).then(r=>r.json()));
+    ok(r.ok && Object.keys(REDIS['defteram:push:pr']||{}).length===0, 'serveur : rappel des pratiques désactivé');
     r=await p.evaluate(()=>fetch('api/push?a=remind',{method:'POST'}).then(r=>r.json())); const r2=await p.evaluate(()=>fetch('api/push?a=remind',{method:'POST'}).then(r=>r.json()));
     ok(r.ok && r2.skip===true, 'serveur : rappel horaire envoyé une seule fois par heure', [r,r2]);
     await ctx.close(); }
@@ -1177,15 +1184,18 @@ function mockSupabase(state){
     r=await fetch(BASE+'api/admin?a=prs').then(r=>r.json()); ok(r.prs===null, 'pratiques : rien sur le serveur au départ (la recommandation de base est dans l’application)');
     r=await pv.evaluate(()=>apiAdmin('prs_save',{body:{id:'abc1',s:'2026-12-11',e:'2026-12-18',items:[{k:'a',n:5,t:{fr:'x'}}]}}).then(()=>'ok',e=>e.code)); ok(r==='not_admin', 'pratiques : seul l’administrateur les change');
     await pa.evaluate(()=>{ADM.tab='pr';admin()}); await pa.waitForTimeout(700);
-    ok((await pa.$$('#adm .pradm .pri')).length===3, 'administration : les 3 pratiques à modifier');
-    await pa.setInputFiles('#adm .pri >> nth=0 >> input[type=file]',{name:'bismi.wav',mimeType:'audio/wav',buffer:buf}); await pa.waitForTimeout(1500);
-    ok(/Audio ajouté/.test(await pa.textContent('#adm .pri >> nth=0')) && REDIS['defteram:audios'] && REDIS['defteram:audios']['prtatb1b'], 'administration : audio ajouté à la pratique');
+    ok((await pa.$$('#adm .pradm .pri')).length===4, 'administration : audio de l’annonce et les 3 pratiques à modifier');
+    await pa.setInputFiles('#adm .pri >> nth=0 >> input[type=file]',{name:'annonce.wav',mimeType:'audio/wav',buffer:buf}); await pa.waitForTimeout(1500);
+    ok(REDIS['defteram:audios'] && REDIS['defteram:audios']['prtatb1ann'], 'administration : audio de l’annonce ajouté');
+    await pa.setInputFiles('#adm .pri >> nth=1 >> input[type=file]',{name:'bismi.wav',mimeType:'audio/wav',buffer:buf}); await pa.waitForTimeout(1500);
+    ok(/Audio ajouté/.test(await pa.textContent('#adm .pri >> nth=1')) && REDIS['defteram:audios'] && REDIS['defteram:audios']['prtatb1b'], 'administration : audio ajouté à la pratique');
     await pa.fill('#adm .pradm input[type=date] >> nth=1','2026-12-19'); await pa.click('#adm .pradm .btn.fill'); await pa.waitForTimeout(900);
     const pr=JSON.parse(REDIS['defteram:prs']||'null'); ok(pr && pr.e==='2026-12-19' && pr.items.length===3 && pr.items[0].n===141 && /^بِسْمِ/.test(pr.items[0].arx) && pr.it.ar, 'pratiques publiées : nouvelle date de fin, textes et traductions gardés', pr);
     r=await pa.evaluate(()=>apiAdmin('prs_save',{body:{id:'abc1',s:'2026-12-18',e:'2026-12-11',items:[{k:'a',n:5,t:{fr:'x'}}]}}).then(()=>'ok',e=>e.code)); ok(r==='bad_dates', 'pratiques : date de fin avant le début refusée');
     await pv.evaluate(()=>{window.EV_NOW=Date.UTC(2026,11,13,12);return new Promise(r=>loadAud(r))}); await pv.evaluate(()=>{prLoad()}); await pv.waitForTimeout(800); await pv.evaluate(()=>prPage()); await pv.waitForTimeout(300);
     ok((await pv.$$('#prx .pr-days i')).length===9 && await pv.isVisible('#prx .pr-it >> nth=0 >> .vapb'), 'visiteur : nouvelle date et audio à écouter sous la pratique');
-    delete REDIS['defteram:prs']; delete REDIS['defteram:audios']['prtatb1b'];
+    ok(await pv.isVisible('#pg .bar .pr-ann .vapb'), 'visiteur : audio de l’annonce en haut, à côté de « Retour »');
+    delete REDIS['defteram:prs']; delete REDIS['defteram:audios']['prtatb1b']; delete REDIS['defteram:audios']['prtatb1ann'];
     REDIS['defteram:admin']=old; await ca.close(); await cv.close(); }
 
   console.log('\n12a5. « Ajoute un poème » : envoi public, vu seulement par l’administrateur');
