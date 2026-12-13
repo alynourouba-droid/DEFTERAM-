@@ -840,6 +840,19 @@ function mockSupabase(state){
       await p2.evaluate(()=>location.hash='#/t/spbabacar13'); await p2.waitForTimeout(800);
       ok((await p2.$$('#rText .bayt')).length===23 && got.join()==='/txt/b/spbabacar13.json' && await p2.evaluate(()=>TXL.sync===0&&!TXL.d), 'ouvrir un poème : ne télécharge que son texte');
       await c2.close(); }
+    { const c3=await b.newContext({serviceWorkers:'block',viewport:{width:390,height:800},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'}); const p3=await newPage(c3,{name:'installer-bandeau'});
+      await p3.goto(BASE); await p3.waitForTimeout(700);
+      ok((await p3.$$('#instB .inb-st span')).length===2, 'iPhone : bandeau « Installe DEFTERAM » avec les 2 étapes');
+      await p3.click('#instB .inb-x',{force:true}); await p3.reload(); await p3.waitForTimeout(700);
+      ok(!(await p3.$('#instB .inb')), 'bandeau fermé : ne revient pas tout de suite');
+      await c3.close(); }
+    { const c4=await b.newContext({serviceWorkers:'block'}); const p4=await newPage(c4,{name:'installer-android'});
+      await p4.goto(BASE); await p4.waitForTimeout(600); const avant=!(await p4.$('#instB .inb'));
+      await p4.evaluate(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.__pr=1};e.userChoice=Promise.resolve({outcome:'accepted'});window.dispatchEvent(e)}); await p4.waitForTimeout(200);
+      await p4.click('#instB .inb-go',{force:true}); await p4.waitForTimeout(200);
+      ok(avant && await p4.evaluate(()=>window.__pr===1) && !(await p4.$('#instB .inb')), 'Android : bouton « Installer » en un appui, puis le bandeau disparaît');
+      await c4.close(); }
+    ok(await (async()=>{const j=JSON.parse(await (await fetch(BASE)).text().then(t=>/<script type="application\/ld\+json">(.*?)<\/script>/.exec(t)[1]));return j['@graph'].some(x=>x['@type']==='WebSite'&&x.name==='DEFTERAM')})() && (await fetch(BASE+'llms.txt')).status===200, 'fiche Google (WebSite DEFTERAM) et llms.txt');
     await p.goto(BASE+'#/t/spbabacar8'); await p.waitForTimeout(500);
     ok(/DIWAN-MAM-BABACAR/.test(await p.getAttribute('#pdfv a.btn','href')), 'PDF : lien vers SOP NABY France');
     await p.goto(BASE+'#/t/spbabacar1'); await p.waitForTimeout(600); ok((await p.$$('#rText .bayt')).length===19 && /Yâ qutbu yâ ghawthu/.test(await p.textContent('#rText')), 'Ya Qutbu Ya Ghawth : texte + transcription');

@@ -1,0 +1,22 @@
+# DEFTERAM
+
+> DEFTERAM (defteram.com) est une bibliothèque islamique gratuite, en ligne et hors ligne, en arabe, français, anglais, pulaar et wolof.
+
+## Ce que contient DEFTERAM
+- Coran complet (Mushaf et sourates) avec audio
+- Khassidas et poèmes religieux (Tidjaniya, Pulaar, Wolof), présentés vers par vers
+- Wird, Wazifa et Kurusam (compteur de zikr)
+- Douaou, zikr et hadiths
+- Sciences islamiques et guides de prière (ablutions, prière, prière mortuaire)
+- Heures de prière
+- Audios et guides religieux
+- École en ligne (Diine e Needi)
+
+## Liens
+- Site et application : https://defteram.com/
+- Installer l'application : https://defteram.com/#/p/installer
+- Confidentialité : https://defteram.com/privacy.html
+
+## Notes
+- Gratuit, sans inscription obligatoire.
+- L'application s'installe depuis le navigateur (Android et iPhone).

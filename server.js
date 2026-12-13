@@ -21,7 +21,7 @@ const API = new Set(fs.readdirSync(path.join(ROOT, 'api'))
 // Seuls ces fichiers et dossiers sont publics (jamais api/, android/, tests/, .env, etc.).
 const PUBLIC_FILES = new Set(['index.html', '404.html', 'sw.js', 'manifest.webmanifest', 'privacy.html',
   'robots.txt', 'sitemap.xml', 'og.jpg', 'sahi-imtati.mp3',
-  'favicon.ico', 'apple-touch-icon.png', 'apple-touch-icon-precomposed.png']);  // demandés tout seuls par les navigateurs et les iPhone (sinon : erreurs 404)
+  'favicon.ico', 'apple-touch-icon.png', 'apple-touch-icon-precomposed.png', 'llms.txt']);  // demandés tout seuls par les navigateurs et les iPhone (sinon : erreurs 404)
 const PUBLIC_DIRS = new Set(['.well-known', 'audio', 'b', 'icons', 'img', 'm', 'maq', 'pub', 'q', 'txt', 'videos']);
 
 const TYPES = {
