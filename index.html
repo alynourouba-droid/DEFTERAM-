@@ -1498,7 +1498,7 @@ body.aum .wrap{padding-bottom:200px}
 <div class="top"><button class="ib" id="mBtn" aria-label="Menu" aria-haspopup="dialog" aria-controls="drawer">☰</button><span id="logoS"></span><b>DEFTERAM</b></div>
 
 <div id="home">
-<div id="instB"></div><div id="vaB"></div><div id="auB"></div>
+<div id="instB"></div><div id="prB"></div><div id="vaB"></div><div id="auB"></div>
 <section id="bookH" class="bkh" aria-label="DEFTERAM">
 <div class="bk-top"><span class="bk-dust" aria-hidden="true"><i style="--x:12%;--d:0s"></i><i style="--x:30%;--d:1.2s"></i><i style="--x:55%;--d:.6s"></i><i style="--x:72%;--d:2s"></i><i style="--x:88%;--d:1.5s"></i></span>
 <div class="bk-show" id="bkShow" aria-label="Photos"><div class="bk-cap"><b></b><small></small></div><div class="bk-dots"></div></div>
@@ -2031,7 +2031,7 @@ function bookHero(){var c=$('bkChips');if(!c)return;bookShow();var pm=all().filt
  var t=$('bkTel');t.href='tel:'+CFG.phone.replace(/\s/g,'');t.lastChild.textContent=CFG.phone}
 /* Contenu de l'accueil modifié par l'administrateur (sans toucher au code) */
 var SITE={};try{SITE=JSON.parse(localStorage.getItem('defteram_site')||'{}')||{}}catch(e){SITE={}}
-var SITEF=[['inst','#instB','📲 Bandeau « Installe DEFTERAM »'],['hero','#bookH','📖 Grand livre en haut de l’accueil'],['ev','#evB','🎉 Annonce d’événement (NAFAR…)'],['kur','#kurB','📿 Kurusam · Sama kuruss (Wird, Wazifa)'],['bad','#badB','🎖️ Al Badri (poème de remerciement)'],['quick','#quick','⚡ Boutons rapides (Favoris, Coran, Zikr…)'],['pt','#ptime','🕌 Heures de prière'],['school','#school','🏫 Carte de l’école en ligne'],['wa','#waC','💬 Chaîne WhatsApp'],['push','#pushB','🔔 Bandeau des notifications'],['live','#liveB','🔴 Bandeau du Live'],['libs','.lbns','📚 Bannières des bibliothèques'],['srh','.srh','🕋 Sciences islamiques (accueil)']];
+var SITEF=[['inst','#instB','📲 Bandeau « Installe DEFTERAM »'],['hero','#bookH','📖 Grand livre en haut de l’accueil'],['ev','#evB','🎉 Annonce d’événement (NAFAR…)'],['pr','#prB','🤲 Pratiques spirituelles (recommandation du Khalif)'],['kur','#kurB','📿 Kurusam · Sama kuruss (Wird, Wazifa)'],['bad','#badB','🎖️ Al Badri (poème de remerciement)'],['quick','#quick','⚡ Boutons rapides (Favoris, Coran, Zikr…)'],['pt','#ptime','🕌 Heures de prière'],['school','#school','🏫 Carte de l’école en ligne'],['wa','#waC','💬 Chaîne WhatsApp'],['push','#pushB','🔔 Bandeau des notifications'],['live','#liveB','🔴 Bandeau du Live'],['libs','.lbns','📚 Bannières des bibliothèques'],['srh','.srh','🕋 Sciences islamiques (accueil)']];
 function T2(x){var o=TRO[lang];return (o&&o[x])||x}
 function esc2(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function siteCss(){var e=$('siteCss');if(!e){e=document.createElement('style');e.id='siteCss';document.head.appendChild(e)}var f=SITE.f||{};e.textContent=SITEF.filter(function(x){return f[x[0]]===false}).map(function(x){return x[1]+'{display:none!important}'}).join('')}
@@ -2060,7 +2060,7 @@ function home(){
  var lr=lastRead();qi.push(lr?['📍',T('Reprendre','Resume','متابعة'),lr]:['🧼',T('Apprendre','Learn','تعلّم'),function(){openCat('pratique')}]);
  qi.forEach(function(x){
   var b=document.createElement('button');b.className='qk';b.innerHTML='<i>'+x[0]+'</i>'+x[1];b.onclick=x[2];q.appendChild(b)});
- instBanner();bookHero();evBanner();kurBanner();badBanner();vaBanner();vaLoad();auBanner();showStats();schoolCard();ptRender();waCard();pushBanner();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
+ instBanner();bookHero();evBanner();prBanner();if(!PRC.ld){PRC.ld=1;prLoad()}kurBanner();badBanner();vaBanner();vaLoad();auBanner();showStats();schoolCard();ptRender();waCard();pushBanner();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
  sarihaSec(g);libBanners(g);siteCss();siteRub(g);
  G.forEach(function(grp){if(grp.hide)return;var go=(SITE.g||{})[grp.i[0][0]]||{};if(go.h)return;
   var h=document.createElement('h2');h.className='gh';h.textContent=go.t?T2(go.t):L(grp.t);g.appendChild(h);
@@ -2946,7 +2946,7 @@ $('save').onclick=function(){
  if(!ti||!body.length){toast(t('need'));return}
  custom.push({id:'c'+Date.now(),cat:$('fCat').value,lang:$('fLang').value,title:ti,au:$('fAu').value.trim(),lines:body});
  save(KEY,custom);$('fTitle').value='';$('fAu').value='';$('fBody').value='';openCat($('fCat').value)};
-function render(){nav(view==='home'?'home':'');if(view==='pg'&&/^kur/.test($('pg').dataset.k)&&$('kur'))return kurDraw();if(view==='home')home();else if(view==='cat'){if(cat==='search'){home();show('home')}else openCat(cat)}else if(view==='reader')openBook(cur);else if(view==='mushaf')openMushaf(mp);else if(view==='zikr')zk();else if(view==='pg'&&$('pg').dataset.k==='w'&&cur&&cur.guide)openGuide(cur);else if(view==='pg'&&$('pg').dataset.k==='l'&&cur&&cur.learn)openLearn(cur);else if(view==='pg'&&$('pg').dataset.k==='yt'&&cur&&cur.yt)openYt(cur);else if(view==='pg'&&$('pg').dataset.k==='pdf'&&cur&&cur.pdf)openPdf(cur);else if(view==='pg'&&$('pg').dataset.k==='su'&&QR.n){RT.restoring=true;openSurah(QR.n);setTimeout(function(){RT.restoring=false},0)}else if(view==='pg'&&$('pg').dataset.k==='g1'&&GCUR){RT.restoring=true;guidePage(GCUR.id);setTimeout(function(){RT.restoring=false},0)}else if(view==='pg'){if($('pg').dataset.k==='hd'){hdPage();return}if(/^au[012]$/.test($('pg').dataset.k)){auRe();return}if(/^xs/.test($('pg').dataset.k)){var K=$('pg').dataset.k;RT.restoring=true;if(K==='xs2'&&XSS.p&&XSS.l)xsLesson(XSS.p.id,XSS.l.id);else if(K==='xs1'&&XSS.p)xsPart(XSS.p.id);else if(K==='xsq'||K==='xsq2')xsQuizHome();else xsPage();setTimeout(function(){RT.restoring=false},0);return}var F={bad:badPage,gd:guidesPage,ps:psPage,adm:admin,i:installer,b:badges,a:authors,r:rate,s:support,t:settings,x:about,acc:account}[$('pg').dataset.k];if(F){RT.restoring=true;F();setTimeout(function(){RT.restoring=false},0)}}}
+function render(){nav(view==='home'?'home':'');if(view==='pg'&&/^kur/.test($('pg').dataset.k)&&$('kur'))return kurDraw();if(view==='pg'&&/^pr/.test($('pg').dataset.k)&&$('prx'))return prDraw();if(view==='home')home();else if(view==='cat'){if(cat==='search'){home();show('home')}else openCat(cat)}else if(view==='reader')openBook(cur);else if(view==='mushaf')openMushaf(mp);else if(view==='zikr')zk();else if(view==='pg'&&$('pg').dataset.k==='w'&&cur&&cur.guide)openGuide(cur);else if(view==='pg'&&$('pg').dataset.k==='l'&&cur&&cur.learn)openLearn(cur);else if(view==='pg'&&$('pg').dataset.k==='yt'&&cur&&cur.yt)openYt(cur);else if(view==='pg'&&$('pg').dataset.k==='pdf'&&cur&&cur.pdf)openPdf(cur);else if(view==='pg'&&$('pg').dataset.k==='su'&&QR.n){RT.restoring=true;openSurah(QR.n);setTimeout(function(){RT.restoring=false},0)}else if(view==='pg'&&$('pg').dataset.k==='g1'&&GCUR){RT.restoring=true;guidePage(GCUR.id);setTimeout(function(){RT.restoring=false},0)}else if(view==='pg'){if($('pg').dataset.k==='hd'){hdPage();return}if(/^au[012]$/.test($('pg').dataset.k)){auRe();return}if(/^xs/.test($('pg').dataset.k)){var K=$('pg').dataset.k;RT.restoring=true;if(K==='xs2'&&XSS.p&&XSS.l)xsLesson(XSS.p.id,XSS.l.id);else if(K==='xs1'&&XSS.p)xsPart(XSS.p.id);else if(K==='xsq'||K==='xsq2')xsQuizHome();else xsPage();setTimeout(function(){RT.restoring=false},0);return}var F={bad:badPage,gd:guidesPage,ps:psPage,adm:admin,i:installer,b:badges,a:authors,r:rate,s:support,t:settings,x:about,acc:account}[$('pg').dataset.k];if(F){RT.restoring=true;F();setTimeout(function(){RT.restoring=false},0)}}}
 
 function surOf(p){var r=SUR[0];SUR.forEach(function(s){if(s.page<=p)r=s});return r}
 function openMushaf(p){mp=Math.max(1,Math.min(604,Math.round(p)||1));
@@ -3428,7 +3428,7 @@ function routeNow(){
  if(view==='pg'&&$('pg').dataset.k==='xs1'&&XSS.p)return '#/p/xam-sa-diine/'+XSS.p.id;
  if(view==='pg'&&$('pg').dataset.k==='xs2'&&XSS.p&&XSS.l)return '#/p/xam-sa-diine/'+XSS.p.id+'/'+XSS.l.id;
  if(view==='pg'&&/^au[012]$/.test($('pg').dataset.k)){var ak=$('pg').dataset.k;return '#/p/audios'+(ak==='au0'?'':'/'+AUV.p+(ak==='au2'?'/'+encodeURIComponent(AUV.g):''))}
- if(view==='pg'){var k=$('pg').dataset.k;if((k==='w'||k==='l'||k==='pdf'||k==='yt')&&cur)return '#/t/'+cur.id;var P={gd:'guides',adm:'admin',i:'installer',b:'badges',a:'auteurs',r:'note',s:'soutien',t:'parametres',x:'apropos',acc:'compte',co:'cours',al:'arabe',dn:'diine',ps:'ajoute-un-poeme',ens:'enseignant',dirn:'direction',kur:'kurusam',kur1:'kurusam',bad:'al-badri'};if(k==='tp'&&CRS.curT)return '#/p/ecole/'+encodeURIComponent(CRS.curT);if(k==='ch'&&CRS.chat&&CRS.chat.room.indexOf('c:')===0&&!CRS.chat.other)return '#/p/ecole/'+encodeURIComponent(CRS.chat.room.slice(2));if(k==='cand')return '#/p/devenir-enseignant';if(k==='su'&&QR.n)return '#/q/'+QR.n;if(P[k])return '#/p/'+P[k]}
+ if(view==='pg'){var k=$('pg').dataset.k;if((k==='w'||k==='l'||k==='pdf'||k==='yt')&&cur)return '#/t/'+cur.id;var P={gd:'guides',adm:'admin',i:'installer',b:'badges',a:'auteurs',r:'note',s:'soutien',t:'parametres',x:'apropos',acc:'compte',co:'cours',al:'arabe',dn:'diine',ps:'ajoute-un-poeme',ens:'enseignant',dirn:'direction',kur:'kurusam',kur1:'kurusam',pr:'pratiques',pr1:'pratiques',bad:'al-badri'};if(k==='tp'&&CRS.curT)return '#/p/ecole/'+encodeURIComponent(CRS.curT);if(k==='ch'&&CRS.chat&&CRS.chat.room.indexOf('c:')===0&&!CRS.chat.other)return '#/p/ecole/'+encodeURIComponent(CRS.chat.room.slice(2));if(k==='cand')return '#/p/devenir-enseignant';if(k==='su'&&QR.n)return '#/q/'+QR.n;if(P[k])return '#/p/'+P[k]}
  return '#/'}
 function setRoute(h,rep){if(RT.restoring)return;var now=location.hash||'#/';if(now===h)return;
  var d=(history.state&&history.state.d)||0,u=h==='#/'?location.pathname+location.search:h;
@@ -3452,7 +3452,7 @@ function goRoute(h){
  if(a==='p'&&/^arabe\/./.test(x))return alOpen(x.slice(6));
  if(a==='p'&&/^audios(\/|$)/.test(x)){var ap=x.split('/');if(ap[2])return auGuide(ap[1],ap[2]);if(ap[1])return auPart(ap[1]);return audiosPage()}
  if(a==='p'&&x==='calendrier')return hdPage();if(a==='p'&&/^xam-sa-diine(\/|$)/.test(x)){var xp=x.split('/');if(xp[1]==='quiz')return xsQuizHome();if(xp[2])return xsLesson(xp[1],xp[2]);if(xp[1])return xsPart(xp[1]);return xsPage()}
- if(a==='p'){var F={live:livePage,arabe:arabPage,diine:dnPage,'ajoute-un-poeme':psPage,cours:coursesPage,ecole:coursesPage,enseignant:coursesPage,direction:coursesPage,'devenir-enseignant':coursesPage,kurusam:kurPage,'al-badri':badPage,guides:guidesPage,admin:admin,installer:installer,badges:badges,auteurs:authors,note:rate,soutien:support,parametres:settings,apropos:about,compte:account}[x];if(F)return F()}
+ if(a==='p'){var F={live:livePage,arabe:arabPage,diine:dnPage,'ajoute-un-poeme':psPage,cours:coursesPage,ecole:coursesPage,enseignant:coursesPage,direction:coursesPage,'devenir-enseignant':coursesPage,kurusam:kurPage,pratiques:prPage,'al-badri':badPage,guides:guidesPage,admin:admin,installer:installer,badges:badges,auteurs:authors,note:rate,soutien:support,parametres:settings,apropos:about,compte:account}[x];if(F)return F()}
  home();show('home')}
 window.addEventListener('popstate',function(){RT.restoring=true;try{goRoute(location.hash)}finally{setTimeout(function(){RT.restoring=false},0)}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('drawer').classList.contains('hide')){drawer(false);$('mBtn').focus()}else if(!$('sheet').classList.contains('hide'))$('sheet').classList.add('hide')}});
@@ -3893,7 +3893,7 @@ function admin(){
   var go=el('button','btn fill wide','Valider');go.onclick=function(){go.disabled=true;er.textContent='';apiAdmin('claim',{body:{code:inp.value}}).then(function(){AUTH.admin=true;toast('Tu es administrateur ✓');admin()},function(e){go.disabled=false;er.textContent=err(e).textContent})};cc.appendChild(go);
   g.appendChild(cc);return}
  var tb=el('div','tabs2');tb.style.flexWrap='wrap';
- [['ov','📊 Résumé'],['tx','👁️ Vues'],['us','👥 Comptes'],['ms','✉️ Messages'+(AUTH.unread?' ('+AUTH.unread+')':'')],['ps','📥 Poèmes reçus'+(ADM.psn?' ('+ADM.psn+')':'')],['gd','🧭 Guides'],['co','🏫 École'],['ed','✍️ Correcteurs'],['hs','📜 Histoires'],['th','🎨 Couleurs'],['nt','🔔 Notifications'],['dn','📜 Diine e Needi'],['tr','🌐 Langues et traductions'],['ct','🧩 Contenu de l’accueil'],['va','🎙️ Annonce vocale'],['ad','🎧 Audios'],['ar','🗣️ Arabe : voix et pulaar'],['ai','✨ Atelier IA']].forEach(function(x){var b=el('button',x[0]===ADM.tab?'on':'',x[1]);b.onclick=function(){ADM.tab=x[0];admin()};tb.appendChild(b)});
+ [['ov','📊 Résumé'],['tx','👁️ Vues'],['us','👥 Comptes'],['ms','✉️ Messages'+(AUTH.unread?' ('+AUTH.unread+')':'')],['ps','📥 Poèmes reçus'+(ADM.psn?' ('+ADM.psn+')':'')],['gd','🧭 Guides'],['co','🏫 École'],['ed','✍️ Correcteurs'],['hs','📜 Histoires'],['th','🎨 Couleurs'],['nt','🔔 Notifications'],['dn','📜 Diine e Needi'],['tr','🌐 Langues et traductions'],['ct','🧩 Contenu de l’accueil'],['va','🎙️ Annonce vocale'],['pr','🤲 Pratiques'],['ad','🎧 Audios'],['ar','🗣️ Arabe : voix et pulaar'],['ai','✨ Atelier IA']].forEach(function(x){var b=el('button',x[0]===ADM.tab?'on':'',x[1]);b.onclick=function(){ADM.tab=x[0];admin()};tb.appendChild(b)});
  g.appendChild(tb);var box=el('div');box.appendChild(el('p','note','Chargement…'));g.appendChild(box);
  function fill(n){box.innerHTML='';box.appendChild(n)}
  function date(t){try{return new Date(t).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}catch(e){return ''}}
@@ -3906,6 +3906,7 @@ function admin(){
  if(ADM.tab==='tr'){adminTr(box);return}
  if(ADM.tab==='ct'){adminSite(box);return}
  if(ADM.tab==='va'){adminVa(box);return}
+ if(ADM.tab==='pr'){adminPr(box);return}
  if(ADM.tab==='ar'){adminArab(box);return}
  if(ADM.tab==='gd'){adminGuides(box);return}
  if(ADM.tab==='co'){adminEcole(box);return}
@@ -4450,6 +4451,115 @@ function evBanner(){var w=$('evB');if(!w)return;var e=EVENTS.filter(function(e){
  b.querySelector('.eva').textContent=e.ar;var em=b.querySelector('.evr em');em.textContent=T('13 déc. 2026','13 Dec 2026','13 ديسمبر 2026');em.style.fontStyle='normal';
  b.setAttribute('aria-label',e.name+' · '+(e.info[lang]||e.info.fr)+' · '+j);b.onclick=function(){evShow(e)};w.appendChild(b)}
 setInterval(function(){if($('evB')&&$('evB').firstChild)evBanner()},6e5);
+/* ===== Pratiques spirituelles recommandées : bandeau d'accueil, page, compteur (compte gardé sur le téléphone), audios ajoutés par l'administrateur ===== */
+var PR_DEF={id:'tatb1',s:'2026-12-11',e:'2026-12-18',by:'Thierno Amadou Tidiane Ba',img:1,
+ ti:{fr:'Pratiques spirituelles',en:'Spiritual practices',ar:'أعمال روحية'},
+ it:{fr:'Glorifier Allah et demander Sa protection contre les épreuves et les calamités. Demander Son secours et Sa miséricorde pour les musulmans et pour toute l’humanité.',en:'To glorify Allah and ask for His protection from trials and calamities, and to ask for His help and His mercy for the Muslims and for all of humanity.',ar:'تمجيد الله تعالى وطلب حمايته من المحن والمصائب، وطلب عونه ورحمته للمسلمين وللإنسانية جمعاء.'},
+ items:[{k:'b',n:141,ar:'',arx:'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',t:{fr:'Pour tous les fidèles',en:'For all the faithful',ar:'لجميع المؤمنين'},d:{fr:'Réciter 141 fois Bismi-Llâhi-r-Rahmâni-r-Rahîm après chaque duah du Wazifa.',en:'Recite Bismi-Llâhi-r-Rahmâni-r-Rahîm 141 times after each duah of the Wazifa.',ar:'قراءة البسملة 141 مرة بعد كل دعاء من الوظيفة.'}},
+  {k:'q',n:0,ar:'',arx:'',t:{fr:'Pour les maîtres coraniques',en:'For Quran teachers',ar:'لمعلمي القرآن'},d:{fr:'Faire dans leur daara une récitation complète du Saint Coran chaque jour.',en:'Do a complete recitation of the Holy Quran in their daara every day.',ar:'ختم القرآن الكريم كاملا في مدارسهم القرآنية كل يوم.'}},
+  {k:'s',n:41,ar:'السيفية',arx:'',t:{fr:'Pour ceux qui maîtrisent le Sayfiyu',en:'For those who know the Sayfiyu',ar:'لمن يحفظ السيفية'},d:{fr:'Réciter le Sayfiyu 41 fois par jour.',en:'Recite the Sayfiyu 41 times a day.',ar:'قراءة السيفية 41 مرة في اليوم.'}}]};
+var PRS=load('defteram_prs')||PR_DEF,PRC={k:null};
+(function(){var css='#prB:empty{display:none}.prb{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:22px;color:#fff;font:inherit;text-align:start;cursor:pointer;background:linear-gradient(135deg,#1f6b40,#0c3a24);box-shadow:0 0 0 2px #d4b05a,0 10px 22px rgba(12,58,36,.3)}'
++'.prb .pav{flex:none;width:58px;height:58px;border-radius:50%;background:#0c3a24 center 15%/cover;box-shadow:0 0 0 2px #d4b05a}.prb .pav.ic{display:grid;place-items:center;font-size:1.7rem}.prb .px{flex:1;min-width:0}.prb small{display:block;color:#f3d88a;font-weight:800;font-size:.68rem;letter-spacing:.06em}.prb b{display:block;font-size:1.02rem;margin:1px 0}.prb em{font-style:normal;font-size:.78rem;opacity:.92}'
++'.prb .pbar{height:6px;border-radius:6px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}.prb .pbar i{display:block;height:100%;background:#f3d88a;border-radius:6px}.prb .pgo{font-size:1.4rem;color:#f3d88a}'
++'.pr-hd{border-radius:22px;overflow:hidden;background:var(--card,#fffaf0);border:1.5px solid #d9b76a;margin-bottom:10px}.pr-hd img{display:block;width:100%;max-height:300px;object-fit:cover;object-position:50% 20%}.pr-hd .phx{padding:12px 14px}.pr-hd small{color:#a87a1c;font-weight:800;font-size:.72rem;letter-spacing:.05em}.pr-hd h3{margin:2px 0 0;font-family:Merriweather,Georgia,serif;font-size:1.25rem;color:#0f4a2e}.pr-hd .pti{display:inline-block;margin-top:6px;background:#0f4a2e;color:#fff;border-radius:8px;padding:4px 12px;font-weight:800;font-size:.85rem}'
++'.pr-dt{display:flex;gap:6px;margin-top:10px}.pr-dt div{flex:1;border-radius:12px;padding:6px 4px;text-align:center;font-size:.72rem;font-weight:800;background:rgba(15,74,46,.08);color:#0f4a2e}.pr-dt b{display:block;font-size:1.05rem}.pr-dt .r{background:#0f4a2e;color:#fff}'
++'.pr-days{display:flex;gap:4px;margin:0 0 10px}.pr-days i{flex:1;height:28px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.7rem;background:rgba(0,0,0,.08);color:#666}.pr-days i.ok{background:#2f8a4e;color:#fff}.pr-days i.now{background:var(--card,#fff);box-shadow:inset 0 0 0 2px #c49a3a;color:#0f4a2e}'
++'.pr-it{display:flex;gap:12px;align-items:flex-start;background:var(--card,#fffaf0);border:1.5px solid #e3d3a6;border-radius:18px;padding:12px;margin-bottom:9px}.pr-it .pic{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:1.3rem;background:linear-gradient(160deg,#1f6b40,#0c3a24)}.pr-it .pic.ar{font-family:Amiri,serif;font-size:.85rem}'
++'.pr-it .pm{flex:1;min-width:0}.pr-it b{display:block;color:#0f4a2e;font-size:.98rem}.pr-it p{margin:2px 0 0;font-size:.84rem;line-height:1.4}.pr-pg{height:7px;border-radius:6px;background:rgba(0,0,0,.08);margin-top:8px;overflow:hidden}.pr-pg i{display:block;height:100%;background:#c49a3a}.pr-it .pn{font-size:.74rem;font-weight:800;color:#a87a1c;margin-top:4px}'
++'.pr-go{margin-top:8px;border:0;border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:.85rem;color:#062a1f;background:linear-gradient(180deg,#fff3c4,#d9a92e);cursor:pointer}.pr-ck{margin-top:8px;display:inline-flex;align-items:center;gap:8px;border:1.5px solid #2f8a4e;border-radius:99px;padding:7px 14px;font:inherit;font-weight:800;font-size:.85rem;color:#2f8a4e;background:transparent;cursor:pointer}.pr-ck.on{background:#2f8a4e;color:#fff}'
++'.pr-it .vap{margin-top:8px}.pr-tot{background:#fbf4e2;border:1.5px solid #c49a3a;border-radius:16px;padding:10px 14px;font-size:.86rem;line-height:1.6;color:#5a4410;margin-bottom:10px}.pr-tot b{color:#0f4a2e}'
++'.pr-in{background:linear-gradient(160deg,#1f6b40,#0c3a24);color:#fff;border-radius:18px;padding:14px 16px;text-align:center;box-shadow:inset 0 0 0 1.5px #d4b05a}.pr-in small{display:block;color:#f3d88a;font-weight:800;letter-spacing:.06em;margin-bottom:4px}.pr-in p{margin:0;font-style:italic;line-height:1.55;font-size:.9rem}'
++'.pr-c{text-align:center;user-select:none;-webkit-user-select:none}.pr-c .prl{font-size:.74rem;font-weight:800;letter-spacing:.1em;color:#a87a1c}.pr-c .pra{font-family:Amiri,serif;font-size:1.7rem;line-height:1.6;color:#0f4a2e;margin-top:4px}.pr-c .prt{font-size:.85rem;opacity:.8}'
++'.pr-c .kur-ros{margin-top:16px}.pr-st{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}.pr-st div{background:var(--card,#fffaf0);border:1.5px solid #e3d3a6;border-radius:14px;padding:8px 12px;font-size:.75rem;font-weight:800}.pr-st b{display:block;font-size:1.2rem;color:#a87a1c}'
++'.pr-c .kur-ctl{margin-top:14px}.pradm .pri{border:1.5px dashed #d9b76a;border-radius:14px;padding:10px;margin:10px 0}.pradm input,.pradm textarea{width:100%;margin:3px 0}';
+ var e=document.createElement('style');e.textContent=css;document.head.appendChild(e)})();
+function prLoad(){if(!/^https?:/.test(location.protocol)||!window.fetch)return;fetch('api/admin?a=prs',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var n=j.prs||PR_DEF,was=JSON.stringify(PRS);PRS=n;save('defteram_prs',n);if(JSON.stringify(n)!==was){prBanner();if(view==='pg'&&/^pr/.test($('pg').dataset.k)&&$('prx'))prDraw()}}).catch(function(){})}
+function prD(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function prToday(){var n=window.EV_NOW?new Date(window.EV_NOW):new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
+function prOn(){var t=prToday();return PRS&&PRS.items&&prD(PRS.s)<=t&&t<=prD(PRS.e)}
+function prLeft(){return Math.round((prD(PRS.e)-prToday())/864e5)+1}
+function prDays(){var o=[],d=prD(PRS.s),e=prD(PRS.e);while(d<=e&&o.length<40){o.push(new Date(d));d.setDate(d.getDate()+1)}return o}
+function prGet(){var a=load('defteram_pr')||{};return a[PRS.id]||{}}
+function prPut(k,v){var a=load('defteram_pr')||{},r=a[PRS.id]=a[PRS.id]||{},d=kurDay(prToday());r[d]=r[d]||{};r[d][k]=v;save('defteram_pr',a)}
+function prTot(k){var r=prGet(),n=0;Object.keys(r).forEach(function(d){n+=+(r[d][k]||0)});return n}
+function prFmt(d,o){return d.toLocaleDateString(lang==='ar'?'ar':lang==='en'?'en-GB':'fr-FR',o)}
+function prImg(){return PRS.img?'img/pr-khalif.jpg':''}
+function prAud(P){var ov=AUD['pr'+PRS.id+P.k];return ov?(ov.url?ov.url:'api/audio?a=get&id='+encodeURIComponent(ov.id)):''}
+function prBanner(){var w=$('prB');if(!w)return;w.innerHTML='';if(!prOn())return;
+ var all=prDays().length,done=all-prLeft(),b=gel('button','prb');b.type='button';
+ var av=gel('span','pav'+(prImg()?'':' ic'),prImg()?'':'🤲');if(prImg())av.style.backgroundImage='url('+prImg()+')';b.appendChild(av);
+ var x=gel('span','px');x.appendChild(gel('small','',X5('RECOMMANDATION DU KHALIF','RECOMMENDATION OF THE KHALIF','توصية الخليفة')));x.appendChild(gel('b','',L(PRS.ti||PR_DEF.ti)));
+ var l=prLeft();x.appendChild(gel('em','',l>1?X5('Il reste ','','')+(lang==='ar'?'بقي '+adig(l)+' أيام':lang==='en'?l+' days left':l+' jours')+' · '+X5('jusqu’au ','until ','حتى ')+prFmt(prD(PRS.e),{weekday:'long',day:'numeric',month:'short'}):X5('Dernier jour aujourd’hui','Last day today','اليوم هو آخر يوم')));
+ var pb=gel('span','pbar'),pi=document.createElement('i');pi.style.width=Math.round(Math.max(1,done+1)/all*100)+'%';pb.appendChild(pi);x.appendChild(pb);b.appendChild(x);b.appendChild(gel('span','pgo',lang==='ar'?'‹':'›'));
+ b.setAttribute('aria-label',L(PRS.ti||PR_DEF.ti)+' · '+PRS.by);b.onclick=prPage;w.appendChild(b)}
+function prPage(){page('🤲 '+L(PRS.ti||PR_DEF.ti),'<div id="prx"></div>');$('pg').querySelector('h2').style.display='none';$('pg').dataset.k='pr';PRC.k=null;prDraw()}
+function prDraw(){var w=$('prx');if(!w)return;w.innerHTML='';if(PRC.k)return prCount(w);var r=prGet(),td=kurDay(prToday());
+ var h=gel('div','pr-hd');if(prImg()){var im=document.createElement('img');im.src=prImg();im.alt=PRS.by;im.loading='lazy';h.appendChild(im)}
+ var hx=gel('div','phx');hx.appendChild(gel('small','',X5('SUR RECOMMANDATION DU KHALIF','ON THE RECOMMENDATION OF THE KHALIF','بتوصية من الخليفة')));hx.appendChild(gel('h3','',PRS.by));hx.appendChild(gel('span','pti',L(PRS.ti||PR_DEF.ti)));
+ var dt=gel('div','pr-dt'),o={weekday:'short',day:'numeric',month:'short'};[[X5('Début','Start','البداية'),prFmt(prD(PRS.s),o)],[X5('Fin','End','النهاية'),prFmt(prD(PRS.e),o)]].forEach(function(x){var c=gel('div','',x[0]);c.appendChild(gel('b','',x[1]));dt.appendChild(c)});
+ var l=prLeft(),c3=gel('div','r');if(prToday()<prD(PRS.s)){c3.appendChild(document.createTextNode(X5('Commence dans','Starts in','يبدأ بعد')));c3.appendChild(gel('b','',adig(Math.round((prD(PRS.s)-prToday())/864e5))));c3.appendChild(document.createTextNode(X5('jours','days','أيام')))}
+ else if(l>0){c3.appendChild(document.createTextNode(X5('Il reste','Days left','بقي')));c3.appendChild(gel('b','',adig(l)));c3.appendChild(document.createTextNode(X5('jours','days','أيام')))}else{c3.appendChild(document.createTextNode(X5('Terminé','Finished','انتهى')));c3.appendChild(gel('b','','✓'))}
+ dt.appendChild(c3);hx.appendChild(dt);h.appendChild(hx);w.appendChild(h);
+ var ds=gel('div','pr-days');prDays().forEach(function(d){var k=kurDay(d),x=r[k],any=x&&Object.keys(x).some(function(z){return +x[z]>0}),i=gel('i',(any?'ok':'')+(k===td?' now':''),prFmt(d,{weekday:'narrow'}));i.title=prFmt(d,{weekday:'long',day:'numeric',month:'long'});ds.appendChild(i)});w.appendChild(ds);
+ var on=prOn();
+ PRS.items.forEach(function(P){var c=gel('div','pr-it'),ic=gel('span','pic'+(P.ar?' ar':''),P.ar||(P.n?'📿':'📖'));if(P.ar)ic.lang='ar';c.appendChild(ic);var m=gel('div','pm');m.appendChild(gel('b','',L(P.t)));m.appendChild(gel('p','',L(P.d)));
+  var v=+((r[td]||{})[P.k]||0);
+  if(P.n){var pg=gel('div','pr-pg'),pi=document.createElement('i');pi.style.width=Math.min(100,Math.round(v%P.n/P.n*100||(v&&v%P.n===0?100:0)))+'%';pg.appendChild(pi);m.appendChild(pg);
+   m.appendChild(gel('div','pn',X5('Aujourd’hui : ','Today: ','اليوم: ')+adig(v)+(v>=P.n?' · ✓ '+adig(Math.floor(v/P.n))+' × '+adig(P.n):' / '+adig(P.n))));
+   if(on){var g=gel('button','pr-go','📿 '+X5('Compter','Count','عُدّ'));g.type='button';g.onclick=function(){PRC.k=P.k;$('pg').dataset.k='pr1';$('pgB').onclick=function(){PRC.k=null;$('pg').dataset.k='pr';$('pgB').onclick=null;prDraw();window.scrollTo(0,0)};prDraw();window.scrollTo(0,0)};m.appendChild(g)}}
+  else if(on){var ck=gel('button','pr-ck'+(v?' on':''),(v?'✓ ':'○ ')+X5('Fait aujourd’hui','Done today','تمّ اليوم'));ck.type='button';ck.onclick=function(){prPut(P.k,v?0:1);if(navigator.vibrate)navigator.vibrate(20);prDraw()};m.appendChild(ck)}
+  var au=prAud(P);if(au&&typeof vaPlayer==='function')m.appendChild(vaPlayer(au,0,null));
+  c.appendChild(m);w.appendChild(c)});
+ var tt=gel('div','pr-tot');tt.appendChild(gel('b','','📊 '+X5('Mon total depuis le début','My total since the start','مجموعي منذ البداية')));
+ PRS.items.forEach(function(P){var n=prTot(P.k);tt.appendChild(gel('div','','• '+L(P.t)+' : '+(P.n?adig(n)+' '+X5('fois','times','مرة'):adig(n)+' '+X5('jour(s)','day(s)','يوم'))))});
+ tt.appendChild(gel('small','',X5('Ton compte reste seulement sur ton téléphone.','Your count stays only on your phone.','عدّك يبقى في هاتفك فقط.')));w.appendChild(tt);
+ if(PRS.it&&L(PRS.it)){var it=gel('div','pr-in');it.appendChild(gel('small','',X5('INTENTION','INTENTION','النية')));it.appendChild(gel('p','',L(PRS.it)));w.appendChild(it)}}
+function prCount(w){var P=PRS.items.filter(function(x){return x.k===PRC.k})[0];if(!P){PRC.k=null;return prDraw()}var s=kurGet(),N=P.n,td=kurDay(prToday());
+ var box=gel('div','pr-c');w.appendChild(box);box.appendChild(gel('div','prl',L(P.t).toUpperCase()));
+ if(P.arx){var a=gel('div','pra',P.arx);a.lang='ar';a.dir='rtl';box.appendChild(a)}else if(P.ar){var a2=gel('div','pra',P.ar);a2.lang='ar';a2.dir='rtl';box.appendChild(a2)}
+ box.appendChild(gel('div','prt',L(P.d)));
+ var B=Math.min(N,100),ro=gel('div','kur-ros');ro.appendChild(gel('span','km'));var beads=[];
+ for(var i=0;i<B;i++){var an=-Math.PI/2+(i+.5)*2*Math.PI/B,kb=gel('span','kb');kb.style.left=(50+45*Math.cos(an))+'%';kb.style.top=(50+45*Math.sin(an))+'%';if(B<=41)kb.style.width='4.6%';ro.appendChild(kb);beads.push(kb)}
+ var tap=gel('button','kur-tap');tap.type='button';tap.innerHTML='<b></b><small></small><em></em>';ro.appendChild(tap);box.appendChild(ro);
+ var st=gel('div','pr-st');box.appendChild(st);
+ function cnt(){return +((prGet()[td]||{})[P.k]||0)}
+ function paint(){var v=cnt(),inR=v%N,full=Math.floor(v/N),bi=Math.floor(inR*B/N);beads.forEach(function(b,i){b.className='kb'+(i<bi?' on':'')+(i===bi?' cu':'')});
+  tap.querySelector('b').textContent=adig(inR);tap.querySelector('small').textContent='/ '+adig(N);tap.querySelector('em').textContent=X5('Touche ici','Tap here','المس هنا');
+  st.innerHTML='';[[X5('Aujourd’hui','Today','اليوم'),adig(v)],[X5('Fois complètes','Full rounds','دورات كاملة'),adig(full)],[X5('Total','Total','المجموع'),adig(prTot(P.k))]].forEach(function(x){var d=gel('div','',x[0]);d.appendChild(gel('b','',x[1]));st.appendChild(d)})}
+ paint();
+ tap.onclick=function(){var v=cnt()+1;prPut(P.k,v);var end=v%N===0;if(s.vib&&navigator.vibrate)navigator.vibrate(end?[60,80,60]:12);if(s.snd)kurTick(end);paint();if(end){tap.classList.add('fl');setTimeout(function(){tap.classList.remove('fl')},900);toast('✓ '+adig(N)+' · '+L(P.t))}};
+ var ctl=gel('div','kur-ctl'),un=gel('button','','↶ '+X5('Annuler 1','Undo 1','تراجع 1'));un.type='button';un.onclick=function(){var v=cnt();if(v>0){prPut(P.k,v-1);paint()}};ctl.appendChild(un);
+ var vb=gel('button',s.vib?'':'off','📳 '+X5('Vibration','Vibration','اهتزاز'));vb.type='button';vb.onclick=function(){var z=kurGet();z.vib=!z.vib;kurSave(z);s=z;vb.className=z.vib?'':'off'};ctl.appendChild(vb);
+ var au=prAud(P);box.appendChild(ctl);if(au&&typeof vaPlayer==='function'){var pw=gel('div');pw.style.marginTop='12px';pw.appendChild(vaPlayer(au,0,null));box.appendChild(pw)}}
+setInterval(function(){if($('prB')&&view==='home')prBanner()},6e5);
+function adminPr(box){box.innerHTML='';var R=JSON.parse(JSON.stringify(PRS||PR_DEF)),d=gel('div','pradm');box.appendChild(d);
+ function fld(lab,v,max,ta){d0.appendChild(gel('label','fld',lab));var i=gel(ta?'textarea':'input');i.className='in';i.maxLength=max;i.value=v||'';if(ta)i.rows=3;d0.appendChild(i);return i}
+ var d0=d;d.appendChild(gel('p','note','La page « Pratiques » se montre sur l’accueil seulement entre la date de début et la date de fin. Chaque personne compte sur son téléphone. Mets le texte en français ; l’anglais et l’arabe sont pour la traduction (si vide, le français est montré).'));
+ var nw=gel('button','btn wide','➕ Nouvelle recommandation (vide)');nw.type='button';nw.onclick=function(){if(!confirm('Commencer une nouvelle recommandation ? Les comptes des gens repartent à zéro.'))return;PRS={id:'r'+Date.now().toString(36),s:kurDay(new Date()),e:kurDay(new Date(Date.now()+7*864e5)),by:R.by,img:0,ti:{fr:'Pratiques spirituelles'},it:{},items:[{k:'a',n:0,t:{fr:''},d:{fr:''}}]};adminPr(box)};d.appendChild(nw);
+ var by=fld('Nom (ex. Khalif …)',R.by,80);var ti={};['fr','en','ar'].forEach(function(l){ti[l]=fld('Titre ('+l+')',(R.ti||{})[l],80)});
+ var ds=fld('Date de début (AAAA-MM-JJ)',R.s,10),de=fld('Date de fin (AAAA-MM-JJ)',R.e,10);ds.type='date';de.type='date';
+ var ph=gel('label','dn-ck');var pc=gel('input');pc.type='checkbox';pc.checked=!!R.img;ph.appendChild(pc);ph.appendChild(document.createTextNode(' Montrer la photo du Khalif Thierno Amadou Tidiane Ba'));d.appendChild(ph);
+ var it={};['fr','en','ar'].forEach(function(l){it[l]=fld('Intention ('+l+')',(R.it||{})[l],600,1)});
+ d.appendChild(gel('h3','','Les pratiques'));var list=gel('div');d.appendChild(list);var rows=[];
+ function row(P){var c=gel('div','pri');d0=c;var o={P:P};o.t={};o.d={};['fr','en','ar'].forEach(function(l){o.t[l]=fld('Titre ('+l+')',(P.t||{})[l],80)});['fr','en','ar'].forEach(function(l){o.d[l]=fld('Explication ('+l+')',(P.d||{})[l],400,1)});
+  o.n=fld('Nombre à compter (0 = case « fait aujourd’hui »)',String(P.n||0),6);o.n.inputMode='numeric';o.ar=fld('Petit mot arabe sur l’icône (facultatif)',P.ar,40);o.ar.dir='rtl';o.arx=fld('Texte arabe au-dessus du compteur (copié d’une source sûre, facultatif)',P.arx,300,1);o.arx.dir='rtl';
+  var ak='pr'+R.id+P.k,as=gel('p','note',AUD[ak]?'🔊 Audio ajouté ✓':'Pas encore d’audio.');c.appendChild(as);
+  var fi=gel('input');fi.type='file';fi.accept='audio/*';fi.setAttribute('aria-label','Choisir un audio');fi.style.display='none';c.appendChild(fi);var ab=gel('div','bar'),up=gel('button','btn','📁 Ajouter un audio (fichier)'),rc=gel('button','btn','🎙️ Enregistrer'),dl=gel('button','btn','🗑 Audio');[up,rc,dl].forEach(function(b){b.type='button';ab.appendChild(b)});c.appendChild(ab);
+  function send(bl){as.textContent='⏳ Envoi de l’audio…';alUpload(ak,bl).then(function(){as.textContent='🔊 Audio ajouté ✓';toast('Audio ajouté ✓')},function(e){as.textContent='Erreur : '+(e.code||e.message)})}
+  up.onclick=function(){fi.click()};fi.onchange=function(){if(fi.files[0])send(fi.files[0])};
+  var cur=null;rc.onclick=function(){if(cur){cur.rec.stop();return}vaRecord(function(){}).then(function(r){cur=r;rc.textContent='⏹ Arrêter';as.textContent='🔴 Enregistrement…';r.done.then(function(b){cur=null;rc.textContent='🎙️ Enregistrer';if(b&&b.size)send(b)})},function(){toast('Autorise le micro.')})};
+  dl.onclick=function(){if(AUD[ak]&&confirm('Supprimer l’audio de cette pratique ?'))apiAu('del',{item:ak}).then(function(){delete AUD[ak];as.textContent='Pas encore d’audio.'},function(e){toast('Erreur : '+e.code)})};
+  var rm=gel('button','btn danger','✕ Retirer cette pratique');rm.type='button';rm.onclick=function(){rows.splice(rows.indexOf(o),1);c.remove()};c.appendChild(rm);
+  list.appendChild(c);rows.push(o);d0=d}
+ R.items.forEach(row);
+ var add=gel('button','btn wide','➕ Ajouter une pratique');add.type='button';add.onclick=function(){if(rows.length>=6)return toast('6 pratiques au maximum');var k='abcdefghij'.split('').filter(function(x){return !rows.some(function(o){return o.P.k===x})})[0];row({k:k,n:0,t:{},d:{}})};d.appendChild(add);
+ var er=gel('div','err');d.appendChild(er);var go=gel('button','btn fill wide','✅ Enregistrer et publier');go.type='button';d.appendChild(go);
+ function tri(o){var r={};['fr','en','ar'].forEach(function(l){var v=o[l].value.trim();if(v)r[l]=v});return r}
+ go.onclick=function(){er.textContent='';var body={id:R.id,s:ds.value,e:de.value,by:by.value.trim(),ti:tri(ti),it:tri(it),img:pc.checked,items:rows.map(function(o){return {k:o.P.k,n:+o.n.value||0,t:tri(o.t),d:tri(o.d),ar:o.ar.value.trim(),arx:o.arx.value.trim()}})};
+  if(!body.items.length||body.items.some(function(x){return !x.t.fr})){er.textContent='Chaque pratique doit avoir un titre en français.';return}
+  go.disabled=true;apiAdmin('prs_save',{body:body}).then(function(o){PRS=o.prs;save('defteram_prs',PRS);go.disabled=false;toast('Pratiques publiées ✓');adminPr(box)},function(e){go.disabled=false;er.textContent='Erreur : '+({bad_dates:'vérifie les dates (la fin doit être après le début)',no_items:'ajoute au moins une pratique'}[e.code]||e.code||e.message)})};
+ var vw=gel('button','btn wide','👁️ Voir la page');vw.type='button';vw.style.marginTop='8px';vw.onclick=prPage;d.appendChild(vw)}
 function liveBanner(){var h=$('home');if(!h)return;var b=$('liveB');if(!LIVE){if(b)b.remove();return}
  if(!b){b=gel('button','liveb');b.id='liveB';b.type='button';h.insertBefore(b,h.firstChild)}
  b.innerHTML='<i class="ldot"></i><span><b></b><small></small></span><em></em>';b.querySelector('b').textContent=(LIVE.mode==='audio'?'🎙️ ':'🎥 ')+T('EN DIRECT','LIVE','مباشر')+(LIVE.title?' · '+LIVE.title:'');
