@@ -833,6 +833,13 @@ function mockSupabase(state){
     ok((await p.$$('#rText .jintro')).length===2 && (await p.$$('#rText .jv')).length===36 && /Bismil ilaahi/.test(await p.textContent('#rText .jv >> nth=0')), 'Yimre Ceerno : présentation + 36 vers numérotés');
     ok(await p.evaluate(()=>TXL.sync===0 && !!TXL.d && BOOKS.filter(b=>b.lz).every(b=>Array.isArray(b.bayts)||Array.isArray(b.lines))), 'textes des poèmes : chargés à part, sans blocage, aucun manquant');
     await p.goto(BASE+'#/t/spbabacar13'); await p.waitForTimeout(600); ok((await p.$$('#rText .bayt')).length===23 && /Sarâ tayfu man yâ akhî/.test(await p.textContent('#rText')) && !(await p.$('#rText .pm-head')), 'Sarâ Tayfu Man : 23 vers + prononciation, sans bandeau vide');
+    { const c2=await b.newContext({serviceWorkers:'block'}); await c2.addInitScript(()=>{window.requestIdleCallback=()=>0}); const p2=await newPage(c2,{name:'un-poeme'}); const got=[];
+      p2.on('request',r=>{if(/\/txt\//.test(r.url()))got.push(new URL(r.url()).pathname)});
+      await p2.goto(BASE); await p2.waitForTimeout(600); await p2.evaluate(()=>location.hash='#/c/babacar'); await p2.waitForTimeout(400);
+      ok(/23 vers/.test(await p2.textContent('#list')) && got.length===0, 'liste des poèmes : nombre de vers affiché sans télécharger les textes');
+      await p2.evaluate(()=>location.hash='#/t/spbabacar13'); await p2.waitForTimeout(800);
+      ok((await p2.$$('#rText .bayt')).length===23 && got.join()==='/txt/b/spbabacar13.json' && await p2.evaluate(()=>TXL.sync===0&&!TXL.d), 'ouvrir un poème : ne télécharge que son texte');
+      await c2.close(); }
     await p.goto(BASE+'#/t/spbabacar8'); await p.waitForTimeout(500);
     ok(/DIWAN-MAM-BABACAR/.test(await p.getAttribute('#pdfv a.btn','href')), 'PDF : lien vers SOP NABY France');
     await p.goto(BASE+'#/t/spbabacar1'); await p.waitForTimeout(600); ok((await p.$$('#rText .bayt')).length===19 && /Yâ qutbu yâ ghawthu/.test(await p.textContent('#rText')), 'Ya Qutbu Ya Ghawth : texte + transcription');

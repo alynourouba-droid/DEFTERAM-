@@ -1796,11 +1796,18 @@ var BOOKS=[
 /* ===== Textes longs (vers des poèmes) : dans txt/poemes.json, chargés après l'ouverture du site pour qu'il s'ouvre vite.
    Si un texte est demandé avant la fin du chargement, il est lu tout de suite (secours). Après une modification : node tests/poemes-hash.js ===== */
 var TXL={u:'txt/poemes.json?v=04492cc303',d:null,p:null,sync:0};
-function txlApply(d){if(TXL.d)return;TXL.d=d;BOOKS.forEach(function(b){if(b.lz)b.lz.forEach(function(k){var v=d[b.id]?d[b.id][k]:undefined;Object.defineProperty(b,k,{value:v,writable:true,enumerable:true,configurable:true})})})}
+var TXN={"ni1":11,"dwm05":45,"dwm08":63,"dwm09":64,"dwm10":69,"dwm11":18,"dwm12":31,"dwm13":21,"dwm16":18,"dwm18":26,"dwm20":27,"dwm24":21,"dwm25":29,"dwm28":37,"dwm30":39,"dwm31":15,"dwm32":32,"dwm33":52,"dwm34":51,"dwm35":14,"dwm36":23,"dwm37":18,"dwm39":27,"dwm40":13,"dwm41":70,"dwm43":13,"dwm44":41,"spmalick10":128,"spmalick15":65,"spmalick17":27,"spmalick18":16,"spmalick19":16,"spmalick26":51,"spmalick27":9,"spbabacar1":19,"spbabacar2":26,"spbabacar3":20,"spbabacar4":55,"spbabacar5":56,"spbabacar6":21,"spbabacar7":29,"spbabacar13":23,"spbabacar9":14,"spmansour4":20,"spmansour6":21,"spdabakh2":63,"spdabakh3":35,"spdabakh4":18,"spdabakh7":17,"spdabakh8":25,"spdabakh10":19,"spdabakh11":23,"spdabakh13":64,"spdabakh14":9,"spdabakh15":17,"spcheikh1":25,"spcheikh2":64,"spcheikh5":15,"spcheikh6":15,"spmaodo1":11,"spmaodo2":27,"spmaodo3":11,"spmaodo4":28,"spmaodo5":10,"sphady1":12,"spalioune1":35,"spalioune2":73,"spdiop1":10,"spdaaraj1":31,"spabass4":37,"spabass7":14,"spbousiri2":16,"p6":78,"hb1":46,"hb2":34,"hb3":15,"hb4":14,"p7":19,"p8":23,"ch1":17,"p24q":86,"p22q":26,"p21q":15,"p20q":10,"p9":28,"p10":12,"p11":58,"p12":13,"p18":160,"qd01":20,"qd02":11,"qd03":10,"qd04":10,"qd05":31,"qd06":14,"qd07":12,"qd08":24,"qd09":16,"qd10":23,"qd13":53,"qd14":39,"qd15":12,"qd16":39,"qd17":15,"qd18":42,"qd19":76,"qd20":11,"qd25":56,"qd27":21,"qd28":9,"qd29":14,"qd30":71,"qd31":12,"qd32":36,"qd33":40,"qd35":17,"qd36":63,"qd37":31,"qd38":15,"qd39":19,"qd40":29,"qd41":22,"qd42":42,"qd43":70,"qd44":18,"qd45":11,"qd46":32,"qd47":187,"qd49":152,"qd50":172,"qd51":88,"qd52":105,"qd53":76,"qd54":82,"kz1":1056,"rz1":121,"ts1":69,"p13":106,"p14":53,"p15":21,"p16":35,"p17":53,"sd1":90,"mr1":54,"mr2":66,"p5":8,"p4":20,"p3":11,"p2":52,"ah2":46,"p1":43};
+function txlApply(d){if(TXL.d)return;TXL.d=d;BOOKS.forEach(function(b){if(b.lz&&!b._ld)b.lz.forEach(function(k){var v=d[b.id]?d[b.id][k]:undefined;Object.defineProperty(b,k,{value:v,writable:true,enumerable:true,configurable:true})})})}
 function txlSync(){if(TXL.d)return;TXL.sync++;try{var x=new XMLHttpRequest();x.open('GET',TXL.u,false);x.send();if(x.status===200)txlApply(JSON.parse(x.responseText))}catch(e){}}
 function txlLoad(){if(TXL.d)return Promise.resolve();if(!TXL.p)TXL.p=fetch(TXL.u).then(function(r){if(!r.ok)throw new Error('txt');return r.json()}).then(function(d){txlApply(d)}).catch(function(e){TXL.p=null;txlSync()});return TXL.p}
 function txlWait(f){if(TXL.d)return false;var w=$('loadTx');if(!w){w=document.createElement('div');w.id='loadTx';w.setAttribute('role','status');w.style.cssText='position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--hero2);color:var(--gold2);border:1px solid var(--sun);padding:10px 18px;border-radius:999px;font-size:.9rem;white-space:nowrap;z-index:30';w.textContent='⏳ '+T('Chargement des textes…','Loading texts…','جارٍ تحميل النصوص…');document.body.appendChild(w)}
  txlLoad().then(function(){var x=$('loadTx');if(x)x.remove();if(TXL.d)f();else toast(T('Textes indisponibles. Vérifie ta connexion puis réessaie.','Texts unavailable. Check your connection and try again.','النصوص غير متاحة. تحقّق من الاتصال وأعد المحاولة.'))});return true}
+// Un seul poème : télécharge seulement son texte (txt/b/<id>.json), bien plus rapide que tous les textes.
+function txlOne(b,f){if(TXL.d||b._ld||!b.lz)return false;if(EDITS&&EDITS[b.id])return txlWait(f);
+ var tm=setTimeout(function(){tm=0;txlWait(function(){})},400),fin=function(){if(tm)clearTimeout(tm);var x=$('loadTx');if(x&&(TXL.d||b._ld))x.remove()};
+ fetch('txt/b/'+encodeURIComponent(b.id)+'.json?v='+TXL.u.split('v=')[1]).then(function(r){if(!r.ok)throw new Error('txt');return r.json()}).then(function(d){
+  if(!TXL.d&&!b._ld){b._ld=1;b.lz.forEach(function(k){Object.defineProperty(b,k,{value:d[k],writable:true,enumerable:true,configurable:true})})}fin();f()
+ }).catch(function(){fin();txlWait(f)});return true}
 function txlHook(){if(TXL.d||TXL.n===BOOKS.length)return;TXL.n=BOOKS.length;BOOKS.forEach(function(b){if(b.lz&&!b._lh){b._lh=1;b.lz.forEach(function(k){Object.defineProperty(b,k,{get:function(){txlSync();return TXL.d&&TXL.d[b.id]?TXL.d[b.id][k]:undefined},set:function(v){Object.defineProperty(b,k,{value:v,writable:true,enumerable:true,configurable:true})},enumerable:true,configurable:true})})}})}
 txlHook();
 (function(){function go(){(window.requestIdleCallback||setTimeout)(function(){txlLoad()},{timeout:2500})}if(document.readyState==='complete')go();else window.addEventListener('load',go)})();
@@ -2130,7 +2137,7 @@ function tivShelves(set){var l=$('list');l.innerHTML='';var gs=tivGuides(set),A=
   bs.forEach(function(b){var k=document.createElement('div');k.className='rb3';
    var bt=document.createElement('button');bt.type='button';bt.className='rb3-in';bt.setAttribute('aria-label',nm(b));
    var ttl=nm(b).split(' · ')[0],arT=(b.ar&&/[؀-ۿ]/.test(b.ar))?b.ar:(/[؀-ۿ]/.test(ttl)?ttl:'');
-   var kd=b.pdf&&!(b.lz||b.bayts)?'PDF':(b.bayts?b.bayts.length+' '+T('vers','verses','بيتا'):(b.yt?'🎧':T('Texte','Text','نص')));
+   var kd=b.pdf&&!(b.lz||b.bayts)?'PDF':(b.lz&&!TXL.d&&!b._ld?(TXN[b.id]?TXN[b.id]+' '+T('vers','verses','بيتا'):T('Texte','Text','نص')):b.bayts?b.bayts.length+' '+T('vers','verses','بيتا'):(b.yt?'🎧':T('Texte','Text','نص')));
    bt.innerHTML='<span class="rb3-tx"><b></b><span></span></span><em class="rb3-k"></em>'+SRH_ROS;
    var tb=bt.querySelector('.rb3-tx b'),ts=bt.querySelector('.rb3-tx span');tb.textContent=arT||ttl;if(arT){tb.className='ar';tb.lang='ar';tb.dir='rtl'}else tb.dir='ltr';
    ts.textContent=arT&&arT!==ttl?ttl:'';if(ITEMS&&ITEMS.views[b.id])ts.textContent+=(ts.textContent?' · ':'')+'👁️ '+fmtN(ITEMS.views[b.id]);if(!ts.textContent)ts.remove();
@@ -2725,7 +2732,6 @@ function alQ(){var Q=AL.q,L=Q.L,w=$('alW');
   alTaps(w,function(k){if(done)return;if(k!==f[0])alMark(w,k,'#ef476f');fin(k===f[0])});ops.forEach(function(x){op(x,0)})}}
 function openCat(id,items,title){
  if(id==='guides'&&!items){guidesPage();return}
- if(txlWait(function(){openCat(id,items,title)}))return;
  if(id==='audios'&&!items){audiosPage();return}
  if(id==='cours'&&!items){coursesPage();return}
  if(!(ITEMS&&Date.now()-ITEMS_AT<300000))loadItems(function(){if(view==='cat'&&cat===id&&!LI)openCat(id)});
@@ -2749,7 +2755,7 @@ function openCat(id,items,title){
   var e=document.createElement('div');e.className='book';
   var m=document.createElement('button');m.className='main';
   var s=document.createElement('span'),a=document.createElement('b'),c=document.createElement('small');
-  a.textContent=nm(b);c.textContent=(b.lang==='ff'?t('ff'):'')+(b.count?' ×'+b.count:'')+(b.bayts?b.bayts.length+' '+T('vers','verses','بيتاً'):'')+(hasAud(b)?' · 🎧':'');if(b.pdf&&!b.bayts&&!b.txt&&!b.alias)c.textContent='📄 PDF';else if(b.alias||b.txt)c.textContent=b.n?b.n+' '+T('vers','verses','بيتاً'):'📖 '+T('Texte','Text','نص');if(b.yt)c.textContent='🎧 '+b.yt.length+' '+T('maqâmât en audio','maqamat in audio','مقامة صوتية');var qm=b.cat==='quran'&&/^s(\d+)$/.exec(b.id);if(qm&&QSUR[qm[1]-1]){var QQ=QSUR[qm[1]-1];c.textContent=adig(QQ[0])+' '+T('versets','verses','آية')+' · '+qType(QQ)}
+  a.textContent=nm(b);c.textContent=(b.lang==='ff'?t('ff'):'')+(b.count?' ×'+b.count:'')+(b.lz&&!TXL.d&&!b._ld?(TXN[b.id]?TXN[b.id]+' '+T('vers','verses','بيتاً'):''):b.bayts?b.bayts.length+' '+T('vers','verses','بيتاً'):'')+(hasAud(b)?' · 🎧':'');if(b.pdf&&!b.lz&&!b.bayts&&!b.txt&&!b.alias)c.textContent='📄 PDF';else if(b.alias||b.txt)c.textContent=b.n?b.n+' '+T('vers','verses','بيتاً'):'📖 '+T('Texte','Text','نص');if(b.yt)c.textContent='🎧 '+b.yt.length+' '+T('maqâmât en audio','maqamat in audio','مقامة صوتية');var qm=b.cat==='quran'&&/^s(\d+)$/.exec(b.id);if(qm&&QSUR[qm[1]-1]){var QQ=QSUR[qm[1]-1];c.textContent=adig(QQ[0])+' '+T('versets','verses','آية')+' · '+qType(QQ)}
   if(ITEMS&&ITEMS.views[b.id])c.textContent+=(c.textContent?' · ':'')+'👁️ '+fmtN(ITEMS.views[b.id]);s.appendChild(a);if(c.textContent)s.appendChild(c);
   m.appendChild(s);
   if(b.ar&&lang!=='ar'){var r=document.createElement('span');r.className='t ar';r.textContent=b.ar;m.appendChild(r)}
@@ -2763,7 +2769,7 @@ function tog(id){var i=favs.indexOf(id);if(i>-1)favs.splice(i,1);else favs.push(
 function openBook(b){
  if(b.alias){var ab=bookById(b.alias);if(ab){cat=ab.cat;return openBook(ab)}}
  if(b.page){var sn=/^s(\d+)$/.exec(b.id);if(sn&&b.cat==='quran')return openSurah(+sn[1]);openMushaf(b.page);return}
- if(b.lz&&txlWait(function(){openBook(b)}))return;
+ if(b.lz&&txlOne(b,function(){openBook(b)}))return;
  if(!b.guide&&!b.learn){save('defteram_last',{t:b.id});readerExtras(b)}
  if(!b.page)setTimeout(function(){countView(b)},0);
  if(b.yt){openYt(b);return}
