@@ -116,7 +116,7 @@ function serve(){
         if(STATS_ON){ process.env.KV_REST_API_URL='https://fake-redis.test'; process.env.KV_REST_API_TOKEN='t'; } else { delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN; }
         q.query = Object.fromEntries(new URL(q.url,'http://x').searchParams); return statsFn(q, r);
       }
-      { const sm = new URL(q.url,'http://x').pathname.match(/^\/s\/(?:([cg])\/)?([^/]+)$/); if(sm){ q.query = { k: sm[1]||'t', id: decodeURIComponent(sm[2]) }; return sFn(q, r); } }  // réécritures de vercel.json
+      { const sm = new URL(q.url,'http://x').pathname.match(/^\/s\/(?:([cgp])\/)?([^/]+)$/); if(sm){ q.query = { k: sm[1]||'t', id: decodeURIComponent(sm[2]) }; return sFn(q, r); } }  // réécritures de vercel.json
       let p = decodeURIComponent(new URL(q.url,'http://x').pathname); if(p.endsWith('/')) p += 'index.html';
       const f = path.join(ROOT, p);
       if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){
@@ -829,7 +829,7 @@ function mockSupabase(state){
       await pp.goto(BASE); await pp.waitForTimeout(900);
       ok(await pp.isVisible('#prB .prb') && /Il reste 6 jours/.test(await pp.textContent('#prB')), 'Pratiques : bandeau « Recommandation du Khalif » sur l’accueil, 6 jours restants');
       await pp.click('#prB .prb'); await pp.waitForTimeout(400);
-      ok(await pp.isVisible('#prx .pr-av') && await pp.isVisible('#prx .xs-rem .xs-sw') && /Pas encore fait aujourd/.test(await pp.evaluate(()=>{prBanner();return document.getElementById('prB').textContent})), 'Pratiques : photo de profil ronde, interrupteur « Me rappeler chaque jour », bandeau « pas encore fait »');
+      ok(await pp.isVisible('#prx .pr-hd .pr-sh') && await pp.isVisible('#prx .pr-sh.wide') && await pp.evaluate(()=>typeof prShare==='function') && await pp.isVisible('#prx .xs-rem .xs-sw') && /Pas encore fait aujourd/.test(await pp.evaluate(()=>{prBanner();return document.getElementById('prB').textContent})), 'Pratiques : photo de profil ronde, interrupteur « Me rappeler chaque jour », bandeau « pas encore fait »');
       ok(/pratiques/.test(pp.url()) && (await pp.$$('#prx .pr-it')).length===3 && (await pp.$$('#prx .pr-days i')).length===8 && /Thierno Amadou Tidiane Ba/.test(await pp.textContent('#prx')), 'Pratiques : photo, 3 pratiques, 8 jours du vendredi au vendredi');
       await pp.click('#prx .pr-go >> nth=0'); await pp.waitForTimeout(200);
       ok(await pp.evaluate(()=>document.querySelector('.pr-c .pra').textContent)===(await pp.evaluate(()=>fetch('q/001.json').then(r=>r.json()).then(j=>j.a[0]))), 'compteur : Basmala recopiée du Coran de l’application');
@@ -1134,6 +1134,8 @@ function mockSupabase(state){
     let r=await fetch(BASE+'s/ss1',{redirect:'manual'}); let h=await r.text();
     ok(r.status===200 && /og:image" content="https:\/\/defteram\.com\/img\/saidou-ba\.jpg"/.test(h) && /og:title" content="Duʿâ’ as-Silsila/.test(h), 'lien /s/ss1 : aperçu avec titre et photo du guide');
     r=await fetch(BASE+'s/c/tivaouane',{redirect:'manual'}); h=await r.text(); ok(r.status===200 && /Bibliothèque de Tivaouane · DEFTERAM/.test(h), 'lien d’une liste : aperçu de la bibliothèque');
+    r=await fetch(BASE+'s/p/pratiques',{redirect:'manual'}); h=await r.text();
+    ok(r.status===200 && /og:image" content="https:\/\/defteram\.com\/img\/pr-share\.jpg"/.test(h) && /Thierno Amadou Tidiane Ba/.test(h) && /141 fois/.test(h) && /#\/p\/pratiques/.test(h), 'lien des pratiques : aperçu (photo, 3 pratiques) puis ouvre la page');
     r=await fetch(BASE+'s/inconnu',{redirect:'manual'}); ok(r.status===302, 'lien inconnu : renvoi vers l’accueil');
     ok(fs.readdirSync(path.join(ROOT,'api')).filter(f=>/\.js$/.test(f)&&!f.startsWith('_')).length<=12, 'au plus 12 fonctions serveur (limite du forfait Vercel)');
     await p.goto(BASE+'s/ss1'); await p.waitForTimeout(1500);
