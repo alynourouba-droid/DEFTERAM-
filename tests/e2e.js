@@ -825,6 +825,25 @@ function mockSupabase(state){
     ok(/ÉTAPE 4/.test(await p.textContent('.kur-l')) && /Fâtihi/.test(await p.textContent('.kur-n')), 'Kurusam : 30 Astaghfirullah puis passage seul à la Salât al-Fâtih');
     await p.evaluate(()=>{KUR.i=8;KUR.c=0;kurDraw()}); await p.click('.kur-one'); await p.waitForTimeout(300);
     ok(await p.isVisible('.kur-done') && (await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('defteram_kur'));return Object.values(s.d)[0].waz}))===1, 'Kurusam : fin de la Wazifa enregistrée sur le téléphone');
+    { const cp=await b.newContext({serviceWorkers:'block'}); await cp.addInitScript(()=>{window.EV_NOW=Date.UTC(2026,11,13,12)}); const pp=await newPage(cp,{name:'pratiques'});
+      await pp.goto(BASE); await pp.waitForTimeout(900);
+      ok(await pp.isVisible('#prB .prb') && /Il reste 6 jours/.test(await pp.textContent('#prB')), 'Pratiques : bandeau « Recommandation du Khalif » sur l’accueil, 6 jours restants');
+      await pp.click('#prB .prb'); await pp.waitForTimeout(400);
+      ok(/pratiques/.test(pp.url()) && (await pp.$$('#prx .pr-it')).length===3 && (await pp.$$('#prx .pr-days i')).length===8 && /Thierno Amadou Tidiane Ba/.test(await pp.textContent('#prx')), 'Pratiques : photo, 3 pratiques, 8 jours du vendredi au vendredi');
+      await pp.click('#prx .pr-go >> nth=0'); await pp.waitForTimeout(200);
+      ok(await pp.evaluate(()=>document.querySelector('.pr-c .pra').textContent)===(await pp.evaluate(()=>fetch('q/001.json').then(r=>r.json()).then(j=>j.a[0]))), 'compteur : Basmala recopiée du Coran de l’application');
+      for (let k=0;k<142;k++) await pp.click('.kur-tap',{force:true});
+      ok(await pp.evaluate(()=>JSON.parse(localStorage.getItem('defteram_pr')).tatb1['2026-12-13'].b)===142 && /Fois complètes\s*1/.test(await pp.textContent('.pr-st')) && (await pp.textContent('.kur-tap b'))==='1', 'compteur : 142 appuis = 1 fois complète de 141, compte gardé sur le téléphone');
+      await pp.click('.kur-ctl button >> nth=0'); ok((await pp.textContent('.kur-tap b'))==='0', 'compteur : « Annuler 1 »');
+      await pp.click('#pgB'); await pp.waitForTimeout(200); await pp.click('#prx .pr-ck'); await pp.waitForTimeout(200);
+      ok(/maîtres coraniques : 1 jour/.test(await pp.textContent('#prx .pr-tot')) && /fidèles : 141 fois/.test(await pp.textContent('#prx .pr-tot')) && await pp.isVisible('#prx .pr-days i.ok'), 'Pratiques : case « fait aujourd’hui », total et jour en vert');
+      await pp.evaluate(()=>{localStorage.setItem('defteram_lang','ar')}); await pp.reload(); await pp.waitForTimeout(900);
+      ok(/لجميع المؤمنين/.test(await pp.textContent('#prx')) && /النية/.test(await pp.textContent('#prx')), 'Pratiques : traduction en arabe');
+      await pp.evaluate(()=>{localStorage.setItem('defteram_lang','en')}); await pp.reload(); await pp.waitForTimeout(900);
+      ok(/For all the faithful/.test(await pp.textContent('#prx')) && /Recite the Sayfiyu 41 times a day/.test(await pp.textContent('#prx')), 'Pratiques : traduction en anglais');
+      await cp.close();
+      const c9=await b.newContext({serviceWorkers:'block'}); await c9.addInitScript(()=>{window.EV_NOW=Date.UTC(2026,11,19,12)}); const p9=await newPage(c9,{name:'pratiques-fin'});
+      await p9.goto(BASE); await p9.waitForTimeout(900); ok(!(await p9.isVisible('#prB .prb')), 'Pratiques : le bandeau disparaît tout seul après la date de fin'); await c9.close(); }
     await p.goto(BASE+'#/'); await p.waitForTimeout(400); await p.click('.badb'); await p.waitForTimeout(400);
     ok(/al-badri/.test(p.url()) && (await p.$$('#bad .bad-v')).length===13 && (await p.$$('#bad .bad-v.r')).length===4 && /Jaraama Al badri jàmbaar laa ci diine dji/.test(await p.textContent('#bad')), 'Al Badri : 13 vers recopiés, 4 vers de refrain');
     await p.goto(BASE+'#/t/j5'); await p.waitForTimeout(600);
@@ -1154,6 +1173,19 @@ function mockSupabase(state){
     pa.once('dialog',d=>d.accept()); await pa.click('#adm .vabt .danger'); await pa.waitForTimeout(900);
     ok(!REDIS['defteram:va'], 'retirer : l’annonce est supprimée');
     await pv.goto(BASE+'#/c/fav'); await pv.goto(BASE); await pv.waitForTimeout(1200); ok(!(await pv.isVisible('#vaB .vab')), 'accueil : la carte a disparu');
+    // Pratiques spirituelles : l'administrateur change les dates et ajoute un audio
+    r=await fetch(BASE+'api/admin?a=prs').then(r=>r.json()); ok(r.prs===null, 'pratiques : rien sur le serveur au départ (la recommandation de base est dans l’application)');
+    r=await pv.evaluate(()=>apiAdmin('prs_save',{body:{id:'abc1',s:'2026-12-11',e:'2026-12-18',items:[{k:'a',n:5,t:{fr:'x'}}]}}).then(()=>'ok',e=>e.code)); ok(r==='not_admin', 'pratiques : seul l’administrateur les change');
+    await pa.evaluate(()=>{ADM.tab='pr';admin()}); await pa.waitForTimeout(700);
+    ok((await pa.$$('#adm .pradm .pri')).length===3, 'administration : les 3 pratiques à modifier');
+    await pa.setInputFiles('#adm .pri >> nth=0 >> input[type=file]',{name:'bismi.wav',mimeType:'audio/wav',buffer:buf}); await pa.waitForTimeout(1500);
+    ok(/Audio ajouté/.test(await pa.textContent('#adm .pri >> nth=0')) && REDIS['defteram:audios'] && REDIS['defteram:audios']['prtatb1b'], 'administration : audio ajouté à la pratique');
+    await pa.fill('#adm .pradm input[type=date] >> nth=1','2026-12-19'); await pa.click('#adm .pradm .btn.fill'); await pa.waitForTimeout(900);
+    const pr=JSON.parse(REDIS['defteram:prs']||'null'); ok(pr && pr.e==='2026-12-19' && pr.items.length===3 && pr.items[0].n===141 && /^بِسْمِ/.test(pr.items[0].arx) && pr.it.ar, 'pratiques publiées : nouvelle date de fin, textes et traductions gardés', pr);
+    r=await pa.evaluate(()=>apiAdmin('prs_save',{body:{id:'abc1',s:'2026-12-18',e:'2026-12-11',items:[{k:'a',n:5,t:{fr:'x'}}]}}).then(()=>'ok',e=>e.code)); ok(r==='bad_dates', 'pratiques : date de fin avant le début refusée');
+    await pv.evaluate(()=>{window.EV_NOW=Date.UTC(2026,11,13,12);return new Promise(r=>loadAud(r))}); await pv.evaluate(()=>{prLoad()}); await pv.waitForTimeout(800); await pv.evaluate(()=>prPage()); await pv.waitForTimeout(300);
+    ok((await pv.$$('#prx .pr-days i')).length===9 && await pv.isVisible('#prx .pr-it >> nth=0 >> .vapb'), 'visiteur : nouvelle date et audio à écouter sous la pratique');
+    delete REDIS['defteram:prs']; delete REDIS['defteram:audios']['prtatb1b'];
     REDIS['defteram:admin']=old; await ca.close(); await cv.close(); }
 
   console.log('\n12a5. « Ajoute un poème » : envoi public, vu seulement par l’administrateur');
