@@ -1446,6 +1446,20 @@ body.aum .wrap{padding-bottom:200px}
 @keyframes inbPu{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @keyframes inbRing{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.inb,.inb:before,.inb-go,.inb-ic:after{animation:none}}
+.inb.ios{cursor:pointer}.inb-gi{margin-top:8px;padding:8px 14px;font-size:.88rem}
+#insG{position:fixed;inset:0;z-index:60;background:rgba(3,20,16,.72);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px 16px 70px}
+#insG.pad{justify-content:flex-start;padding-top:70px}
+.insg-c{width:100%;max-width:420px;background:var(--card,#fffaf0);color:var(--ink,#1f2a24);border:2px solid #e9c46a;border-radius:20px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.insg-c b{display:block;font-size:1.1rem;color:#0b5c40;margin-bottom:4px}.insg-c p{margin:0 0 10px;font-size:.9rem;opacity:.85}
+.insg-s{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(15,107,75,.08);font-size:.92rem;line-height:1.35}
+.insg-s i{flex:none;width:34px;height:34px;border-radius:10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px}
+.insg-sh{position:relative;width:14px;height:13px;border:2px solid #0a84ff;border-top:0;border-radius:0 0 3px 3px;margin-top:6px}
+.insg-sh:before{content:"";position:absolute;left:50%;top:-11px;width:2px;height:13px;margin-left:-1px;background:#0a84ff}
+.insg-sh:after{content:"";position:absolute;left:50%;top:-12px;width:7px;height:7px;margin-left:-4.5px;border:2px solid #0a84ff;border-width:2px 0 0 2px;transform:rotate(45deg)}
+.insg-a{position:fixed;left:50%;bottom:6px;margin-left:-22px;width:44px;text-align:center;font-size:40px;color:#f6d77a;text-shadow:0 0 12px rgba(246,215,122,.8);animation:insgB 1s ease-in-out infinite}
+#insG.pad .insg-a{left:auto;right:70px;bottom:auto;top:4px}
+@keyframes insgB{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.insg-a{animation:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f6b57">
@@ -3812,6 +3826,18 @@ window.addEventListener('appinstalled',function(){INST=null;instBanner();toast(T
 function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
 // Bandeau « Installe DEFTERAM » en haut de l'accueil : Android (Chrome) = installation en un appui ; iPhone = explication en 2 étapes.
 function instIOS(){var u=navigator.userAgent||'';return (/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))&&!/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|TikTok|Line\//.test(u)}
+// iPhone : Apple ne permet pas d'installer par un bouton. On montre où appuyer, avec une flèche vers le bouton Partager de Safari.
+function instGuide(){var o=$('insG');if(o)o.remove();o=document.createElement('div');o.id='insG';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ var pad=/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);if(pad)o.className='pad';
+ var c=document.createElement('div');c.className='insg-c';o.appendChild(c);
+ var h=document.createElement('b');h.textContent=T('Installer DEFTERAM sur iPhone','Install DEFTERAM on iPhone','تثبيت DEFTERAM على iPhone');c.appendChild(h);
+ var n=document.createElement('p');n.textContent=T('Apple ne permet pas d’installer avec un seul bouton. Fais ces 3 gestes dans Safari :','Apple does not allow one-tap install. Do these 3 steps in Safari:','لا تسمح Apple بالتثبيت بزر واحد. اتبع هذه الخطوات في Safari:');c.appendChild(n);
+ [['<span class="insg-sh"></span>',T('Appuie sur le bouton Partager, en bas de l’écran (la flèche ci-dessous te le montre).','Tap the Share button at the bottom of the screen (see the arrow below).','اضغط زر المشاركة أسفل الشاشة.')],
+  ['➕',T('Fais glisser vers le haut puis choisis « Sur l’écran d’accueil ».','Scroll up and choose “Add to Home Screen”.','اسحب للأعلى واختر «إضافة إلى الشاشة الرئيسية».')],
+  ['✅',T('Appuie sur « Ajouter » en haut à droite. C’est fini !','Tap “Add” at the top right. Done!','اضغط «إضافة». انتهى!')]].forEach(function(s,i){var r=document.createElement('div');r.className='insg-s';var k=document.createElement('i');k.innerHTML=s[0];var t=document.createElement('span');t.textContent=(i+1)+'. '+s[1];r.appendChild(k);r.appendChild(t);c.appendChild(r)});
+ var ok=document.createElement('button');ok.type='button';ok.className='btn fill wide';ok.textContent=T('J’ai compris','Got it','فهمت');ok.onclick=function(){o.remove()};c.appendChild(ok);
+ var a=document.createElement('div');a.className='insg-a';a.textContent=pad?'⬆':'⬇';o.appendChild(a);
+ o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o)}
 function instBanner(){var w=$('instB');if(!w)return;var x=+(load('defteram_instx')||0),ios=instIOS(),k=isStandalone()||Date.now()-x<7*864e5?'':INST?'a':ios?'i':'';
  if(w.dataset.k===k&&(w.firstChild||!k))return;w.dataset.k=k;w.innerHTML='';if(!k)return;
  var d=document.createElement('div');d.className='inb'+(k==='i'?' ios':'');d.setAttribute('role','region');d.setAttribute('aria-label',T('Installer DEFTERAM','Install DEFTERAM','تثبيت DEFTERAM'));
@@ -3820,8 +3846,8 @@ function instBanner(){var w=$('instB');if(!w)return;var x=+(load('defteram_instx
  if(k==='a'){b.textContent=T('Installe DEFTERAM','Install DEFTERAM','ثبّت DEFTERAM');s.textContent=T('Gratuit · s’ouvre comme une application, même sans internet','Free · opens like an app, even offline','مجاني · يفتح كتطبيق حتى دون إنترنت');
   var g=document.createElement('button');g.type='button';g.className='inb-go';g.textContent='📲 '+T('Installer','Install','تثبيت');
   g.onclick=function(){var e=INST;if(!e){installer();return}INST=null;e.prompt();(e.userChoice||Promise.resolve()).then(function(){instBanner()},function(){instBanner()})};d.appendChild(g)}
- else{b.textContent=T('Installe DEFTERAM sur ton iPhone','Install DEFTERAM on your iPhone','ثبّت DEFTERAM على iPhone');s.textContent=T('En 2 étapes, dans Safari :','In 2 steps, in Safari:','بخطوتين في Safari:');
-  var st=document.createElement('div');st.className='inb-st';[[T('1. Appuie sur ','1. Tap ','1. اضغط على '),T('⬆️ Partager','⬆️ Share','⬆️ مشاركة')],[T('2. Choisis ','2. Choose ','2. اختر '),T('« Sur l’écran d’accueil » ➕','“Add to Home Screen” ➕','«إضافة إلى الشاشة الرئيسية» ➕')]].forEach(function(p){var sp=document.createElement('span');sp.appendChild(document.createTextNode(p[0]));var em=document.createElement('em');em.textContent=p[1];sp.appendChild(em);st.appendChild(sp)});tx.appendChild(st)}
+ else{b.textContent=T('Installe DEFTERAM sur ton iPhone','Install DEFTERAM on your iPhone','ثبّت DEFTERAM على iPhone');s.textContent=T('Gratuit · sur ton écran d’accueil en 3 gestes','Free · on your home screen in 3 steps','مجاني · على شاشتك في 3 خطوات');
+  var gb=document.createElement('button');gb.type='button';gb.className='inb-go inb-gi';gb.textContent='👆 '+T('Voir comment','Show me how','أرني كيف');tx.appendChild(gb);d.onclick=function(ev){if(ev.target.closest&&ev.target.closest('.inb-x'))return;instGuide()}}
  var c=document.createElement('button');c.type='button';c.className='inb-x';c.textContent='✕';c.setAttribute('aria-label',T('Fermer','Close','إغلاق'));c.onclick=function(){save('defteram_instx',Date.now());instBanner()};d.appendChild(c);
  w.appendChild(d)}
 function installer(){

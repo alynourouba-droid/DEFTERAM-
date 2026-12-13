@@ -842,7 +842,9 @@ function mockSupabase(state){
       await c2.close(); }
     { const c3=await b.newContext({serviceWorkers:'block',viewport:{width:390,height:800},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'}); const p3=await newPage(c3,{name:'installer-bandeau'});
       await p3.goto(BASE); await p3.waitForTimeout(700);
-      ok((await p3.$$('#instB .inb-st span')).length===2, 'iPhone : bandeau « Installe DEFTERAM » avec les 2 étapes');
+      await p3.click('#instB .inb-tx b'); await p3.waitForTimeout(300);
+      ok(!!(await p3.$('#instB .inb-gi')) && (await p3.$$('#insG .insg-s')).length===3, 'iPhone : un appui sur le bandeau montre les 3 gestes avec la flèche');
+      await p3.click('#insG .btn'); await p3.waitForTimeout(200);
       await p3.click('#instB .inb-x',{force:true}); await p3.reload(); await p3.waitForTimeout(700);
       ok(!(await p3.$('#instB .inb')), 'bandeau fermé : ne revient pas tout de suite');
       await c3.close(); }
