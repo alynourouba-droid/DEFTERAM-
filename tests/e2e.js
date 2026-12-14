@@ -840,7 +840,11 @@ function mockSupabase(state){
       ok((await hp.$$('.hz-su')).length===114, 'Coran mot par mot : les 114 sourates, d’Al-Fâtiha à An-Nâs');
       ok(await hp.evaluate(()=>[...document.querySelectorAll('.hz-su i')].slice(0,4).map(x=>x.textContent).join(','))==='1,114,113,112' && await hp.evaluate(()=>document.querySelector('.hz-su:last-child i').textContent)==='2', 'Coran mot par mot : petites sourates en premier, Al-Baqara à la fin');
       await hp.fill('#hzQ','114'); ok((await hp.$$('.hz-su')).length===1, 'Coran mot par mot : recherche d’une sourate');
+      await hp.route('https://api.quran.com/**',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({verse:{words:[1,2,3,4].map(i=>({position:i,char_type_name:'word'})).concat([{position:5,char_type_name:'end'}])}})}));
+      await hp.route('https://audio.qurancdn.com/**',r=>r.fulfill({status:204,body:''}));
       await hp.goto(BASE+'#/p/hifz/99'); await hp.waitForTimeout(900);
+      ok((await hp.$$('.hz-w.snd')).length===4, 'Coran mot par mot : les mots parlent quand le verset correspond à Quran.com');
+      await hp.click('.hz-w >> nth=3'); ok(await hp.evaluate(()=>HZWA&&HZWA.src)==='https://audio.qurancdn.com/wbw/099_001_004.mp3' && await hp.evaluate(()=>HZ.w)===0, 'Coran mot par mot : toucher un mot le fait entendre');
       const src=await hp.evaluate(()=>fetch('q/099.json').then(r=>r.json()).then(j=>j.a[0]));
       ok(await hp.evaluate(()=>[...document.querySelectorAll('.hz-w')].map(x=>x.textContent).join(' '))===src, 'Coran mot par mot : mots du verset recopiés sans changement');
       ok((await hp.$$('.hz-rec button')).length===4 && (await hp.$$('.hz-bs')).length===1, 'Coran mot par mot : 4 récitateurs et la Basmala');
