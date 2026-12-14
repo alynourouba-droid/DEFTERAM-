@@ -633,6 +633,39 @@ body.inchat nav{display:none}body.inchat .wrap{padding-bottom:16px}
 .tprof{display:flex;align-items:center;gap:16px;padding:18px;margin-bottom:12px;border-radius:24px;color:var(--onhero);background:radial-gradient(circle at 20% 0,var(--hero),var(--hero2));border:3px double var(--gold2)}
 .tprof b{font:700 1.5rem Amiri,serif;color:var(--gold2)}.tprof .ts{color:var(--onhero)}
 .tbio{white-space:pre-wrap;line-height:1.6}
+.hz-card{position:relative;display:block;width:100%;margin:0 0 14px;padding:16px 16px 14px;border-radius:20px;border:2px solid var(--gold2);background:linear-gradient(135deg,var(--hero),var(--hero2));color:var(--onhero);font:inherit;text-align:start;cursor:pointer;overflow:hidden;box-shadow:0 6px 18px rgba(6,53,44,.25)}
+.hz-card small{display:block;color:var(--gold2);font-weight:900;letter-spacing:3px;font-size:.72rem}.hz-card b{display:block;font-size:1.3rem;margin:4px 0 4px;max-width:80%}.hz-card .hz-s{display:block;font-size:.9rem;opacity:.9}
+.hz-card .hz-go{display:block;margin-top:12px;padding:11px;border-radius:14px;text-align:center;font-weight:900;color:#083a2c;background:linear-gradient(180deg,#ffe9a8,#d9a94a)}
+.hz-card .hz-new{position:absolute;top:12px;inset-inline-end:12px;padding:3px 10px;border-radius:99px;background:var(--gold2);color:#083a2c;font-weight:900;font-size:.7rem}
+.hz-card .hz-ar{position:absolute;inset-inline-end:16px;top:38px;font:700 2rem Amiri,serif;font-style:normal;opacity:.18}
+.hz-kp{display:flex;gap:8px;margin:4px 0 10px}.hz-kp div{flex:1;text-align:center;padding:10px 4px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface)}.hz-kp b{display:block;font-size:1.35rem;color:var(--accent)}.hz-kp small{font-size:.75rem;color:var(--mute);font-weight:700}
+.hz-how{margin:6px 0 10px}#hzQ{width:100%;margin-bottom:10px}
+.hz-list{display:flex;flex-direction:column;gap:8px}
+.hz-su{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.hz-su>i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:.85rem;color:var(--onhero);background:linear-gradient(135deg,var(--hero),var(--hero2))}
+.hz-su>span:first-of-type{flex:1;min-width:0}.hz-su b{display:block}.hz-su small{color:var(--mute);font-size:.78rem}
+.hz-su em{display:block;height:6px;margin-top:5px;border-radius:9px;background:var(--line);overflow:hidden}.hz-su u{display:block;height:100%;background:linear-gradient(90deg,#1fae7a,var(--hero));border-radius:9px}
+.hz-su .hz-a{font:700 1.25rem Amiri,serif;color:var(--accent)}.hz-su.ok{border-color:var(--gold2)}.hz-su.ok .hz-a{color:var(--sun);font-family:inherit;font-size:.95rem;letter-spacing:1px}
+.hz-top{text-align:center;margin:0 0 8px}.hz-top b{display:block;font-size:1.15rem;color:var(--accent)}.hz-top small{color:var(--mute);font-weight:700}
+.hz-bar{height:7px;margin:8px auto 0;max-width:260px;border-radius:9px;background:var(--line);overflow:hidden}.hz-bar i{display:block;height:100%;background:linear-gradient(90deg,#1fae7a,var(--hero))}
+.hz-rec{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.hz-rec button{flex:none;padding:7px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}
+.hz-rec button.on{background:var(--hero);color:var(--onhero);border-color:var(--hero)}
+.hz-v{padding:18px 12px 16px;border-radius:22px;border:2px solid var(--sun);background:var(--surface);text-align:center;box-shadow:0 8px 20px rgba(6,53,44,.12)}
+.hz-bs{font:400 1.5rem/2 Amiri,serif;color:var(--sunInk);margin-bottom:6px}
+.hz-ws{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.hz-w{font:400 1.75rem/2 Amiri,'Traditional Arabic',serif;padding:0 10px;border:0;border-bottom:4px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);cursor:default}
+.hz-w.ok{color:#14895f;border-color:#1fae7a;background:rgba(31,174,122,.1)}
+.hz-w.cur{cursor:pointer;color:#fff;background:linear-gradient(135deg,#14895f,var(--hero));border-color:var(--gold2);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold2) 55%,transparent),0 6px 14px rgba(6,53,44,.3);animation:hzp 1.6s ease-in-out infinite}
+@keyframes hzp{50%{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){.hz-w.cur{animation:none}}
+.hz-f{margin:10px 4px 0;font-style:italic;color:var(--mute);font-size:.92rem;line-height:1.5}
+.hz-turn{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:99px;background:var(--gold2);color:#083a2c;font-weight:900;font-size:.92rem}
+.hz-bravo{margin-top:12px}.hz-med{width:96px;height:96px;margin:6px auto;border-radius:50%;display:grid;place-items:center;font-size:46px;background:radial-gradient(circle at 35% 30%,#fff3c4,#e5b752 60%,#b07d1c);box-shadow:0 0 0 5px var(--surface),0 0 0 8px var(--gold2),0 12px 26px rgba(176,125,28,.4)}
+.hz-bravo h3{font-size:1.8rem;color:var(--accent);margin:6px 0 2px}.hz-bravo p{color:var(--mute);font-weight:700}.hz-stars{font-size:2rem;letter-spacing:6px;margin:6px 0 10px}.hz-bravo .btn{margin-top:8px}
+.hz-pl{margin:14px 0 8px;padding:12px 14px;border-radius:22px;background:linear-gradient(135deg,var(--hero),var(--hero2));color:var(--onhero);text-align:center;box-shadow:0 0 0 2px var(--gold2)}
+.hz-row{display:flex;align-items:center;justify-content:center;gap:26px}.hz-row button{border:0;background:transparent;color:var(--gold2);font-size:1.5rem;cursor:pointer;min-width:44px;min-height:44px}.hz-row button:disabled{opacity:.35}
+.hz-row .hz-pp{width:58px;height:58px;border-radius:50%;color:#083a2c;background:linear-gradient(180deg,#ffe9a8,#d9a94a);font-size:1.4rem}
+.hz-op{display:flex;justify-content:center;gap:8px;margin:8px 0 6px}.hz-op button{padding:6px 12px;border-radius:99px;border:0;background:rgba(255,255,255,.14);color:var(--onhero);font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}.hz-op button.on{background:var(--gold2);color:#083a2c}
+.hz-pl small{font-size:.78rem;opacity:.85}.hz-src{text-align:center;color:var(--mute);font-size:.72rem;margin:12px 0}
 .callb{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border-radius:18px;border:2px solid #2ecc71;background:linear-gradient(135deg,#1e8f4f,#0b5a31);color:#fff;font:inherit;text-align:start;cursor:pointer;animation:callp 1.6s ease-in-out infinite}
 .callb i{font-style:normal;font-size:1.6rem}.callb span{flex:1}.callb b{display:block}.callb small{opacity:.9}.callb em{font-style:normal;font-weight:800;background:#fff;color:#0b5a31;border-radius:999px;padding:6px 14px}
 @keyframes callp{50%{box-shadow:0 0 0 8px rgba(46,204,113,.18)}}
@@ -3433,13 +3466,14 @@ function routeNow(){
  if(view==='form')return '#/add/'+cat;
  if(view==='pg'&&$('pg').dataset.k==='g1'&&GCUR)return '#/g/'+GCUR.id;
  if(view==='pg'&&$('pg').dataset.k==='al2'&&AL.L)return '#/p/arabe/'+AL.L.id;
+ if(view==='pg'&&$('pg').dataset.k==='hz1'&&HZ.n)return '#/p/hifz/'+HZ.n;
  if(view==='pg'&&$('pg').dataset.k==='xs')return '#/p/xam-sa-diine';
  if(view==='pg'&&$('pg').dataset.k==='hd')return '#/p/calendrier';
  if(view==='pg'&&/^xsq/.test($('pg').dataset.k))return '#/p/xam-sa-diine/quiz';
  if(view==='pg'&&$('pg').dataset.k==='xs1'&&XSS.p)return '#/p/xam-sa-diine/'+XSS.p.id;
  if(view==='pg'&&$('pg').dataset.k==='xs2'&&XSS.p&&XSS.l)return '#/p/xam-sa-diine/'+XSS.p.id+'/'+XSS.l.id;
  if(view==='pg'&&/^au[012]$/.test($('pg').dataset.k)){var ak=$('pg').dataset.k;return '#/p/audios'+(ak==='au0'?'':'/'+AUV.p+(ak==='au2'?'/'+encodeURIComponent(AUV.g):''))}
- if(view==='pg'){var k=$('pg').dataset.k;if((k==='w'||k==='l'||k==='pdf'||k==='yt')&&cur)return '#/t/'+cur.id;var P={gd:'guides',adm:'admin',i:'installer',b:'badges',a:'auteurs',r:'note',s:'soutien',t:'parametres',x:'apropos',acc:'compte',co:'cours',al:'arabe',dn:'diine',ps:'ajoute-un-poeme',ens:'enseignant',dirn:'direction',kur:'kurusam',kur1:'kurusam',pr:'pratiques',pr1:'pratiques',bad:'al-badri'};if(k==='tp'&&CRS.curT)return '#/p/ecole/'+encodeURIComponent(CRS.curT);if(k==='ch'&&CRS.chat&&CRS.chat.room.indexOf('c:')===0&&!CRS.chat.other)return '#/p/ecole/'+encodeURIComponent(CRS.chat.room.slice(2));if(k==='cand')return '#/p/devenir-enseignant';if(k==='su'&&QR.n)return '#/q/'+QR.n;if(P[k])return '#/p/'+P[k]}
+ if(view==='pg'){var k=$('pg').dataset.k;if((k==='w'||k==='l'||k==='pdf'||k==='yt')&&cur)return '#/t/'+cur.id;var P={gd:'guides',adm:'admin',i:'installer',b:'badges',a:'auteurs',r:'note',s:'soutien',t:'parametres',x:'apropos',acc:'compte',co:'cours',al:'arabe',dn:'diine',ps:'ajoute-un-poeme',ens:'enseignant',dirn:'direction',kur:'kurusam',kur1:'kurusam',pr:'pratiques',pr1:'pratiques',hz:'hifz',bad:'al-badri'};if(k==='tp'&&CRS.curT)return '#/p/ecole/'+encodeURIComponent(CRS.curT);if(k==='ch'&&CRS.chat&&CRS.chat.room.indexOf('c:')===0&&!CRS.chat.other)return '#/p/ecole/'+encodeURIComponent(CRS.chat.room.slice(2));if(k==='cand')return '#/p/devenir-enseignant';if(k==='su'&&QR.n)return '#/q/'+QR.n;if(P[k])return '#/p/'+P[k]}
  return '#/'}
 function setRoute(h,rep){if(RT.restoring)return;var now=location.hash||'#/';if(now===h)return;
  var d=(history.state&&history.state.d)||0,u=h==='#/'?location.pathname+location.search:h;
@@ -3461,9 +3495,10 @@ function goRoute(h){
  if(a==='g'&&x)return guidePage(x);
  if(a==='p'&&/^ecole\/./.test(x))return teacherPage(x.slice(6));
  if(a==='p'&&/^arabe\/./.test(x))return alOpen(x.slice(6));
+ if(a==='p'&&/^hifz\/\d+$/.test(x))return hzOpen(+x.slice(5));
  if(a==='p'&&/^audios(\/|$)/.test(x)){var ap=x.split('/');if(ap[2])return auGuide(ap[1],ap[2]);if(ap[1])return auPart(ap[1]);return audiosPage()}
  if(a==='p'&&x==='calendrier')return hdPage();if(a==='p'&&/^xam-sa-diine(\/|$)/.test(x)){var xp=x.split('/');if(xp[1]==='quiz')return xsQuizHome();if(xp[2])return xsLesson(xp[1],xp[2]);if(xp[1])return xsPart(xp[1]);return xsPage()}
- if(a==='p'){var F={live:livePage,arabe:arabPage,diine:dnPage,'ajoute-un-poeme':psPage,cours:coursesPage,ecole:coursesPage,enseignant:coursesPage,direction:coursesPage,'devenir-enseignant':coursesPage,kurusam:kurPage,pratiques:prPage,'al-badri':badPage,guides:guidesPage,admin:admin,installer:installer,badges:badges,auteurs:authors,note:rate,soutien:support,parametres:settings,apropos:about,compte:account}[x];if(F)return F()}
+ if(a==='p'){var F={live:livePage,arabe:arabPage,diine:dnPage,'ajoute-un-poeme':psPage,cours:coursesPage,ecole:coursesPage,enseignant:coursesPage,direction:coursesPage,'devenir-enseignant':coursesPage,kurusam:kurPage,hifz:hzPage,pratiques:prPage,'al-badri':badPage,guides:guidesPage,admin:admin,installer:installer,badges:badges,auteurs:authors,note:rate,soutien:support,parametres:settings,apropos:about,compte:account}[x];if(F)return F()}
  home();show('home')}
 window.addEventListener('popstate',function(){RT.restoring=true;try{goRoute(location.hash)}finally{setTimeout(function(){RT.restoring=false},0)}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('drawer').classList.contains('hide')){drawer(false);$('mBtn').focus()}else if(!$('sheet').classList.contains('hide'))$('sheet').classList.add('hide')}});
@@ -4653,7 +4688,74 @@ function eHead(g){var I=EC.info||{prof:{}},hd=gel('div','sch-head');hd.innerHTML
 function eSubjChips(box,ids){var I=EC.info||{subjects:[]};[['coran','Coran'],['charia','Charia']].forEach(function(G){var L=I.subjects.filter(function(x){return x.g===G[0]&&(!ids||ids.indexOf(x.id)>-1)});if(!L.length)return;
  box.appendChild(gel('div','ec-g',G[1]));var c=gel('div','mk-ch');L.forEach(function(x){c.appendChild(gel('span','',x.icon+' '+x.fr))});box.appendChild(c)})}
 function coursesPage(){page('🏫 '+T('Cours en ligne','Online courses','دروس عن بعد'),'<div id="crs"></div>');$('pg').dataset.k='co';ecDraw();eLoad(ecDraw,true)}
-function ecDraw(){var g=$('crs');if(!g||$('pg').dataset.k!=='co')return;g.innerHTML='';var I=EC.info||{prof:{name:'Oustaz'},subjects:[]},M=EC.moi,ins=M&&M.ins;eHead(g);
+/* ===== Cours en ligne : apprendre le Coran mot par mot (texte Tanzil inchangé, récitations Islamic Network) ===== */
+var HZREC=['ar.husary','ar.abdulbasitmurattal','ar.hudhaify','ar.husarymujawwad'];
+var HZRN={'ar.husary':['Al-Husary','الحصري'],'ar.abdulbasitmurattal':['Abdul Basit','عبد الباسط'],'ar.hudhaify':['Al-Hudhaify','الحذيفي'],'ar.husarymujawwad':['Al-Husary (mujawwad)','الحصري (مجود)']};
+var HZORD=[1];for(var hzi=114;hzi>=2;hzi--)HZORD.push(hzi);
+function hzNextS(n){var i=HZORD.indexOf(n);return i>-1&&i+1<HZORD.length?HZORD[i+1]:0}
+function hzRN(id){var x=HZRN[id]||['',''];return lang==='ar'?x[1]:x[0]}
+var HZ={n:0,d:null,v:0,w:0,au:null,rep:false,slow:false,cnt:0,rec:load('defteram_hzrec')||'ar.husary'};
+if(HZREC.indexOf(HZ.rec)<0)HZ.rec='ar.husary';
+function hzSt(){var o=load('defteram_hz');if(!o||typeof o!=='object')o={};if(!o.s)o.s={};if(!o.days)o.days=[];return o}
+function hzSave(o){save('defteram_hz',o)}
+function hzDay(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function hzStreak(o){var n=0,d=new Date();if(o.days.indexOf(hzDay(d))<0)d.setDate(d.getDate()-1);while(o.days.indexOf(hzDay(d))>-1){n++;d.setDate(d.getDate()-1)}return n}
+function hzDone(o,n){return (o.s[n]||[]).length}
+function hzStats(o){var v=0,s=0;Object.keys(o.s).forEach(function(k){var c=(o.s[k]||[]).length;v+=c;if(QSUR[k-1]&&c>=QSUR[k-1][0])s++});return {v:v,s:s,j:hzStreak(o)}}
+function hzWords(a){var o=[],pre='';a.split(' ').forEach(function(w){if(!w)return;if(!/[ء-يٮ-ۓ]/.test(w)){if(w==='۞'){pre=w+' ';return}if(o.length)o[o.length-1]+=' '+w;else pre+=w+' ';return}o.push(pre+w);pre=''});return o}
+function hzRecInfo(){for(var i=0;i<RECS.length;i++)if(RECS[i][0]===HZ.rec)return RECS[i];return RECS[1]}
+function hzStop(){if(HZ.au){try{HZ.au.pause()}catch(e){}HZ.au.onended=null;HZ.au.onerror=null;HZ.au=null}HZ.cnt=0;hzMark()}
+function hzMark(){var b=$('hzPlay');if(b)b.textContent=HZ.au&&!HZ.au.paused?'⏸':'▶'}
+function hzHere(){return view==='pg'&&$('pg').dataset.k==='hz1'}
+function hzPlay(again){if(!HZ.d)return;if(HZ.au&&!again){if(HZ.au.paused){var p0=HZ.au.play();if(p0&&p0.catch)p0.catch(function(){})}else HZ.au.pause();hzMark();return}
+ if(HZ.au){HZ.au.onended=null;HZ.au.onerror=null;try{HZ.au.pause()}catch(e){}}
+ if(!again)HZ.cnt=0;var r=hzRecInfo(),au=new Audio('https://cdn.islamic.network/quran/audio/'+r[1]+'/'+r[0]+'/'+(qOff(HZ.n)+HZ.v+1)+'.mp3');HZ.au=au;au.playbackRate=HZ.slow?.75:1;
+ au.onplay=au.onpause=hzMark;au.ontimeupdate=function(){if(!hzHere())hzStop()};
+ au.onended=function(){HZ.cnt++;if(HZ.rep&&HZ.cnt<3&&hzHere())hzPlay(true);else{HZ.au=null;HZ.cnt=0;hzMark()}};
+ au.onerror=function(){toast(T('Récitation indisponible : vérifie Internet.','Recitation unavailable: check the Internet.','التلاوة غير متاحة: تحقق من الإنترنت.'));HZ.au=null;hzMark()};
+ var p=au.play();if(p&&p.catch)p.catch(function(){});hzMark()}
+function hzCard(g){var o=hzStats(hzSt()),b=gel('button','hz-card');b.type='button';b.id='hzCard';
+ b.innerHTML='<span class="hz-new"></span><small>AR JANGOU</small><b></b><span class="hz-s"></span><span class="hz-go"></span><i class="hz-ar" aria-hidden="true">القرآن</i>';
+ b.querySelector('.hz-new').textContent=T('NOUVEAU','NEW','جديد');b.querySelector('b').textContent=T('Apprendre le Coran mot par mot','Learn the Quran word by word','تعلّم القرآن كلمة كلمة');
+ b.querySelector('.hz-s').textContent=o.v?'⭐ '+o.v+' '+T('versets appris','verses learned','آية محفوظة'):T('Écoute, répète, touche le mot. 4 récitateurs.','Listen, repeat, tap the word. 4 reciters.','استمع، كرّر، المس الكلمة. ٤ قرّاء.');
+ b.querySelector('.hz-go').textContent='▶ '+(o.v?T('Continuer','Continue','تابع'):T('Commencer','Start','ابدأ'));b.onclick=hzPage;g.appendChild(b)}
+function hzPage(){hzStop();page('📖 '+T('Coran mot par mot','Quran word by word','القرآن كلمة كلمة'),'<div id="hzl"></div>');$('pg').dataset.k='hz';$('pgB').onclick=bk(coursesPage);var w=$('hzl'),o=hzSt(),st=hzStats(o);
+ var kp=gel('div','hz-kp');[[st.s,T('sourates finies','surahs done','سور مكتملة')],[st.v,T('versets appris','verses learned','آيات محفوظة')],[st.j+' 🔥',T('jours d’affilée','days in a row','أيام متتالية')]].forEach(function(x){var d=gel('div');d.appendChild(gel('b','',String(x[0])));d.appendChild(gel('small','',x[1]));kp.appendChild(d)});w.appendChild(kp);
+ w.appendChild(gel('p','note hz-how','🎧 '+T('Choisis une sourate. Écoute le verset, répète chaque mot, puis touche le mot en vert.','Choose a surah. Listen to the verse, repeat each word, then tap the green word.','اختر سورة. استمع إلى الآية، كرّر كل كلمة، ثم المس الكلمة الخضراء.')));
+ var se=gel('input','in');se.type='search';se.id='hzQ';se.placeholder='🔎 '+T('Chercher une sourate','Search a surah','ابحث عن سورة');se.setAttribute('aria-label',se.placeholder);w.appendChild(se);
+ var ls=gel('div','hz-list');w.appendChild(ls);
+ function draw(){ls.innerHTML='';var q=se.value.trim().toLowerCase();HZORD.forEach(function(n){var s=QSUR[n-1];if(q&&String(n)!==q&&(s[2]+' '+s[3]+' '+s[4]).toLowerCase().indexOf(q)<0)return;var c=hzDone(o,n),b=gel('button','hz-su'+(c>=s[0]?' ok':''));b.type='button';
+  b.innerHTML='<i></i><span><b></b><small></small><em><u></u></em></span><span class="hz-a" lang="ar" dir="rtl"></span>';b.querySelector('i').textContent=n;b.querySelector('b').textContent=s[2];
+  b.querySelector('small').textContent=s[0]+' '+T('versets','verses','آية')+(c?(c>=s[0]?' · '+T('apprise ✓','learned ✓','محفوظة ✓'):' · '+c+' '+T('appris','learned','محفوظة')):'');
+  b.querySelector('u').style.width=Math.round(100*c/s[0])+'%';b.querySelector('.hz-a').textContent=c>=s[0]?'★★★':s[4];b.onclick=function(){hzOpen(n)};ls.appendChild(b)})}
+ se.oninput=draw;draw()}
+function hzOpen(n,v){n=Math.max(1,Math.min(114,Math.round(+n)||1));hzStop();HZ.n=n;HZ.d=null;HZ.w=0;var o=hzSt(),dn=o.s[n]||[],s=QSUR[n-1];
+ if(v===undefined){v=0;while(v<s[0]&&dn.indexOf(v)>-1)v++;if(v>=s[0])v=0}HZ.v=v;
+ page(s[2],'<div id="hzp"><p class="note">'+T('Chargement…','Loading…','جار التحميل…')+'</p></div>');$('pg').querySelector('h2').style.display='none';$('pg').dataset.k='hz1';$('pgB').onclick=bk(function(){hzStop();hzPage()});
+ fetch('q/'+('00'+n).slice(-3)+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(HZ.n!==n||!$('hzp'))return;HZ.d=d;hzDraw()}).catch(function(){var p=$('hzp');if(p)p.innerHTML='<p class="err">'+T('Sourate indisponible : vérifie Internet.','Surah unavailable: check the Internet.','السورة غير متاحة.')+'</p>'})}
+function hzDraw(){var w=$('hzp');if(!w||!HZ.d)return;w.innerHTML='';var n=HZ.n,s=QSUR[n-1],d=HZ.d,ws=hzWords(d.a[HZ.v]),o=hzSt(),dn=o.s[n]||[],fin=HZ.w>=ws.length;
+ var hd=gel('div','hz-top');hd.appendChild(gel('b','',s[2]+' · '+T('Verset ','Verse ','الآية ')+(HZ.v+1)+'/'+s[0]));hd.appendChild(gel('small','',fin?T('Verset terminé','Verse done','انتهت الآية'):T('Mot ','Word ','الكلمة ')+(HZ.w+1)+' '+T('sur','of','من')+' '+ws.length));
+ var pb=gel('div','hz-bar');pb.appendChild(gel('i'));pb.firstChild.style.width=Math.round(100*dn.length/s[0])+'%';hd.appendChild(pb);w.appendChild(hd);
+ var rc=gel('div','hz-rec');rc.setAttribute('role','group');rc.setAttribute('aria-label',T('Récitateur','Reciter','القارئ'));HZREC.forEach(function(id){var r=RECS.filter(function(x){return x[0]===id})[0];if(!r)return;var b=gel('button',id===HZ.rec?'on':'',hzRN(id));b.type='button';b.setAttribute('aria-pressed',id===HZ.rec);b.onclick=function(){HZ.rec=id;save('defteram_hzrec',id);var pl=HZ.au&&!HZ.au.paused;hzStop();hzDraw();if(pl)hzPlay()};rc.appendChild(b)});w.appendChild(rc);
+ var c=gel('div','hz-v'+(fin?' fin':'')),wb=gel('div','hz-ws');wb.lang='ar';wb.dir='rtl';
+ if(HZ.v===0&&n!==1&&n!==9)c.appendChild(gel('div','hz-bs','بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'));
+ ws.forEach(function(x,i){var b=gel('button','hz-w'+(i<HZ.w?' ok':i===HZ.w?' cur':''),x);b.type='button';b.lang='ar';if(i===HZ.w){b.setAttribute('aria-label',T('Mot à dire : ','Word to say: ','الكلمة: ')+x);b.onclick=function(){HZ.w++;if(HZ.w>=ws.length){var o2=hzSt(),a2=o2.s[n]||[];if(a2.indexOf(HZ.v)<0)a2.push(HZ.v);o2.s[n]=a2;var td=hzDay();if(o2.days.indexOf(td)<0){o2.days.push(td);o2.days=o2.days.slice(-400)}hzSave(o2)}hzDraw();var nb=$('hzp').querySelector('.hz-w.cur');if(nb)nb.focus({preventScroll:true})}}else b.tabIndex=-1;wb.appendChild(b)});c.appendChild(wb);
+ if(lang!=='ar'&&d.f&&d.f[HZ.v])c.appendChild(gel('p','hz-f','« '+d.f[HZ.v]+' »'));
+ if(!fin)c.appendChild(gel('div','hz-turn','🎙️ '+T('À toi ! Répète puis touche le mot en vert','Your turn! Repeat, then tap the green word','دورك! كرّر ثم المس الكلمة الخضراء')));
+ else{var br=gel('div','hz-bravo');br.innerHTML='<div class="hz-med" aria-hidden="true">🏅</div><h3></h3><p></p><div class="hz-stars" aria-hidden="true">⭐⭐⭐</div>';br.querySelector('h3').textContent=T('Bravo !','Well done!','أحسنت!');
+  var last=dn.length>=s[0];br.querySelector('p').textContent=last?T('Tu as fini la sourate ','You finished the surah ','أكملت سورة ')+s[2]+' 🎉':T('Tu as appris le verset ','You learned verse ','حفظت الآية ')+(HZ.v+1)+'.';
+  var nx=gel('button','btn fill wide');nx.id='hzNext';if(HZ.v+1<s[0]){nx.textContent=T('Verset suivant →','Next verse →','الآية التالية ←');nx.onclick=function(){hzStop();HZ.v++;HZ.w=0;hzDraw();window.scrollTo(0,0)}}else if(hzNextS(n)){nx.textContent=T('Sourate suivante →','Next surah →','السورة التالية ←');nx.onclick=function(){hzOpen(hzNextS(n),0)}}else{nx.textContent=T('Retour aux sourates','Back to surahs','العودة إلى السور');nx.onclick=hzPage}br.appendChild(nx);
+  var ag=gel('button','btn wide','🔁 '+T('Recommencer ce verset','Repeat this verse','أعد هذه الآية'));ag.onclick=function(){HZ.w=0;hzDraw()};br.appendChild(ag);c.appendChild(br)}
+ w.appendChild(c);
+ var pl=gel('div','hz-pl'),row=gel('div','hz-row');
+ function pbtn(tx,lbl,fn,id){var b=gel('button','',tx);b.type='button';b.setAttribute('aria-label',lbl);b.onclick=fn;if(id)b.id=id;row.appendChild(b);return b}
+ var pv=pbtn('⏮',T('Verset précédent','Previous verse','الآية السابقة'),function(){if(HZ.v>0){hzStop();HZ.v--;HZ.w=0;hzDraw()}});pv.disabled=HZ.v===0;
+ var pp=pbtn('▶',T('Écouter le verset','Listen to the verse','استمع إلى الآية'),function(){hzPlay()},'hzPlay');pp.className='hz-pp';
+ var nv=pbtn('⏭',T('Verset suivant','Next verse','الآية التالية'),function(){if(HZ.v+1<s[0]){hzStop();HZ.v++;HZ.w=0;hzDraw()}});nv.disabled=HZ.v+1>=s[0];pl.appendChild(row);
+ var op=gel('div','hz-op');[['rep','🔁 '+T('Répéter ×3','Repeat ×3','كرّر ×٣')],['slow','🐢 '+T('Plus lent','Slower','أبطأ')]].forEach(function(x){var b=gel('button',HZ[x[0]]?'on':'',x[1]);b.type='button';b.setAttribute('aria-pressed',!!HZ[x[0]]);b.onclick=function(){HZ[x[0]]=!HZ[x[0]];b.classList.toggle('on',HZ[x[0]]);b.setAttribute('aria-pressed',HZ[x[0]]);if(x[0]==='slow'&&HZ.au)HZ.au.playbackRate=HZ.slow?.75:1};op.appendChild(b)});pl.appendChild(op);
+ pl.appendChild(gel('small','','🎧 '+(lang==='ar'?hzRecInfo()[3]:hzRecInfo()[2])+' · '+T('verset ','verse ','الآية ')+(HZ.v+1)));w.appendChild(pl);hzMark();
+ w.appendChild(gel('p','hz-src',T('Texte : Tanzil · Traduction : Hamidullah · Récitations : Islamic Network','Text: Tanzil · Recitations: Islamic Network','النص: تنزيل · التلاوات: Islamic Network')))}
+function ecDraw(){var g=$('crs');if(!g||$('pg').dataset.k!=='co')return;g.innerHTML='';var I=EC.info||{prof:{name:'Oustaz'},subjects:[]},M=EC.moi,ins=M&&M.ins;eHead(g);hzCard(g);
  if(M&&M.admin){var n=M.adm?M.adm.pending+M.adm.unread:0;var ab=gel('button','btn fill wide','🗝️ '+T('Gérer l’école : demandes, élèves, cours','Manage the school','إدارة المدرسة')+(n?' ('+n+')':''));ab.style.marginBottom='12px';ab.onclick=function(){ADM.tab='co';admin()};g.appendChild(ab)}
  if(ins&&ins.s==='a'){ecStudent(g);return}
  var tc=gel('div','card');tc.innerHTML='<div class="mk-t"><div class="mk-av"></div><div><small>'+T('TON ENSEIGNANT','YOUR TEACHER','معلّمك')+'</small><b></b><small class="bio"></small></div></div>';

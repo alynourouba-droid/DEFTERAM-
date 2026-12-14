@@ -825,6 +825,22 @@ function mockSupabase(state){
     ok(/ÉTAPE 4/.test(await p.textContent('.kur-l')) && /Fâtihi/.test(await p.textContent('.kur-n')), 'Kurusam : 30 Astaghfirullah puis passage seul à la Salât al-Fâtih');
     await p.evaluate(()=>{KUR.i=8;KUR.c=0;kurDraw()}); await p.click('.kur-one'); await p.waitForTimeout(300);
     ok(await p.isVisible('.kur-done') && (await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('defteram_kur'));return Object.values(s.d)[0].waz}))===1, 'Kurusam : fin de la Wazifa enregistrée sur le téléphone');
+    { const ch=await b.newContext({serviceWorkers:'block',reducedMotion:'reduce'}); const hp=await newPage(ch,{name:'hifz'});
+      await hp.goto(BASE+'#/p/cours'); await hp.waitForTimeout(900);
+      ok(await hp.isVisible('#hzCard') && /mot par mot/.test(await hp.textContent('#hzCard')), 'Cours en ligne : carte « Apprendre le Coran mot par mot »');
+      await hp.click('#hzCard'); await hp.waitForTimeout(300);
+      ok((await hp.$$('.hz-su')).length===114, 'Coran mot par mot : les 114 sourates, d’Al-Fâtiha à An-Nâs');
+      ok(await hp.evaluate(()=>[...document.querySelectorAll('.hz-su i')].slice(0,4).map(x=>x.textContent).join(','))==='1,114,113,112' && await hp.evaluate(()=>document.querySelector('.hz-su:last-child i').textContent)==='2', 'Coran mot par mot : petites sourates en premier, Al-Baqara à la fin');
+      await hp.fill('#hzQ','114'); ok((await hp.$$('.hz-su')).length===1, 'Coran mot par mot : recherche d’une sourate');
+      await hp.goto(BASE+'#/p/hifz/99'); await hp.waitForTimeout(900);
+      const src=await hp.evaluate(()=>fetch('q/099.json').then(r=>r.json()).then(j=>j.a[0]));
+      ok(await hp.evaluate(()=>[...document.querySelectorAll('.hz-w')].map(x=>x.textContent).join(' '))===src, 'Coran mot par mot : mots du verset recopiés sans changement');
+      ok((await hp.$$('.hz-rec button')).length===4 && (await hp.$$('.hz-bs')).length===1, 'Coran mot par mot : 4 récitateurs et la Basmala');
+      while(await hp.$('.hz-w.cur')) await hp.click('.hz-w.cur');
+      ok(await hp.isVisible('.hz-bravo') && await hp.evaluate(()=>JSON.parse(localStorage.getItem('defteram_hz')).s['99'][0])===0, 'Coran mot par mot : « Bravo ! » et verset gardé sur le téléphone');
+      await hp.click('#hzNext'); ok(/Verset 2\/8/.test(await hp.textContent('.hz-top')), 'Coran mot par mot : verset suivant');
+      await hp.click('.hz-rec button >> nth=2'); ok(await hp.evaluate(()=>localStorage.getItem('defteram_hzrec'))==='"ar.hudhaify"', 'Coran mot par mot : choix du récitateur gardé');
+      await ch.close(); }
     { const cp=await b.newContext({serviceWorkers:'block'}); await cp.addInitScript(()=>{window.EV_NOW=Date.UTC(2026,11,13,12)}); const pp=await newPage(cp,{name:'pratiques'});
       await pp.goto(BASE); await pp.waitForTimeout(900);
       ok(await pp.isVisible('#wvB a.wvb') && (await pp.getAttribute('#wvB a.wvb','href'))==='https://pay.wave.com/m/M_sn_l_8DYG8duKFM/c/sn/' && (await pp.getAttribute('#wvB a.wvb','target'))==='_blank' && /Soutenir DEFTERAM/.test(await pp.textContent('#wvB')), 'accueil : bouton « Soutenir DEFTERAM » avec le lien Wave, en haut');
