@@ -17,6 +17,7 @@
 //   POST /api/ecole?a=profil  { name, bio, sched, photo }
 //   POST /api/ecole?a=add     { k: 'cours' | 'lecons' | 'devoirs' | 'ann', item }   ·   POST /api/ecole?a=del { k, id }
 //   POST /api/ecole?a=live    { on }
+// Coran mot par mot : POST /api/ecole?a=hifz { s:{ n: versets appris }, j, last:{n,v} } (élève inscrit) → visible par l'enseignant dans « eleves » (hz)
 const crypto = require('crypto');
 const { P, cfg, redis, sha, readBody, MEDIA_URL } = require('./_lib');
 
@@ -132,13 +133,28 @@ module.exports = async (req, res) => {
       return send(200, { ok: true, msgs: await fil(me) });
     }
 
+    if (a === 'hifz' && req.method === 'POST') {
+      const [raw] = await redis(c, [['HGET', P + 'eins', me]]);
+      const ins = parse(raw);
+      if (!ins || ins.s !== 'a') return send(403, { error: 'not_student' });
+      if (await limited('hz', 30)) return send(429, { error: 'rate_limit' });
+      const bd = await readBody(req) || {}, sv = {};
+      let v = 0;
+      Object.keys(bd.s && typeof bd.s === 'object' ? bd.s : {}).slice(0, 114).forEach(k => { const n = +k, x = Math.floor(+bd.s[k]); if (n >= 1 && n <= 114 && String(n) === k && x > 0 && x <= 286) { sv[k] = x; v += x; } });
+      const l = bd.last || {}, ln = Math.floor(+l.n), lv = Math.floor(+l.v);
+      const it = { s: sv, v, j: Math.max(0, Math.min(3650, Math.floor(+bd.j) || 0)), last: ln >= 1 && ln <= 114 && lv >= 1 && lv <= 286 ? { n: ln, v: lv } : null, t: Date.now() };
+      await redis(c, [['HSET', P + 'ehz', me, JSON.stringify(it)]]);
+      return send(200, { ok: true });
+    }
+
     // ---- enseignant (administrateur) ----
     if (!isAdmin) return send(403, { error: 'not_admin' });
 
     if (a === 'eleves') {
-      const [all, un] = await redis(c, [['HGETALL', P + 'eins'], ['HGETALL', P + 'eun']]);
+      const [all, un, hz] = await redis(c, [['HGETALL', P + 'eins'], ['HGETALL', P + 'eun'], ['HGETALL', P + 'ehz']]);
       const unr = {}; for (let j = 0; un && j < un.length; j += 2) unr[un[j]] = +un[j + 1] || 0;
-      const st = []; for (let j = 0; all && j < all.length; j += 2) { const v = parse(all[j + 1]); if (v) st.push(Object.assign({ u: all[j], ut: unr[all[j]] || 0 }, v)); }
+      const hzr = {}; for (let j = 0; hz && j < hz.length; j += 2) hzr[hz[j]] = parse(hz[j + 1]);
+      const st = []; for (let j = 0; all && j < all.length; j += 2) { const v = parse(all[j + 1]); if (v) st.push(Object.assign({ u: all[j], ut: unr[all[j]] || 0, hz: hzr[all[j]] || null }, v)); }
       st.sort((x, y) => (x.s === 'p' ? 0 : 1) - (y.s === 'p' ? 0 : 1) || y.t - x.t);
       const L = await lists();
       return send(200, { students: st, cours: L.cours, lecons: L.lecons, devoirs: L.devoirs, ann: L.ann, live: L.live && Date.now() - L.live.t < 4 * 3600000 ? L.live.room : null, prof });
@@ -156,7 +172,7 @@ module.exports = async (req, res) => {
       const [raw] = await redis(c, [['HGET', P + 'eins', u]]);
       const ins = parse(raw);
       if (!ins) return send(404, { error: 'not_found' });
-      if (s === 'x') { await redis(c, [['HDEL', P + 'eins', u], ['DEL', P + 'emsg:' + u], ['HDEL', P + 'eun', u], ['HDEL', P + 'eus', u]]); return send(200, { ok: true }); }
+      if (s === 'x') { await redis(c, [['HDEL', P + 'eins', u], ['HDEL', P + 'ehz', u], ['DEL', P + 'emsg:' + u], ['HDEL', P + 'eun', u], ['HDEL', P + 'eus', u]]); return send(200, { ok: true }); }
       if (s !== 'a' && s !== 'r') return send(400, { error: 'bad_status' });
       ins.s = s; ins.ta = Date.now(); if (s === 'a' && !ins.until) ins.until = Date.now() + MONTH;
       await redis(c, [['HSET', P + 'eins', u, JSON.stringify(ins)]]);
