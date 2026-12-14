@@ -401,6 +401,14 @@ function mockSupabase(state){
     r=await E(pa,'eleves'); const s1=r.j.students.find(s=>s.u==='eleve.diallo'); ok(s1 && s1.ut===1, 'enseignant : 1 message de l’élève');
     r=await E(pa,'amsg',{user:'eleve.diallo',text:'Wa alaykoum salam Awa'}); ok(r.ok, 'enseignant : répond à l’élève');
     r=await E(ps,'moi'); ok(r.j.msgs.some(m=>m.f==='t'&&/Wa alaykoum/.test(m.x)), 'élève : reçoit la réponse');
+    r=await E(pa,'hifz',{s:{'1':7}}); ok(r.err==='not_student', 'Coran mot par mot : seul un élève inscrit envoie son progrès');
+    await ps.evaluate(()=>{localStorage.setItem('defteram_hz',JSON.stringify({s:{'1':[0,1,2,3,4,5,6],'99':[0,1]},days:[],last:{n:99,v:2}}));hzSync(1)}); await ps.waitForTimeout(900);
+    r=await E(pa,'eleves'); let hz=(r.j.students.find(s=>s.u==='eleve.diallo')||{}).hz;
+    ok(hz && hz.v===9 && hz.s['1']===7 && hz.last.n===99, 'Coran mot par mot : l’Oustaz reçoit le progrès de l’élève (9 versets)', hz);
+    r=await E(ps,'hifz',{s:{'0':5,'abc':3,'115':1,'2':999,'112':4},j:2}); r=await E(pa,'eleves'); hz=(r.j.students.find(s=>s.u==='eleve.diallo')||{}).hz;
+    ok(hz && hz.v===4 && Object.keys(hz.s).join()==='112', 'Coran mot par mot : données invalides refusées par le serveur', hz);
+    await pa.evaluate(()=>{ADM.tab='co';EC.etab='hz';admin()}); await pa.waitForTimeout(1500);
+    t=await pa.textContent('#adm'); ok(/Awa Diallo/.test(t) && /4 versets/.test(t) && /1 sourate finie/.test(t) && (await pa.$$('#adm .hz-tc')).length>=1, 'enseignant : onglet « Coran mot par mot » avec le progrès de chaque élève');
     await E(pa,'live',{on:false}); r=await E(ps,'moi'); ok(!r.j.live, 'cours en direct terminé');
     ok(r.j.ins.until-Date.now()>29*86400000 && !r.j.ins.paid, '1er mois gratuit');
     await E(pa,'profil',{name:'Oustaz Ba',bio:'',sched:'',price:1000,wave:'77 111 22 33',om:''});
