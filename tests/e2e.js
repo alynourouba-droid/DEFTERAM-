@@ -827,6 +827,7 @@ function mockSupabase(state){
     ok(await p.isVisible('.kur-done') && (await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('defteram_kur'));return Object.values(s.d)[0].waz}))===1, 'Kurusam : fin de la Wazifa enregistrée sur le téléphone');
     { const cp=await b.newContext({serviceWorkers:'block'}); await cp.addInitScript(()=>{window.EV_NOW=Date.UTC(2026,11,13,12)}); const pp=await newPage(cp,{name:'pratiques'});
       await pp.goto(BASE); await pp.waitForTimeout(900);
+      ok(await pp.isVisible('#wvB a.wvb') && (await pp.getAttribute('#wvB a.wvb','href'))==='https://pay.wave.com/m/M_sn_l_8DYG8duKFM/c/sn/' && (await pp.getAttribute('#wvB a.wvb','target'))==='_blank' && /Soutenir DEFTERAM/.test(await pp.textContent('#wvB')), 'accueil : bouton « Soutenir DEFTERAM » avec le lien Wave, en haut');
       ok(await pp.isVisible('#prB .prb') && /Il reste 6 jours/.test(await pp.textContent('#prB')), 'Pratiques : bandeau « Recommandation du Khalif » sur l’accueil, 6 jours restants');
       await pp.click('#prB .prb'); await pp.waitForTimeout(400);
       ok(await pp.isVisible('#prx .pr-hd .pr-sh') && await pp.isVisible('#prx .pr-sh.wide') && await pp.evaluate(()=>typeof prShare==='function') && await pp.isVisible('#prx .xs-rem .xs-sw') && /Pas encore fait aujourd/.test(await pp.evaluate(()=>{prBanner();return document.getElementById('prB').textContent})), 'Pratiques : photo de profil ronde, interrupteur « Me rappeler chaque jour », bandeau « pas encore fait »');

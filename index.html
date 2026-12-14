@@ -1498,7 +1498,7 @@ body.aum .wrap{padding-bottom:200px}
 <div class="top"><button class="ib" id="mBtn" aria-label="Menu" aria-haspopup="dialog" aria-controls="drawer">☰</button><span id="logoS"></span><b>DEFTERAM</b></div>
 
 <div id="home">
-<div id="instB"></div><div id="prB"></div><div id="vaB"></div><div id="auB"></div>
+<div id="wvB"></div><div id="instB"></div><div id="prB"></div><div id="vaB"></div><div id="auB"></div>
 <section id="bookH" class="bkh" aria-label="DEFTERAM">
 <div class="bk-top"><span class="bk-dust" aria-hidden="true"><i style="--x:12%;--d:0s"></i><i style="--x:30%;--d:1.2s"></i><i style="--x:55%;--d:.6s"></i><i style="--x:72%;--d:2s"></i><i style="--x:88%;--d:1.5s"></i></span>
 <div class="bk-show" id="bkShow" aria-label="Photos"><div class="bk-cap"><b></b><small></small></div><div class="bk-dots"></div></div>
@@ -2031,7 +2031,7 @@ function bookHero(){var c=$('bkChips');if(!c)return;bookShow();var pm=all().filt
  var t=$('bkTel');t.href='tel:'+CFG.phone.replace(/\s/g,'');t.lastChild.textContent=CFG.phone}
 /* Contenu de l'accueil modifié par l'administrateur (sans toucher au code) */
 var SITE={};try{SITE=JSON.parse(localStorage.getItem('defteram_site')||'{}')||{}}catch(e){SITE={}}
-var SITEF=[['inst','#instB','📲 Bandeau « Installe DEFTERAM »'],['hero','#bookH','📖 Grand livre en haut de l’accueil'],['ev','#evB','🎉 Annonce d’événement (NAFAR…)'],['pr','#prB','🤲 Pratiques spirituelles (recommandation du Khalif)'],['kur','#kurB','📿 Kurusam · Sama kuruss (Wird, Wazifa)'],['bad','#badB','🎖️ Al Badri (poème de remerciement)'],['quick','#quick','⚡ Boutons rapides (Favoris, Coran, Zikr…)'],['pt','#ptime','🕌 Heures de prière'],['school','#school','🏫 Carte de l’école en ligne'],['wa','#waC','💬 Chaîne WhatsApp'],['push','#pushB','🔔 Bandeau des notifications'],['live','#liveB','🔴 Bandeau du Live'],['libs','.lbns','📚 Bannières des bibliothèques'],['srh','.srh','🕋 Sciences islamiques (accueil)']];
+var SITEF=[['inst','#instB','📲 Bandeau « Installe DEFTERAM »'],['hero','#bookH','📖 Grand livre en haut de l’accueil'],['ev','#evB','🎉 Annonce d’événement (NAFAR…)'],['wv','#wvB','💙 Bouton « Soutenir DEFTERAM » (Wave)'],['pr','#prB','🤲 Pratiques spirituelles (recommandation du Khalif)'],['kur','#kurB','📿 Kurusam · Sama kuruss (Wird, Wazifa)'],['bad','#badB','🎖️ Al Badri (poème de remerciement)'],['quick','#quick','⚡ Boutons rapides (Favoris, Coran, Zikr…)'],['pt','#ptime','🕌 Heures de prière'],['school','#school','🏫 Carte de l’école en ligne'],['wa','#waC','💬 Chaîne WhatsApp'],['push','#pushB','🔔 Bandeau des notifications'],['live','#liveB','🔴 Bandeau du Live'],['libs','.lbns','📚 Bannières des bibliothèques'],['srh','.srh','🕋 Sciences islamiques (accueil)']];
 function T2(x){var o=TRO[lang];return (o&&o[x])||x}
 function esc2(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function siteCss(){var e=$('siteCss');if(!e){e=document.createElement('style');e.id='siteCss';document.head.appendChild(e)}var f=SITE.f||{};e.textContent=SITEF.filter(function(x){return f[x[0]]===false}).map(function(x){return x[1]+'{display:none!important}'}).join('')}
@@ -2060,7 +2060,7 @@ function home(){
  var lr=lastRead();qi.push(lr?['📍',T('Reprendre','Resume','متابعة'),lr]:['🧼',T('Apprendre','Learn','تعلّم'),function(){openCat('pratique')}]);
  qi.forEach(function(x){
   var b=document.createElement('button');b.className='qk';b.innerHTML='<i>'+x[0]+'</i>'+x[1];b.onclick=x[2];q.appendChild(b)});
- instBanner();bookHero();evBanner();prBanner();if(!PRC.ld){PRC.ld=1;prLoad()}kurBanner();badBanner();vaBanner();vaLoad();auBanner();showStats();schoolCard();ptRender();waCard();pushBanner();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
+ wvBanner();instBanner();bookHero();evBanner();prBanner();if(!PRC.ld){PRC.ld=1;prLoad()}kurBanner();badBanner();vaBanner();vaLoad();auBanner();showStats();schoolCard();ptRender();waCard();pushBanner();liveLoad();liveBanner();if(!EC.fetched){EC.fetched=1;eLoad(schoolCard)}var g=$('groups');g.innerHTML='';
  sarihaSec(g);libBanners(g);siteCss();siteRub(g);
  G.forEach(function(grp){if(grp.hide)return;var go=(SITE.g||{})[grp.i[0][0]]||{};if(go.h)return;
   var h=document.createElement('h2');h.className='gh';h.textContent=go.t?T2(go.t):L(grp.t);g.appendChild(h);
@@ -3178,7 +3178,7 @@ function drawGuide(){
 
 function T(fr,en,ar){var o=TRO[lang];if(o&&o[fr])return o[fr];return lang==='ar'?ar:lang==='en'?en:fr}
 var SB={url:'',key:''};
-var CFG={url:'',waveLink:'',wave:'+221 710876405',om:'+221 710876405',wa:'221784712919',mail:'Alynourouba@gmail.com',phone:'+221 78 471 29 19',by:'Mouhmadoul Aly Ba'};
+var CFG={url:'',waveLink:'https://pay.wave.com/m/M_sn_l_8DYG8duKFM/c/sn/',wave:'+221 710876405',om:'+221 710876405',wa:'221784712919',mail:'Alynourouba@gmail.com',phone:'+221 78 471 29 19',by:'Mouhmadoul Aly Ba'};
 var prof={name:'',shares:0,rate:0,theme:'auto'};
 try{prof=Object.assign(prof,JSON.parse(localStorage.getItem('defteram_prof')||'{}'))}catch(e){}
 function sp(){save('defteram_prof',prof)}
@@ -3320,6 +3320,17 @@ function authors(){
  var al=$('al');if(!ks.length){al.innerHTML='<p class="empty"></p>';al.firstChild.textContent=T("Aucun auteur pour le moment. Ajoute un texte avec le nom de l'auteur.",'No authors yet. Add a text with the author name.','لا مؤلفين بعد. أضف نصا مع اسم مؤلفه.')}
  ks.forEach(function(k){var b=document.createElement('button');b.className='mi';b.innerHTML='<i>✍️</i><span></span>';b.lastChild.textContent=k+' ('+m[k].length+')';b.onclick=function(){grp=false;openCat('search',m[k],k)};al.appendChild(b)})}
 function copy(v){if(navigator.clipboard)navigator.clipboard.writeText(v).then(function(){toast(T('Numéro copié','Number copied','تم نسخ الرقم'))}).catch(function(){})}
+/* Bouton « Soutenir DEFTERAM » avec Wave, en haut de l'accueil : ouvre le lien de paiement Wave */
+var WVLOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1dc8ff"/><path d="M8 20c4-5 8-5 12 0s8 5 12 0 8-5 8-5" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/><path d="M8 31c4-5 8-5 12 0s8 5 12 0 8-5 8-5" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" opacity=".75"/></svg>';
+(function(){var e=document.createElement('style');e.textContent='#wvB:empty{display:none}.wvb{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:10px 14px;border:0;border-radius:20px;color:#fff;font:inherit;text-align:start;text-decoration:none;overflow:hidden;cursor:pointer;background:linear-gradient(120deg,#0a8fd8,#1dc8ff 60%,#5fdcff);box-shadow:0 10px 22px rgba(10,143,216,.35),inset 0 0 0 1.5px rgba(255,255,255,.5)}'
++'.wvb:before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:wvShine 3.6s ease-in-out infinite}@keyframes wvShine{0%,55%{left:-60%}100%{left:130%}}'
++'.wvb .wvl{flex:none;width:46px;height:46px;border-radius:14px;box-shadow:0 0 0 2.5px #fff,0 4px 10px rgba(0,0,0,.2)}.wvb .wvl svg{display:block;width:100%;height:100%}.wvb .wvt{flex:1;min-width:0}.wvb b{display:block;font-size:1rem;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wvb small{display:block;font-size:.76rem;opacity:.95}'
++'.wvb .wvg{flex:none;background:#fff;color:#0a7fc0;font-weight:900;font-size:.85rem;border-radius:99px;padding:8px 14px;box-shadow:0 4px 10px rgba(0,0,0,.15)}@media (prefers-reduced-motion:reduce){.wvb:before{animation:none;display:none}}';document.head.appendChild(e)})();
+function wvBanner(){var w=$('wvB');if(!w)return;if(!CFG.waveLink){w.innerHTML='';return}if(w.dataset.l===lang&&w.firstChild)return;w.dataset.l=lang;w.innerHTML='';
+ var a=document.createElement('a');a.className='wvb';a.href=CFG.waveLink;a.target='_blank';a.rel='noopener';
+ a.innerHTML='<span class="wvl">'+WVLOGO+'</span><span class="wvt"><b></b><small></small></span><span class="wvg"></span>';
+ a.querySelector('b').textContent=X5('Soutenir DEFTERAM','Support DEFTERAM','ادعم DEFTERAM');a.querySelector('small').textContent=X5('Payer avec Wave','Pay with Wave','ادفع عبر Wave');a.querySelector('.wvg').textContent=X5('Donner','Give','تبرّع');
+ a.setAttribute('aria-label',X5('Soutenir DEFTERAM avec Wave','Support DEFTERAM with Wave','ادعم DEFTERAM عبر Wave'));w.appendChild(a)}
 function support(){
  function card(c,name,num,steps,link,lbl){return '<div class="pay" style="background:'+c+'"><b>'+name+'</b><div class="num">'+(num||T('Numéro à venir','Number coming soon','الرقم قريبا'))+'</div>'+(link?'<a class="btn" style="display:inline-block;margin:0 8px 6px 0;background:#fff;color:#111;font-weight:700;text-decoration:none" href="'+link+'" target="_blank" rel="noopener">'+lbl+'</a>':'')+(num?'<button data-c="'+num+'">'+T('Copier le numéro','Copy number','نسخ الرقم')+'</button>':'')+'<div style="margin-top:8px;font-size:.9rem">'+steps+'</div></div>'}
  page(T('Soutenir le projet','Support the project','ادعم المشروع'),
