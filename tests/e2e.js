@@ -910,6 +910,14 @@ function mockSupabase(state){
     await p.click('#kur .kur-c >> nth=1'); await p.waitForTimeout(200); await p.click('.kur-one'); await p.click('.kur-one');
     for (let k=0;k<30;k++) await p.click('.kur-tap'); await p.waitForTimeout(1000);
     ok(/ÉTAPE 4/.test(await p.textContent('.kur-l')) && /Fâtihi/.test(await p.textContent('.kur-n')), 'Kurusam : 30 Astaghfirullah puis passage seul à la Salât al-Fâtih');
+    { ok((await p.$$('.kur-look .klm button')).length===4 && /Cercle/.test(await p.textContent('.kur-look .klm button.on')) && (await p.$$('.kur-k1 svg .kbx')).length>0 && (await p.$$('.kur-look .klc button')).length===8, 'Kurusam : kurus réaliste « Cercle » par défaut, 4 modèles et 8 couleurs');
+      const c0=+(await p.textContent('.kur-tap b')); await p.click('.kur-tap'); ok(+(await p.textContent('.kur-tap b'))===c0+1 && (await p.$$('.kur-k1 .kbx.on')).length===c0+1, 'Kurusam : modèle Cercle, chaque toucher allume un grain');
+      await p.click('.kur-look .klm button >> nth=3'); await p.waitForTimeout(200); ok(await p.isVisible('.kur-k3') && (await p.$$('.kur-k3 .k3b')).length>=8 && +(await p.textContent('.kur-tap b'))===c0+1, 'Kurusam : modèle « Gros plan », le compte est gardé');
+      await p.click('.kur-look .klc button >> nth=5'); await p.waitForTimeout(200); ok(await p.isVisible('.kur-k3.kc-corail') && (await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('defteram_kur'));return s.km===3&&s.kc==='corail'})), 'Kurusam : couleur Corail gardée sur le téléphone');
+      await p.click('.kur-tap'); ok(+(await p.textContent('.kur-tap b'))===c0+2, 'Kurusam : modèle Gros plan, le toucher compte');
+      await p.click('.kur-look .klm button >> nth=2'); await p.waitForTimeout(200); ok(await p.isVisible('.kur-k2.kdk') && (await p.$$('.kur-k2 .kbx.on')).length===c0+2, 'Kurusam : modèle « Suspendu »');
+      await p.click('.kur-look .klm button >> nth=0'); await p.waitForTimeout(200); ok(await p.isVisible('.kur-ros') && !(await p.$('.kur-look .klc')), 'Kurusam : modèle « Simple » (l’ancien) toujours disponible');
+      await p.click('.kur-look .klm button >> nth=1'); }
     await p.evaluate(()=>{KUR.i=8;KUR.c=0;kurDraw()}); await p.click('.kur-one'); await p.waitForTimeout(300);
     ok(await p.isVisible('.kur-done') && (await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('defteram_kur'));return Object.values(s.d)[0].waz}))===1, 'Kurusam : fin de la Wazifa enregistrée sur le téléphone');
     { const ch=await b.newContext({serviceWorkers:'block',reducedMotion:'reduce'}); const hp=await newPage(ch,{name:'hifz'});
