@@ -75,6 +75,9 @@ const f2=r2.j.audio.url.split('/').pop();let d=await A('libdel',{id:'atest001'})
 g=await fetch(ROOT+'media/audios/../../server.js');ok(g.status===404,'pas d’accès hors du dossier');
 let bad=await A('chunk',{id:'AAAAAAAAAAAAAAAAAAAA',i:0,data:'AAAA'});ok(bad.s===404,'id inconnu refusé',bad);
 const vis=await fetch(B+'audio?a=begin',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"item":"x","mime":"audio/mpeg","size":10}'});ok(vis.status===403,'visiteur refusé');
+{ const c=await fetch(ROOT+'cours'),t=await c.text();ok(c.status===200&&/<title>DEFTERAM/.test(t)&&c.headers.get('cache-control')==='no-cache','« Mes cours » : /cours sert l’application');
+  const m=await fetch(ROOT+'cours.webmanifest');ok(m.status===200&&(await m.json()).short_name==='Mes cours','« Mes cours » : manifeste servi');
+  const x=await fetch(ROOT+'cours/index.html');ok(x.status===404,'« Mes cours » : rien d’autre sous /cours/'); }
 
     console.log('Photos des guides et Maqâmât sur le disque');
     const U = async (a, b, h) => { const r = await fetch(B + 'upload?a=' + a, { method: 'POST', headers: h || H, body: JSON.stringify(b) }); return { s: r.status, j: await r.json().catch(() => null) }; };

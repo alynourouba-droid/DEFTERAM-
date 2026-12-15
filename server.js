@@ -19,7 +19,7 @@ const API = new Set(fs.readdirSync(path.join(ROOT, 'api'))
   .filter(f => f.endsWith('.js') && !f.startsWith('_')).map(f => f.slice(0, -3)));
 
 // Seuls ces fichiers et dossiers sont publics (jamais api/, android/, tests/, .env, etc.).
-const PUBLIC_FILES = new Set(['index.html', '404.html', 'sw.js', 'manifest.webmanifest', 'privacy.html',
+const PUBLIC_FILES = new Set(['index.html', '404.html', 'sw.js', 'manifest.webmanifest', 'cours.webmanifest', 'privacy.html',
   'robots.txt', 'sitemap.xml', 'og.jpg', 'sahi-imtati.mp3',
   'favicon.ico', 'apple-touch-icon.png', 'apple-touch-icon-precomposed.png', 'llms.txt']);  // demandés tout seuls par les navigateurs et les iPhone (sinon : erreurs 404)
 const PUBLIC_DIRS = new Set(['.well-known', 'audio', 'b', 'icons', 'img', 'm', 'maq', 'pub', 'q', 'txt', 'videos']);
@@ -37,8 +37,8 @@ const COMPRESS = /\.(html|js|json|webmanifest|css|txt|xml|svg)$/;
 
 // Mêmes règles de cache que vercel.json.
 function cacheFor(p) {
-  if (p === '/' || p === '/index.html' || p === '/sw.js') return 'no-cache';
-  if (p === '/manifest.webmanifest') return 'public, max-age=3600';
+  if (p === '/' || p === '/index.html' || p === '/sw.js' || p === '/cours') return 'no-cache';
+  if (p === '/manifest.webmanifest' || p === '/cours.webmanifest') return 'public, max-age=3600';
   if (p.startsWith('/media/')) return 'public, max-age=31536000, immutable';
   if (p.startsWith('/m/')) return 'public, max-age=31536000, immutable';
   if (p.startsWith('/b/') || p.startsWith('/videos/')) return 'public, max-age=604800';
@@ -275,6 +275,8 @@ const server = http.createServer((req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     return sendFile(req, res, path.join(MEDIA, m[1], m[2]), p);
   }
+  // « Mes cours » sur l'écran d'accueil : la même application, ouverte directement sur les cours (voir cours.webmanifest)
+  if (p === '/cours' || p === '/cours/') return sendFile(req, res, path.join(ROOT, 'index.html'), '/cours');
   const f = publicPath(p);
   if (!f) return notFound(req, res);
   sendFile(req, res, f, p === '/' ? '/' : p);

@@ -23,6 +23,7 @@
 // Leçons du Coran mot par mot (enseignant) : POST hzgive / hzok / hzdel { user, n, nm, ok } ; l'élève récite par cœur avec voice { rec: n }
 // Coran mot par mot : POST /api/ecole?a=hifz { s:{ n: versets appris }, j, last:{n,v} } (élève inscrit) → visible par l'enseignant dans « eleves » (hz)
 const crypto = require('crypto');
+const webpush = require('web-push');
 const { P, cfg, redis, sha, readBody, MEDIA_URL, mediaDir, rmMedia } = require('./_lib');
 const VMIME = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/aac': 'aac' };
 
@@ -82,6 +83,37 @@ module.exports = async (req, res) => {
     async function push(u, from, text, extra) {
       const m = JSON.stringify(Object.assign({ f: from, x: text, t: Date.now() }, extra || {}));
       await redis(c, [['RPUSH', P + 'emsg:' + u, m], ['LTRIM', P + 'emsg:' + u, -300, -1], ['HINCRBY', P + (from === 's' ? 'eun' : 'eus'), u, 1]]);
+      try { await notify(u, from, text, extra || {}); } catch (e) { /* le message est gardé même si la notification échoue */ }
+    }
+    // Notification sur le téléphone (même si DEFTERAM est fermé) : l'élève reçoit les messages de l'Oustaz, l'Oustaz ceux des élèves
+    async function notify(u, from, text, ex) {
+      const to = from === 't' ? u : admin;
+      if (!to) return;
+      const [vals] = await redis(c, [['HVALS', P + 'epush:' + to]]);
+      const subs = (vals || []).map(parse).filter(Boolean);
+      if (!subs.length) return;
+      const k = await require('./push').keys(c);
+      webpush.setVapidDetails('https://defteram.com', k.publicKey, k.privateKey);
+      let body = ex.a ? (ex.r ? '🎤 Récitation par cœur' : '🎙️ Message vocal') : String(text || '');
+      if (body.length > 140) body = body.slice(0, 137) + '…';
+      let title = '💬 Message de ton Oustaz';
+      if (from === 's') { const [r] = await redis(c, [['HGET', P + 'eins', u]]); const x = parse(r) || {}; title = '💬 ' + (clean(x.name, 40) || nameOf(u)) + ' · Cours en ligne'; }
+      const payload = JSON.stringify({ title, body, url: '#/p/cours', snd: 2, icon: 'icons/notif-256.png', t: Date.now() });
+      const gone = [];
+      await Promise.all(subs.map(s => webpush.sendNotification(s, payload, { TTL: 86400 }).catch(e => { if (e && (e.statusCode === 404 || e.statusCode === 410)) gone.push(sha(s.endpoint)); })));
+      if (gone.length) await redis(c, [['HDEL', P + 'epush:' + to, ...gone]]);
+    }
+
+    // Ce téléphone reçoit les notifications des messages des cours (élève ou Oustaz)
+    if (a === 'psub' && req.method === 'POST') {
+      const b = await readBody(req) || {}, s = b.sub || {}, hk = P + 'epush:' + me;
+      if (b.off) { if (typeof b.endpoint === 'string') await redis(c, [['HDEL', hk, sha(b.endpoint)]]); return send(200, { ok: true }); }
+      if (!s.endpoint || typeof s.endpoint !== 'string' || !/^https:\/\/[^\s]{8,500}$/.test(s.endpoint) || !s.keys || typeof s.keys.p256dh !== 'string' || typeof s.keys.auth !== 'string' || s.keys.p256dh.length > 200 || s.keys.auth.length > 100) return send(400, { error: 'bad_sub' });
+      if (await limited('psub', 10)) return send(429, { error: 'rate_limit' });
+      const [n] = await redis(c, [['HLEN', hk]]);
+      if (n >= 6) await redis(c, [['DEL', hk]]);
+      await redis(c, [['HSET', hk, sha(s.endpoint), JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, t: Date.now() })]]);
+      return send(200, { ok: true });
     }
 
     if (a === 'moi') {
