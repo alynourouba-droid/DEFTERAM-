@@ -116,7 +116,7 @@ function serve(){
         if(STATS_ON){ process.env.KV_REST_API_URL='https://fake-redis.test'; process.env.KV_REST_API_TOKEN='t'; } else { delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN; }
         q.query = Object.fromEntries(new URL(q.url,'http://x').searchParams); return statsFn(q, r);
       }
-      { const sm = new URL(q.url,'http://x').pathname.match(/^\/s\/(?:([cgp])\/)?([^/]+)$/); if(sm){ q.query = { k: sm[1]||'t', id: decodeURIComponent(sm[2]) }; return sFn(q, r); } }  // réécritures de vercel.json
+      { const sm = new URL(q.url,'http://x').pathname.match(/^\/s\/(?:([cgpa])\/)?([^/]+)$/); if(sm){ q.query = Object.assign(Object.fromEntries(new URL(q.url,'http://x').searchParams), { k: sm[1]||'t', id: decodeURIComponent(sm[2]) }); return sFn(q, r); } }  // réécritures de vercel.json
       let p = decodeURIComponent(new URL(q.url,'http://x').pathname); if(p.endsWith('/')) p += 'index.html';
       if(p==='/cours') p='/index.html';  // « Mes cours » (server.js et vercel.json)
       const f = path.join(ROOT, p);
@@ -1466,6 +1466,12 @@ function mockSupabase(state){
     r=await fetch(BASE+'api/audio?a=like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:x.id,d:'autre-telephone-1',on:true})}).then(r=>r.json()); ok(r.lk===2, 'un autre téléphone aime aussi → 2');
     r=await fetch(BASE+'api/audio?a=like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:x.id,d:'autre-telephone-1',on:true})}).then(r=>r.json()); ok(r.lk===2, 'le même téléphone ne compte pas deux fois');
     r=await fetch(BASE+'api/audio?a=like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'anexistepas',d:'autre-telephone-1',on:true})}); ok(r.status===404||r.status===400, 'J’aime sur un audio inconnu refusé', r.status);
+    await pv.click('#aufs .aucp button:has-text("Partager")'); await pv.waitForTimeout(1500);
+    { const sz=await pv.evaluate(()=>{const i=document.querySelector('#shc .shc-pv img');return i?[i.naturalWidth,i.naturalHeight]:null}); ok(sz&&sz[0]===1080&&sz[1]===1350 && /cet audio/.test(await pv.textContent('#shc')) && /Partager l’image/.test(await pv.textContent('#shc')), 'partager un audio : belle image 1080×1350 avec la photo, comme les poèmes', sz); }
+    await pv.click('#shc .shc-x'); ok(!(await pv.$('#shc')), 'fenêtre de partage fermée');
+    { const r1=await fetch(BASE+'s/a/'+x.id,{redirect:'manual'}), h1=await r1.text(); ok(r1.status===200 && /og:title" content="🎧 Ramadan · 1re partie · DEFTERAM"/.test(h1) && /Waajuji Pulaar/.test(h1) && new RegExp('#/p/audios/i/'+x.id).test(h1) && /og:image" content="[^"]+"/.test(h1), 'lien /s/a/… : aperçu de l’audio (titre, photo) puis ouvre l’audio', h1.match(/og:image" content="[^"]+"/));
+      const r2=await fetch(BASE+'s/a/inconnu123',{redirect:'manual'}); ok(r2.status===302, 'lien audio inconnu : renvoi vers l’accueil'); }
+    { const pz=await newPage(cv,{name:'audio-lien',allowErr:true,allow404:true}); await pz.goto(BASE+'#/p/audios/i/'+x.id); await pz.waitForTimeout(1500); ok(await pz.isVisible('#aufs') && /Ramadan · 1re partie/.test(await pz.textContent('#aufs .autit')), 'le lien partagé ouvre directement l’audio'); await pz.close(); }
     await pv.click('#auCmB'); await pv.waitForTimeout(400); ok(await pv.isVisible('#auCm') && /premier à commenter/.test(await pv.textContent('#auCm')), 'commentaires : liste vide « Sois le premier »');
     if(await pv.$('#auCmN')) await pv.fill('#auCmN','Aminata');
     await pv.fill('#auCmT','Machaa Allah, très beau waajuji 🤲'); await pv.click('#auCmGo'); await pv.waitForTimeout(800);

@@ -139,6 +139,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/s/a/:id",
+      "destination": "/api/guides?a=share&k=a&id=:id"
+    },
+    {
       "source": "/s/p/:id",
       "destination": "/api/guides?a=share&k=p&id=:id"
     },
