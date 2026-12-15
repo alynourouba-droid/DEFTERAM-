@@ -465,6 +465,10 @@ function mockSupabase(state){
     const k0=JSON.parse(REDIS['defteram:eins']['eleve.diallo']); k0.until=Date.now()-1000; REDIS['defteram:eins']['eleve.diallo']=JSON.stringify(k0);
     await ps.goto(BASE+'#/p/cours'); await ps.waitForTimeout(1800);
     t=await ps.textContent('#crs'); ok(/mois gratuit est fini/.test(t) && /1\s?000 F/.test(t) && /77 111 22 33/.test(t) && !/Leçon 1/.test(t), 'mois gratuit fini : prix et numéro Wave, leçons cachées');
+    ok(/^https:\/\/pay\.wave\.com\//.test(await ps.getAttribute('#ecWave','href')||''), 'mois gratuit fini : bouton « Payer avec Wave » (lien Wave)');
+    r=await E(pa,'profil',{name:'Oustaz Ba',price:1000,wave:'77 111 22 33',wlink:'https://pay.wave.com/m/TEST_lien/c/sn/'}); ok(r.ok && r.j.prof.wlink==='https://pay.wave.com/m/TEST_lien/c/sn/', 'Oustaz : enregistre son lien de paiement Wave');
+    r=await E(pa,'profil',{name:'Oustaz Ba',price:1000,wave:'77 111 22 33',wlink:'https://evil.example/pay'}); ok(r.ok && r.j.prof.wlink==='', 'lien Wave : seulement pay.wave.com');
+    await E(pa,'profil',{name:'Oustaz Ba',price:1000,wave:'77 111 22 33',om:''});
     await ps.fill('#ecPayRef','TX-9'); await ps.click('#ecPaySend'); await ps.waitForTimeout(1500);
     ok(/Paiement envoyé/.test(await ps.textContent('#crs')), 'élève : paiement envoyé');
     r=await E(ps,'payok',{user:'eleve.diallo'}); ok(r.err==='not_admin', 'un élève ne peut pas confirmer son paiement');
