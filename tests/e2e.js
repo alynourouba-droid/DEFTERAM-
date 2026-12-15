@@ -886,10 +886,12 @@ function mockSupabase(state){
     ok((await p.$$('#kur .kur-c')).length===3, 'Kurusam : Wird, Wazifa et Hadra proposés');
     await p.waitForTimeout(800);
     { const W=JSON.parse(fs.readFileSync(path.join(__dirname,'..','txt','wazifa.json'),'utf8')).t, H=W.filter(x=>x[0]==='h2').length;
-      const got=await p.evaluate(()=>{const b=document.getElementById('kurDu');if(!b)return null;const all=[...b.querySelectorAll('.kur-dd')];return {n:all.length,last:b===document.getElementById('kur').lastElementChild,open:all[0]&&all[0].open,txt:[...b.querySelectorAll('.mqt')].map(m=>[...m.children].map(e=>e.classList.contains('mqv')?[...e.querySelectorAll('p')].map(q=>q.textContent).join('|'):e.textContent.trim()).join('\n')).join('\n')}});
+      const got=await p.evaluate(()=>{const b=document.getElementById('kurDu');if(!b)return null;return {n:b.querySelectorAll('.book').length,au:b.querySelectorAll('.author').length,last:b===document.getElementById('kur').lastElementChild,ss:/Silsila/.test(b.textContent)}});
+      ok(got && got.n===H+1 && got.au===2 && got.last && got.ss, 'Kurusam : en bas, une carte par doua de la Wazifa ('+H+') + la Silsila, comme les poèmes');
+      let txt=[];for(let i=0;i<H;i++){ await p.evaluate(i=>kurDuPage(i),i); await p.waitForTimeout(150); txt.push(await p.evaluate(()=>[...document.querySelector('#kdp .mqt').children].map(e=>e.classList.contains('mqv')?[...e.querySelectorAll('p')].map(q=>q.textContent).join('|'):e.textContent.trim()).join('\n'))); }
       const want=W.filter(x=>x[0]!=='h2').map(x=>x[0]==='v'?x[1]+'|'+x[2]:((x[1]?x[1]+' ':'')+(x[2]||'')).trim()).join('\n');
-      ok(got && got.n===H && got.last && got.open, 'Kurusam : douas de la Wazifa en bas de la page ('+H+' parties)');
-      ok(got && got.txt===want, 'Kurusam : texte des douas identique au fichier (rien de changé)'); }
+      ok(txt.join('\n')===want, 'Kurusam : texte des douas identique au fichier (rien de changé)');
+      await p.click('#pgB'); await p.waitForTimeout(400); ok(await p.isVisible('#kurDu'), 'Kurusam : retour de la doua vers la page Kurusam'); }
     await p.click('#kur .kur-c >> nth=1'); await p.waitForTimeout(200); await p.click('.kur-one'); await p.click('.kur-one');
     for (let k=0;k<30;k++) await p.click('.kur-tap'); await p.waitForTimeout(1000);
     ok(/ÉTAPE 4/.test(await p.textContent('.kur-l')) && /Fâtihi/.test(await p.textContent('.kur-n')), 'Kurusam : 30 Astaghfirullah puis passage seul à la Salât al-Fâtih');
