@@ -38,7 +38,7 @@ const SIDS = SUBJ.map(s => s.id);
 const LEVELS = ['debutant', 'moyen', 'avance'];
 const SLOTS = ['soir', 'matin', 'weekend'];
 const KINDS = { cours: 60, lecons: 200, devoirs: 100, ann: 50 };
-const DEF = { name: 'Oustaz', bio: 'Enseignant de l’école en ligne DEFTERAM.', sched: 'Lun–Ven 20h–22h · Sam–Dim 8h–10h', photo: '', price: 0, wave: '', om: '', pst: 1, hid: [], hzfree: false };
+const DEF = { name: 'Oustaz', bio: 'Enseignant de l’école en ligne DEFTERAM.', sched: 'Lun–Ven 20h–22h · Sam–Dim 8h–10h', photo: '', price: 0, wave: '', om: '', wlink: '', pst: 1, hid: [], hzfree: false };
 const MONTH = 30 * 86400000;
 const parse = s => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
@@ -227,7 +227,7 @@ module.exports = async (req, res) => {
     }
     if (a === 'profil') {
       const p = { name: clean(b.name, 60) || DEF.name, bio: cleanML(b.bio, 500), sched: clean(b.sched, 120), photo: isUrl(b.photo) ? b.photo : '',
-        price: Math.max(0, Math.min(1000000, parseInt(b.price, 10) || 0)), wave: clean(b.wave, 30), om: clean(b.om, 30) };
+        price: Math.max(0, Math.min(1000000, parseInt(b.price, 10) || 0)), wave: clean(b.wave, 30), om: clean(b.om, 30), wlink: /^https:\/\/pay\.wave\.com\/[A-Za-z0-9_\/.-]{4,120}$/.test(String(b.wlink || '').trim()) ? String(b.wlink).trim() : '' };
       const [r0] = await redis(c, [['GET', P + 'ecole']]); const p0 = parse(r0) || {}; p.pst = p0.pst || DEF.pst; p.hid = p0.hid || []; p.hzfree = !!p0.hzfree;
       await redis(c, [['SET', P + 'ecole', JSON.stringify(p)]]);
       return send(200, { ok: true, prof: p });
