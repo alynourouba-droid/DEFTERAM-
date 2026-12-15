@@ -4694,8 +4694,10 @@ function eSubjChips(box,ids){var I=EC.info||{subjects:[]};[['coran','Coran'],['c
  box.appendChild(gel('div','ec-g',G[1]));var c=gel('div','mk-ch');L.forEach(function(x){c.appendChild(gel('span','',x.icon+' '+x.fr))});box.appendChild(c)})}
 function coursesPage(){page('🏫 '+T('Cours en ligne','Online courses','دروس عن بعد'),'<div id="crs"></div>');$('pg').dataset.k='co';ecDraw();eLoad(ecDraw,true)}
 /* ===== Cours en ligne : apprendre le Coran mot par mot (texte Tanzil inchangé, récitations Islamic Network) ===== */
-var HZREC=['ar.husary','ar.abdulbasitmurattal','ar.hudhaify','ar.husarymujawwad'];
-var HZRN={'ar.husary':['Al-Husary','الحصري'],'ar.abdulbasitmurattal':['Abdul Basit','عبد الباسط'],'ar.hudhaify':['Al-Hudhaify','الحذيفي'],'ar.husarymujawwad':['Al-Husary (mujawwad)','الحصري (مجود)']};
+var HZREC=['ar.husary','alijaber','ar.abdulbasitmurattal','ar.hudhaify','ar.husarymujawwad'];
+var HZAJ=['alijaber',64,'Ali Jaber','علي جابر'],HZAJX={'2:236':1,'112:1':1,'114:5':1,'114:6':1};
+function hzUrl(n,v){var r=hzRecInfo();if(r[0]==='alijaber'){if(!HZAJX[n+':'+v])return 'https://archive.org/download/quran_Ali_Jaber_64kbps_'+('00'+n).slice(-3)+'/'+('00'+v).slice(-3)+'.mp3';toast(T('Ce verset n’existe pas avec Ali Jaber : voix d’Al-Husary.','This verse is not available by Ali Jaber: Al-Husary instead.','هذه الآية غير متوفرة بصوت علي جابر: بصوت الحصري.'));r=RECS[1]}return 'https://cdn.islamic.network/quran/audio/'+r[1]+'/'+r[0]+'/'+(qOff(n)+v)+'.mp3'}
+var HZRN={'alijaber':['Ali Jaber','علي جابر'],'ar.husary':['Al-Husary','الحصري'],'ar.abdulbasitmurattal':['Abdul Basit','عبد الباسط'],'ar.hudhaify':['Al-Hudhaify','الحذيفي'],'ar.husarymujawwad':['Al-Husary (mujawwad)','الحصري (مجود)']};
 var HZORD=[1];for(var hzi=114;hzi>=2;hzi--)HZORD.push(hzi);
 function hzNextS(n){var i=HZORD.indexOf(n);return i>-1&&i+1<HZORD.length?HZORD[i+1]:0}
 function hzRN(id){var x=HZRN[id]||['',''];return lang==='ar'?x[1]:x[0]}
@@ -4709,19 +4711,19 @@ function hzStreak(o){var n=0,d=new Date();if(o.days.indexOf(hzDay(d))<0)d.setDat
 function hzDone(o,n){return (o.s[n]||[]).length}
 function hzStats(o){var v=0,s=0;Object.keys(o.s).forEach(function(k){var c=(o.s[k]||[]).length;v+=c;if(QSUR[k-1]&&c>=QSUR[k-1][0])s++});return {v:v,s:s,j:hzStreak(o)}}
 function hzWords(a){var o=[],pre='';a.split(' ').forEach(function(w){if(!w)return;if(!/[ء-يٮ-ۓ]/.test(w)){if(w==='۞'){pre=w+' ';return}if(o.length)o[o.length-1]+=' '+w;else pre+=w+' ';return}o.push(pre+w);pre=''});return o}
-function hzRecInfo(){for(var i=0;i<RECS.length;i++)if(RECS[i][0]===HZ.rec)return RECS[i];return RECS[1]}
+function hzRecInfo(){if(HZ.rec==='alijaber')return HZAJ;for(var i=0;i<RECS.length;i++)if(RECS[i][0]===HZ.rec)return RECS[i];return RECS[1]}
 var HZW={};function hzWKey(){return HZ.n+':'+(HZ.v+1)}
 function hzWCheck(cnt){var k=hzWKey();if(HZW[k]!==undefined)return;HZW[k]=null;var n=HZ.n,v=HZ.v;
  fetch('https://api.quran.com/api/v4/verses/by_key/'+k+'?words=true&word_fields=text_uthmani').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var w=((j.verse||{}).words||[]).filter(function(x){return x.char_type_name==='word'});HZW[k]=w.length===cnt;if(HZ.n===n&&HZ.v===v&&hzHere())hzDraw()}).catch(function(){delete HZW[k]})}
 var HZWA=null;function hzSay(i){var k=hzWKey();if(!HZW[k])return false;if(HZ.au)hzStop();if(HZWA){try{HZWA.pause()}catch(e){}}
  HZWA=new Audio('https://audio.qurancdn.com/wbw/'+('00'+HZ.n).slice(-3)+'_'+('00'+(HZ.v+1)).slice(-3)+'_'+('00'+(i+1)).slice(-3)+'.mp3');HZWA.playbackRate=HZ.slow?.8:1;var p=HZWA.play();if(p&&p.catch)p.catch(function(){});return true}
-function hzBsm(){if(HZWA){try{HZWA.pause()}catch(e){}}hzStop();var r=hzRecInfo();var au=new Audio('https://cdn.islamic.network/quran/audio/'+r[1]+'/'+r[0]+'/1.mp3');HZ.au=au;au.onplay=au.onpause=hzMark;au.onended=function(){HZ.au=null;hzMark()};au.onerror=function(){HZ.au=null;hzMark()};var p=au.play();if(p&&p.catch)p.catch(function(){})}
+function hzBsm(){if(HZWA){try{HZWA.pause()}catch(e){}}hzStop();var au=new Audio(hzUrl(1,1));HZ.au=au;au.onplay=au.onpause=hzMark;au.onended=function(){HZ.au=null;hzMark()};au.onerror=function(){HZ.au=null;hzMark()};var p=au.play();if(p&&p.catch)p.catch(function(){})}
 function hzStop(){if(HZWA&&!hzHere()){try{HZWA.pause()}catch(e){}}if(HZ.au){try{HZ.au.pause()}catch(e){}HZ.au.onended=null;HZ.au.onerror=null;HZ.au=null}HZ.cnt=0;hzMark()}
 function hzMark(){var b=$('hzPlay');if(b)b.textContent=HZ.au&&!HZ.au.paused?'⏸':'▶'}
 function hzHere(){return view==='pg'&&$('pg').dataset.k==='hz1'}
 function hzPlay(again){if(!HZ.d)return;if(HZ.au&&!again){if(HZ.au.paused){var p0=HZ.au.play();if(p0&&p0.catch)p0.catch(function(){})}else HZ.au.pause();hzMark();return}
  if(HZ.au){HZ.au.onended=null;HZ.au.onerror=null;try{HZ.au.pause()}catch(e){}}
- if(!again)HZ.cnt=0;var r=hzRecInfo(),au=new Audio('https://cdn.islamic.network/quran/audio/'+r[1]+'/'+r[0]+'/'+(qOff(HZ.n)+HZ.v+1)+'.mp3');HZ.au=au;au.playbackRate=HZ.slow?.75:1;
+ if(!again)HZ.cnt=0;var au=new Audio(hzUrl(HZ.n,HZ.v+1));HZ.au=au;au.playbackRate=HZ.slow?.75:1;
  au.onplay=au.onpause=hzMark;au.ontimeupdate=function(){if(!hzHere())hzStop()};
  au.onended=function(){HZ.cnt++;if(HZ.rep&&HZ.cnt<3&&hzHere())hzPlay(true);else{HZ.au=null;HZ.cnt=0;hzMark()}};
  au.onerror=function(){toast(T('Récitation indisponible : vérifie Internet.','Recitation unavailable: check the Internet.','التلاوة غير متاحة: تحقق من الإنترنت.'));HZ.au=null;hzMark()};
@@ -4729,7 +4731,7 @@ function hzPlay(again){if(!HZ.d)return;if(HZ.au&&!again){if(HZ.au.paused){var p0
 function hzCard(g){var o=hzStats(hzSt()),b=gel('button','hz-card');b.type='button';b.id='hzCard';
  b.innerHTML='<span class="hz-new"></span><small>AR JANGOU</small><b></b><span class="hz-s"></span><span class="hz-go"></span><i class="hz-ar" aria-hidden="true">القرآن</i>';
  b.querySelector('.hz-new').textContent=T('NOUVEAU','NEW','جديد');b.querySelector('b').textContent=T('Apprendre le Coran mot par mot','Learn the Quran word by word','تعلّم القرآن كلمة كلمة');
- b.querySelector('.hz-s').textContent=o.v?'⭐ '+o.v+' '+T('versets appris','verses learned','آية محفوظة'):T('Écoute, répète, touche le mot. 4 récitateurs.','Listen, repeat, tap the word. 4 reciters.','استمع، كرّر، المس الكلمة. ٤ قرّاء.');
+ b.querySelector('.hz-s').textContent=o.v?'⭐ '+o.v+' '+T('versets appris','verses learned','آية محفوظة'):T('Écoute, répète, touche le mot. 5 récitateurs.','Listen, repeat, tap the word. 5 reciters.','استمع، كرّر، المس الكلمة. ٥ قرّاء.');
  b.querySelector('.hz-go').textContent='▶ '+(o.v?T('Continuer','Continue','تابع'):T('Commencer','Start','ابدأ'));b.onclick=hzPage;g.appendChild(b)}
 function hzAgo(t){var m=Math.round((Date.now()-t)/60000);if(m<60)return m<=1?'à l’instant':'il y a '+m+' min';var h=Math.round(m/60);if(h<24)return 'il y a '+h+' h';var j=Math.round(h/24);return j===1?'hier':'il y a '+j+' jours'}
 function hzTeach(d,A){d.appendChild(gel('p','note','📖 Le progrès de tes élèves dans « Apprendre le Coran mot par mot ». Il s’affiche quand l’élève pratique avec son compte.'));
@@ -4761,7 +4763,7 @@ function hzOpen(n,v){n=Math.max(1,Math.min(114,Math.round(+n)||1));hzStop();HZ.n
 function hzDraw(){var w=$('hzp');if(!w||!HZ.d)return;w.innerHTML='';var n=HZ.n,s=QSUR[n-1],d=HZ.d,ws=hzWords(d.a[HZ.v]),o=hzSt(),dn=o.s[n]||[],fin=HZ.w>=ws.length;
  var hd=gel('div','hz-top');hd.appendChild(gel('b','',s[2]+' · '+T('Verset ','Verse ','الآية ')+(HZ.v+1)+'/'+s[0]));hd.appendChild(gel('small','',fin?T('Verset terminé','Verse done','انتهت الآية'):T('Mot ','Word ','الكلمة ')+(HZ.w+1)+' '+T('sur','of','من')+' '+ws.length));
  var pb=gel('div','hz-bar');pb.appendChild(gel('i'));pb.firstChild.style.width=Math.round(100*dn.length/s[0])+'%';hd.appendChild(pb);w.appendChild(hd);
- var rc=gel('div','hz-rec');rc.setAttribute('role','group');rc.setAttribute('aria-label',T('Récitateur','Reciter','القارئ'));HZREC.forEach(function(id){var r=RECS.filter(function(x){return x[0]===id})[0];if(!r)return;var b=gel('button',id===HZ.rec?'on':'',hzRN(id));b.type='button';b.setAttribute('aria-pressed',id===HZ.rec);b.onclick=function(){HZ.rec=id;save('defteram_hzrec',id);var pl=HZ.au&&!HZ.au.paused;hzStop();hzDraw();if(pl)hzPlay()};rc.appendChild(b)});w.appendChild(rc);
+ var rc=gel('div','hz-rec');rc.setAttribute('role','group');rc.setAttribute('aria-label',T('Récitateur','Reciter','القارئ'));HZREC.forEach(function(id){var b=gel('button',id===HZ.rec?'on':'',hzRN(id));b.type='button';b.setAttribute('aria-pressed',id===HZ.rec);b.onclick=function(){HZ.rec=id;save('defteram_hzrec',id);var pl=HZ.au&&!HZ.au.paused;hzStop();hzDraw();if(pl)hzPlay()};rc.appendChild(b)});w.appendChild(rc);
  var c=gel('div','hz-v'+(fin?' fin':'')),wb=gel('div','hz-ws');wb.lang='ar';wb.dir='rtl';
  if(HZ.v===0&&n!==1&&n!==9){var bs=gel('button','hz-bs','بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');bs.type='button';bs.lang='ar';bs.setAttribute('aria-label',T('Écouter la Basmala','Listen to the Basmala','استمع إلى البسملة'));bs.onclick=hzBsm;c.appendChild(bs)}
  hzWCheck(ws.length);var wok=HZW[hzWKey()]===true;ws.forEach(function(x,i){var b=gel('button','hz-w'+(i<HZ.w?' ok':i===HZ.w?' cur':'')+(wok?' snd':''),x);b.type='button';b.lang='ar';if(i!==HZ.w&&wok){b.onclick=function(){hzSay(i)};b.setAttribute('aria-label',T('Écouter : ','Listen: ','استمع: ')+x)}if(i===HZ.w){b.setAttribute('aria-label',T('Mot à dire : ','Word to say: ','الكلمة: ')+x);b.onclick=function(){hzSay(i);HZ.w++;if(HZ.w>=ws.length){var o2=hzSt(),a2=o2.s[n]||[];if(a2.indexOf(HZ.v)<0)a2.push(HZ.v);o2.s[n]=a2;o2.last={n:n,v:HZ.v+1};var td=hzDay();if(o2.days.indexOf(td)<0){o2.days.push(td);o2.days=o2.days.slice(-400)}hzSave(o2)}hzDraw();var nb=$('hzp').querySelector('.hz-w.cur');if(nb)nb.focus({preventScroll:true})}}else if(!wok)b.tabIndex=-1;wb.appendChild(b)});c.appendChild(wb);if(wok)c.appendChild(gel('p','hz-snd','🔊 '+T('Touche un mot pour l’écouter','Tap a word to hear it','المس كلمة لتسمعها')));
@@ -4779,7 +4781,7 @@ function hzDraw(){var w=$('hzp');if(!w||!HZ.d)return;w.innerHTML='';var n=HZ.n,s
  var nv=pbtn('⏭',T('Verset suivant','Next verse','الآية التالية'),function(){if(HZ.v+1<s[0]){hzStop();HZ.v++;HZ.w=0;hzDraw()}});nv.disabled=HZ.v+1>=s[0];pl.appendChild(row);
  var op=gel('div','hz-op');[['rep','🔁 '+T('Répéter ×3','Repeat ×3','كرّر ×٣')],['slow','🐢 '+T('Plus lent','Slower','أبطأ')]].forEach(function(x){var b=gel('button',HZ[x[0]]?'on':'',x[1]);b.type='button';b.setAttribute('aria-pressed',!!HZ[x[0]]);b.onclick=function(){HZ[x[0]]=!HZ[x[0]];b.classList.toggle('on',HZ[x[0]]);b.setAttribute('aria-pressed',HZ[x[0]]);if(x[0]==='slow'&&HZ.au)HZ.au.playbackRate=HZ.slow?.75:1};op.appendChild(b)});pl.appendChild(op);
  pl.appendChild(gel('small','','🎧 '+(lang==='ar'?hzRecInfo()[3]:hzRecInfo()[2])+' · '+T('verset ','verse ','الآية ')+(HZ.v+1)));w.appendChild(pl);hzMark();
- w.appendChild(gel('p','hz-src',T('Texte : Tanzil · Traduction : Hamidullah · Récitations : Islamic Network · Audio mot par mot : Quran.com','Text: Tanzil · Recitations: Islamic Network','النص: تنزيل · التلاوات: Islamic Network')))}
+ w.appendChild(gel('p','hz-src',T('Texte : Tanzil · Traduction : Hamidullah · Récitations : Islamic Network, Archive.org (Ali Jaber) · Audio mot par mot : Quran.com','Text: Tanzil · Recitations: Islamic Network','النص: تنزيل · التلاوات: Islamic Network')))}
 function ecDraw(){var g=$('crs');if(!g||$('pg').dataset.k!=='co')return;g.innerHTML='';var I=EC.info||{prof:{name:'Oustaz'},subjects:[]},M=EC.moi,ins=M&&M.ins;eHead(g);hzCard(g);
  if(M&&M.admin){var n=M.adm?M.adm.pending+M.adm.unread:0;var ab=gel('button','btn fill wide','🗝️ '+T('Gérer l’école : demandes, élèves, cours','Manage the school','إدارة المدرسة')+(n?' ('+n+')':''));ab.style.marginBottom='12px';ab.onclick=function(){ADM.tab='co';admin()};g.appendChild(ab)}
  if(ins&&ins.s==='a'){ecStudent(g);return}

@@ -847,11 +847,12 @@ function mockSupabase(state){
       await hp.click('.hz-w >> nth=3'); ok(await hp.evaluate(()=>HZWA&&HZWA.src)==='https://audio.qurancdn.com/wbw/099_001_004.mp3' && await hp.evaluate(()=>HZ.w)===0, 'Coran mot par mot : toucher un mot le fait entendre');
       const src=await hp.evaluate(()=>fetch('q/099.json').then(r=>r.json()).then(j=>j.a[0]));
       ok(await hp.evaluate(()=>[...document.querySelectorAll('.hz-w')].map(x=>x.textContent).join(' '))===src, 'Coran mot par mot : mots du verset recopiés sans changement');
-      ok((await hp.$$('.hz-rec button')).length===4 && (await hp.$$('.hz-bs')).length===1, 'Coran mot par mot : 4 récitateurs et la Basmala');
+      ok((await hp.$$('.hz-rec button')).length===5 && /Ali Jaber/.test(await hp.textContent('.hz-rec')) && (await hp.$$('.hz-bs')).length===1, 'Coran mot par mot : 5 récitateurs (avec Ali Jaber) et la Basmala');
+      ok(await hp.evaluate(()=>{const o=HZ.rec;HZ.rec='alijaber';const a=hzUrl(96,1),b=hzUrl(114,5);HZ.rec=o;return a==='https://archive.org/download/quran_Ali_Jaber_64kbps_096/001.mp3'&&/islamic\.network\/quran\/audio\/128\/ar\.husary\/6235\.mp3$/.test(b)}), 'Coran mot par mot : Ali Jaber verset par verset, Al-Husary pour un verset manquant');
       while(await hp.$('.hz-w.cur')) await hp.click('.hz-w.cur');
       ok(await hp.isVisible('.hz-bravo') && await hp.evaluate(()=>JSON.parse(localStorage.getItem('defteram_hz')).s['99'][0])===0, 'Coran mot par mot : « Bravo ! » et verset gardé sur le téléphone');
       await hp.click('#hzNext'); ok(/Verset 2\/8/.test(await hp.textContent('.hz-top')), 'Coran mot par mot : verset suivant');
-      await hp.click('.hz-rec button >> nth=2'); ok(await hp.evaluate(()=>localStorage.getItem('defteram_hzrec'))==='"ar.hudhaify"', 'Coran mot par mot : choix du récitateur gardé');
+      await hp.click('.hz-rec button >> nth=3'); ok(await hp.evaluate(()=>localStorage.getItem('defteram_hzrec'))==='"ar.hudhaify"', 'Coran mot par mot : choix du récitateur gardé');
       await ch.close(); }
     { const cp=await b.newContext({serviceWorkers:'block'}); await cp.addInitScript(()=>{window.EV_NOW=Date.UTC(2026,11,13,12)}); const pp=await newPage(cp,{name:'pratiques'});
       await pp.goto(BASE); await pp.waitForTimeout(900);
