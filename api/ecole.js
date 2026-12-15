@@ -18,6 +18,7 @@
 //   POST /api/ecole?a=add     { k: 'cours' | 'lecons' | 'devoirs' | 'ann', item }   ·   POST /api/ecole?a=del { k, id }
 //   POST /api/ecole?a=live    { on }
 // Message vocal privé : POST /api/ecole?a=voice { data (base64, 1 Mo max), mime, d (secondes), user (enseignant seulement) } → gardé sur le disque (nom aléatoire)
+// Modèle Parcours (enseignant) : POST /api/ecole?a=style { pst: 1..6 } → le style que voient les élèves
 // Coran mot par mot : POST /api/ecole?a=hifz { s:{ n: versets appris }, j, last:{n,v} } (élève inscrit) → visible par l'enseignant dans « eleves » (hz)
 const crypto = require('crypto');
 const { P, cfg, redis, sha, readBody, MEDIA_URL, mediaDir, rmMedia } = require('./_lib');
@@ -35,7 +36,7 @@ const SIDS = SUBJ.map(s => s.id);
 const LEVELS = ['debutant', 'moyen', 'avance'];
 const SLOTS = ['soir', 'matin', 'weekend'];
 const KINDS = { cours: 60, lecons: 200, devoirs: 100, ann: 50 };
-const DEF = { name: 'Oustaz', bio: 'Enseignant de l’école en ligne DEFTERAM.', sched: 'Lun–Ven 20h–22h · Sam–Dim 8h–10h', photo: '', price: 0, wave: '', om: '' };
+const DEF = { name: 'Oustaz', bio: 'Enseignant de l’école en ligne DEFTERAM.', sched: 'Lun–Ven 20h–22h · Sam–Dim 8h–10h', photo: '', price: 0, wave: '', om: '', pst: 1 };
 const MONTH = 30 * 86400000;
 const parse = s => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
@@ -221,6 +222,15 @@ module.exports = async (req, res) => {
     if (a === 'profil') {
       const p = { name: clean(b.name, 60) || DEF.name, bio: cleanML(b.bio, 500), sched: clean(b.sched, 120), photo: isUrl(b.photo) ? b.photo : '',
         price: Math.max(0, Math.min(1000000, parseInt(b.price, 10) || 0)), wave: clean(b.wave, 30), om: clean(b.om, 30) };
+      const [r0] = await redis(c, [['GET', P + 'ecole']]); p.pst = (parse(r0) || {}).pst || DEF.pst;
+      await redis(c, [['SET', P + 'ecole', JSON.stringify(p)]]);
+      return send(200, { ok: true, prof: p });
+    }
+    if (a === 'style') {
+      const n = parseInt(b.pst, 10);
+      if (!(n >= 1 && n <= 6)) return send(400, { error: 'bad_style' });
+      const [r0] = await redis(c, [['GET', P + 'ecole']]);
+      const p = Object.assign({}, DEF, parse(r0) || {}, { pst: n });
       await redis(c, [['SET', P + 'ecole', JSON.stringify(p)]]);
       return send(200, { ok: true, prof: p });
     }
