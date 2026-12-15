@@ -18,7 +18,7 @@
 //   POST /api/ecole?a=add     { k: 'cours' | 'lecons' | 'devoirs' | 'ann', item }   ·   POST /api/ecole?a=del { k, id }
 //   POST /api/ecole?a=live    { on }
 // Message vocal privé : POST /api/ecole?a=voice { data (base64, 1 Mo max), mime, d (secondes), user (enseignant seulement) } → gardé sur le disque (nom aléatoire)
-// Modèle Parcours (enseignant) : POST /api/ecole?a=style { pst: 1..6 } → le style que voient les élèves
+// Modèle Parcours (enseignant) : POST /api/ecole?a=style { pst: 0 (ancienne page) ou 1..6 } → le style que voient les élèves
 // Réglages (enseignant) : POST /api/ecole?a=opts { hid: [matières cachées], hzfree: l'élève choisit seul ses sourates }
 // Leçons du Coran mot par mot (enseignant) : POST hzgive / hzok / hzdel { user, n, nm, ok } ; l'élève récite par cœur avec voice { rec: n }
 // Coran mot par mot : POST /api/ecole?a=hifz { s:{ n: versets appris }, j, last:{n,v} } (élève inscrit) → visible par l'enseignant dans « eleves » (hz)
@@ -256,7 +256,7 @@ module.exports = async (req, res) => {
     }
     if (a === 'style') {
       const n = parseInt(b.pst, 10);
-      if (!(n >= 1 && n <= 6)) return send(400, { error: 'bad_style' });
+      if (!(n >= 0 && n <= 6)) return send(400, { error: 'bad_style' });
       const [r0] = await redis(c, [['GET', P + 'ecole']]);
       const p = Object.assign({}, DEF, parse(r0) || {}, { pst: n });
       await redis(c, [['SET', P + 'ecole', JSON.stringify(p)]]);

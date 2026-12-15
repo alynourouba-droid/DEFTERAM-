@@ -425,13 +425,15 @@ function mockSupabase(state){
     await ps.click('#ecTco'); await ps.waitForTimeout(300);
     ok(await ps.$('#crs .pz.pz1') && (await ps.$$('#crs .pz1 .pz-st')).length===7 && !(await ps.$('#crs .ec-mini')), 'élève : onglet « Parcours », modèle 1 Chemin par défaut avec les 7 programmes');
     r=await E(ps,'style',{pst:3}); ok(r.err==='not_admin', 'modèle Parcours : seul l’enseignant le choisit');
-    r=await E(pa,'style',{pst:9}); ok(r.err==='bad_style', 'modèle Parcours : numéro 1 à 6 seulement');
+    r=await E(pa,'style',{pst:9}); ok(r.err==='bad_style', 'modèle Parcours : numéro 0 à 6 seulement');
     await pa.evaluate(()=>{ADM.tab='co';EC.etab='ps';admin()}); await pa.waitForTimeout(1500);
-    ok((await pa.$$('#adm .pz-pick')).length===6 && (await pa.$$('#adm .pz-pick .pz-demo .pz')).length===6 && /Modèle actuel/.test(await pa.textContent('#adm .pz-pick.on')), 'administration : onglet « 🎨 Modèle » avec les 6 aperçus');
-    await pa.click('#adm .pz-pick:nth-child(4) .btn.fill'); await pa.waitForTimeout(900);
+    ok((await pa.$$('#adm .pz-pick')).length===7 && (await pa.$$('#adm .pz-pick .pz-demo .pz')).length===7 && /Modèle actuel/.test(await pa.textContent('#adm .pz-pick.on')), 'administration : ancienne page + 6 modèles, avec aperçus');
+    await pa.click('#adm .pz-pick:nth-child(5) .btn.fill'); await pa.waitForTimeout(900);
     r=await E(ps,'info'); ok(r.j.prof.pst===4 && /Arches/.test(await pa.textContent('#adm .pz-pick.on')), 'administration : choisit le modèle 4 Arches');
     await E(pa,'profil',{name:'Oustaz Ba',bio:'',sched:''}); r=await E(ps,'info'); ok(r.j.prof.pst===4, 'modèle Parcours gardé quand le profil est enregistré');
     for(const n of [1,2,3,4,5,6]){ await ps.evaluate(n=>{EC.info.prof.pst=n;EC.stab='co';ecDraw()},n); ok(await ps.$('#crs .pz.pz'+n) && /Coran mot par mot/.test(await ps.textContent('#crs .pz')), 'élève : modèle Parcours '+n+' affiché'); }
+    await ps.evaluate(()=>{EC.info.prof.pst=0;EC.stab='co';ecDraw()}); ok(!(await ps.$('#crs .pz')) && await ps.isVisible('#crs .ec-mini') && /Mes cours/.test(await ps.textContent('#ecTco')), 'ancienne page « Mes cours » (modèle 0) toujours possible');
+    r=await E(pa,'style',{pst:0}); ok(r.ok && r.j.prof.pst===0, 'Oustaz : peut choisir l’ancienne page'); await E(pa,'style',{pst:4});
     await ps.evaluate(()=>{EC.info.prof.pst=4;ecDraw()}); await ps.click('#crs .pz-a:has-text("Al-Akhdari")'); await ps.waitForTimeout(400);
     ok(await ps.isVisible('#ecsp') && /Al-Akhdari/.test(await ps.textContent('#pg')), 'Parcours : toucher un programme ouvre sa page (leçons)');
     r=await E(ps,'hzgive',{user:'eleve.diallo',n:99,nm:'Az-Zalzala'}); ok(r.err==='not_admin', 'leçon de Coran : seul l’Oustaz la donne');
