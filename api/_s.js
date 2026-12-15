@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
     else if (k === 'a') {
       let x = null, ph = '', gd = null;
       try { const { P, cfg, redis } = require('./_lib'); const c = cfg(); if (c) { const [v] = await redis(c, [['HGET', P + 'lib', id]]); x = v ? JSON.parse(v) : null;
-        if (x) { const gk = x.g || auSlug(x.gn); const [p2] = await redis(c, [['HGET', P + 'auph', gk]]); ph = p2 || ''; if (x.g) gd = await guide(x.g); } } } catch (e) { x = null; }
+        if (x) { const gk = x.g || auSlug(x.gn); const [p2] = await redis(c, [['HGET', P + 'auph', gk]]); ph = p2 || ''; if (x.g) gd = (SHARE.g && SHARE.g[x.g] && { name: SHARE.g[x.g].n, photos: [SHARE.g[x.g].i] }) || await guide(x.g); } } } catch (e) { x = null; }
       if (x) {
         const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(ph);
         if (q.img) { if (m) { res.statusCode = 200; res.setHeader('Content-Type', m[1]); res.setHeader('Cache-Control', 'public, max-age=3600'); return res.end(Buffer.from(m[2], 'base64')); } res.statusCode = 302; res.setHeader('Location', '/og.jpg'); return res.end(); }
