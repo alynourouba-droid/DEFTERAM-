@@ -15,7 +15,7 @@ srv.listen(0, async () => {
   await p.goto('http://localhost:' + srv.address().port + '/index.html');
   await p.waitForTimeout(800);
   const data = await p.evaluate(() => {
-    const out = { t: {}, c: {} }, cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+    const out = { t: {}, c: {}, g: {} }, cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
     // même choix de guide que la photo du lecteur (libAv)
     const libOf = b => { const ks = Object.keys(LIBS).filter(x => { try { return LIBS[x].img && LIBS[x].has(b); } catch (e) { return false; } }), big = ['tivaouane', 'fassgounass'];
       return (b.lib && ks.indexOf(b.lib) >= 0 ? b.lib : 0) || ks.filter(x => x === b.cat)[0] || ks.filter(x => big.indexOf(x) < 0)[0] || ks[0]; };
@@ -25,6 +25,7 @@ srv.listen(0, async () => {
       out.t[b.id] = { t: cut(b.title, 90), ar: cut(b.ar, 90), a: cut(b.au || '', 80), g: cut(L ? L.name : '', 80), i: img, f: face(L), l: cut((b.lines || [])[0], 140), c: b.cat };
     });
     Object.keys(NAME).forEach(k => { const n = NAME[k]; if (!n) return; const L = LIBS[k]; out.c[k] = { t: cut(n.fr, 90), ar: cut(n.ar, 90), g: L && L.name ? cut(L.name, 80) : '', i: L && L.img ? L.img : '', f: L && L.img ? face(L) : '' }; });
+    out.g = {}; GBUILT.forEach(g => { out.g[g.id] = { n: cut(g.name, 80), i: (APH[g.id] && !/^data:/.test(APH[g.id]) ? APH[g.id] : '') || (g.photos && g.photos[0]) || '' }; });  // guides intégrés : aperçu des audios (/s/a/…)
     return out;
   });
   const file = path.join(ROOT, 'api', '_share.json');
