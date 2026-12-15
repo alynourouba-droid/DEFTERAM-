@@ -397,7 +397,7 @@ function mockSupabase(state){
     await ps.goto(BASE+'#/p/cours'); await ps.waitForTimeout(1800);
     t=await ps.textContent('#crs'); ok(/INSCRIPTION CONFIRMÉE/.test(t) && /Prochain cours/.test(t) && /Leçon 1/.test(t) && !/Leçon du ghousl/.test(t) && /Réciter/.test(t) && /Bienvenue à tous/.test(t), 'élève : son espace (prochain cours, leçons de ses matières, devoirs, annonces)');
     ok(/Rejoindre/.test(await ps.textContent('#crs .callb')), 'élève : « Le cours est en direct · Rejoindre »');
-    ok(await ps.isVisible('#ecTms') && await ps.isVisible('#ecThz') && !(await ps.$('#ecChat')), 'élève : onglets « Mes cours », « Coran », « Oustaz »');
+    ok(await ps.isVisible('#ecTms') && await ps.isVisible('#ecThz') && !(await ps.$('#ecChat')), 'élève : onglets « Parcours », « Coran », « Oustaz »');
     await ps.click('#ecThz'); await ps.waitForTimeout(300); ok(await ps.isVisible('#hzCard') && !/Demander/.test(await ps.textContent('#hzCard')), 'élève accepté : Coran mot par mot ouvert');
     await ps.click('#ecTms'); await ps.waitForTimeout(1200); ok(await ps.isVisible('#ecChat .ecw-priv') && await ps.isVisible('#ecChat .ecw-mic'), 'élève : messages privés avec bouton vocal');
     await ps.fill('#ecChat textarea','Salam Oustaz'); await ps.click('#ecChat .btn.fill'); await ps.waitForTimeout(900);
@@ -422,6 +422,20 @@ function mockSupabase(state){
     ok(hz && hz.v===4 && Object.keys(hz.s).join()==='112', 'Coran mot par mot : données invalides refusées par le serveur', hz);
     await pa.evaluate(()=>{ADM.tab='co';EC.etab='hz';admin()}); await pa.waitForTimeout(1500);
     t=await pa.textContent('#adm'); ok(/Awa Diallo/.test(t) && /4 versets/.test(t) && /1 sourate finie/.test(t) && (await pa.$$('#adm .hz-tc')).length>=1, 'enseignant : onglet « Coran mot par mot » avec le progrès de chaque élève');
+    await ps.click('#ecTco'); await ps.waitForTimeout(300);
+    ok(await ps.$('#crs .pz.pz1') && (await ps.$$('#crs .pz1 .pz-st')).length===7 && !(await ps.$('#crs .ec-mini')), 'élève : onglet « Parcours », modèle 1 Chemin par défaut avec les 7 programmes');
+    r=await E(ps,'style',{pst:3}); ok(r.err==='not_admin', 'modèle Parcours : seul l’enseignant le choisit');
+    r=await E(pa,'style',{pst:9}); ok(r.err==='bad_style', 'modèle Parcours : numéro 1 à 6 seulement');
+    await pa.evaluate(()=>{ADM.tab='co';EC.etab='ps';admin()}); await pa.waitForTimeout(1500);
+    ok((await pa.$$('#adm .pz-pick')).length===6 && (await pa.$$('#adm .pz-pick .pz-demo .pz')).length===6 && /Modèle actuel/.test(await pa.textContent('#adm .pz-pick.on')), 'administration : onglet « 🎨 Modèle » avec les 6 aperçus');
+    await pa.click('#adm .pz-pick:nth-child(4) .btn.fill'); await pa.waitForTimeout(900);
+    r=await E(ps,'info'); ok(r.j.prof.pst===4 && /Arches/.test(await pa.textContent('#adm .pz-pick.on')), 'administration : choisit le modèle 4 Arches');
+    await E(pa,'profil',{name:'Oustaz Ba',bio:'',sched:''}); r=await E(ps,'info'); ok(r.j.prof.pst===4, 'modèle Parcours gardé quand le profil est enregistré');
+    for(const n of [1,2,3,4,5,6]){ await ps.evaluate(n=>{EC.info.prof.pst=n;EC.stab='co';ecDraw()},n); ok(await ps.$('#crs .pz.pz'+n) && /Coran mot par mot/.test(await ps.textContent('#crs .pz')), 'élève : modèle Parcours '+n+' affiché'); }
+    await ps.evaluate(()=>{EC.info.prof.pst=4;ecDraw()}); await ps.click('#crs .pz-a:has-text("Al-Akhdari")'); await ps.waitForTimeout(400);
+    ok(await ps.isVisible('#ecsp') && /Al-Akhdari/.test(await ps.textContent('#pg')), 'Parcours : toucher un programme ouvre sa page (leçons)');
+    await ps.click('#pgB'); await ps.waitForTimeout(1200); await ps.click('#crs .pz-a:has-text("Coran mot par mot")'); await ps.waitForTimeout(800);
+    ok(await ps.evaluate(()=>document.getElementById('pg').dataset.k==='hz1'), 'Parcours : « Coran mot par mot » ouvre la sourate en cours');
     await E(pa,'live',{on:false}); r=await E(ps,'moi'); ok(!r.j.live, 'cours en direct terminé');
     ok(r.j.ins.until-Date.now()>29*86400000 && !r.j.ins.paid, '1er mois gratuit');
     await E(pa,'profil',{name:'Oustaz Ba',bio:'',sched:'',price:1000,wave:'77 111 22 33',om:''});
