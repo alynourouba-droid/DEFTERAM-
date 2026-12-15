@@ -960,6 +960,12 @@ function mockSupabase(state){
       for (let k=0;k<142;k++) await pp.click('.kur-tap',{force:true});
       ok(await pp.evaluate(()=>JSON.parse(localStorage.getItem('defteram_pr')).tatb1['2026-12-13'].b)===142 && /Fois complètes\s*1/.test(await pp.textContent('.pr-st')) && (await pp.textContent('.kur-tap b'))==='1', 'compteur : 142 appuis = 1 fois complète de 141, compte gardé sur le téléphone');
       await pp.click('.kur-ctl button >> nth=0'); ok((await pp.textContent('.kur-tap b'))==='0', 'compteur : « Annuler 1 »');
+      ok((await pp.$$('.pr-c .kur-look .klm button')).length===4 && /Cercle/.test(await pp.textContent('.pr-c .kur-look .klm button.on')) && (await pp.$$('.pr-c .kur-k1 svg .kbx')).length===100 && (await pp.$$('.pr-c .kur-look .klc button')).length===8, 'Pratiques : kurus réaliste « Cercle », 4 modèles et 8 couleurs');
+      await pp.click('.pr-c .kur-tap',{force:true}); ok((await pp.$$('.pr-c .kur-k1 .kbx.on')).length===0 && (await pp.textContent('.kur-tap b'))==='1', 'Pratiques : compte sur le kurus Cercle');
+      await pp.click('.pr-c .kur-look .klm button >> nth=3'); await pp.waitForTimeout(200); await pp.click('.pr-c .kur-look .klc button >> nth=1'); await pp.waitForTimeout(200);
+      ok(await pp.isVisible('.pr-c .kur-k3.kc-ivoire') && (await pp.$$('.pr-c .k3b')).length>=8 && (await pp.textContent('.kur-tap b'))==='1', 'Pratiques : « Gros plan » couleur Ivoire, compte gardé');
+      await pp.click('.pr-c .kur-tap',{force:true}); ok((await pp.textContent('.kur-tap b'))==='2' && /Fois complètes\s*1/.test(await pp.textContent('.pr-st')), 'Pratiques : compte avec Gros plan');
+      await pp.click('.pr-c .kur-look .klm button >> nth=0'); await pp.waitForTimeout(200); await pp.click('.kur-ctl button >> nth=0'); await pp.click('.kur-ctl button >> nth=0'); ok(await pp.isVisible('.pr-c .kur-ros') && (await pp.textContent('.kur-tap b'))==='0', 'Pratiques : modèle « Simple » toujours là');
       await pp.click('#pgB'); await pp.waitForTimeout(200); await pp.click('#prx .pr-ck'); await pp.waitForTimeout(200);
       ok(/maîtres coraniques : 1 jour/.test(await pp.textContent('#prx .pr-tot')) && /fidèles : 141 fois/.test(await pp.textContent('#prx .pr-tot')) && await pp.isVisible('#prx .pr-days i.ok'), 'Pratiques : case « fait aujourd’hui », total et jour en vert');
       await pp.evaluate(()=>{localStorage.setItem('defteram_lang','ar')}); await pp.reload(); await pp.waitForTimeout(900);
