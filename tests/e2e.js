@@ -434,8 +434,31 @@ function mockSupabase(state){
     for(const n of [1,2,3,4,5,6]){ await ps.evaluate(n=>{EC.info.prof.pst=n;EC.stab='co';ecDraw()},n); ok(await ps.$('#crs .pz.pz'+n) && /Coran mot par mot/.test(await ps.textContent('#crs .pz')), 'élève : modèle Parcours '+n+' affiché'); }
     await ps.evaluate(()=>{EC.info.prof.pst=4;ecDraw()}); await ps.click('#crs .pz-a:has-text("Al-Akhdari")'); await ps.waitForTimeout(400);
     ok(await ps.isVisible('#ecsp') && /Al-Akhdari/.test(await ps.textContent('#pg')), 'Parcours : toucher un programme ouvre sa page (leçons)');
-    await ps.click('#pgB'); await ps.waitForTimeout(1200); await ps.click('#crs .pz-a:has-text("Coran mot par mot")'); await ps.waitForTimeout(800);
+    r=await E(ps,'hzgive',{user:'eleve.diallo',n:99,nm:'Az-Zalzala'}); ok(r.err==='not_admin', 'leçon de Coran : seul l’Oustaz la donne');
+    r=await E(pa,'hzgive',{user:'eleve.diallo',n:115,nm:'x'}); ok(r.err==='bad_surah', 'leçon de Coran : sourate 1 à 114 seulement');
+    r=await E(pa,'hzgive',{user:'eleve.diallo',n:99,nm:'Az-Zalzala'}); ok(r.ok && r.j.hzL.length===1 && r.j.hzL[0].s==='a', 'Oustaz : donne la leçon Az-Zalzala à l’élève');
+    r=await E(ps,'moi'); ok(r.j.ins.hzL[0].n===99 && r.j.msgs.some(m=>/Nouvelle leçon : Az-Zalzala/.test(m.x)), 'élève : reçoit sa leçon et un message');
+    await ps.evaluate(()=>new Promise(r=>eLoad(r)));
+    await ps.evaluate(()=>{hzOpen(1)}); await ps.waitForTimeout(400); ok(await ps.evaluate(()=>document.getElementById('pg').dataset.k==='hz') && (await ps.$$('#hzl .hz-lr')).length===1 && !(await ps.$('#hzQ')), 'élève : seulement les leçons de l’Oustaz (Al-Fâtiha fermée)');
+    await ps.evaluate(()=>{EC.stab='co';coursesPage()}); await ps.waitForTimeout(1200); await ps.evaluate(()=>{EC.info.prof.pst=4;ecDraw()}); await ps.click('#crs .pz-a:has-text("Coran mot par mot")'); await ps.waitForTimeout(800);
     ok(await ps.evaluate(()=>document.getElementById('pg').dataset.k==='hz1'), 'Parcours : « Coran mot par mot » ouvre la sourate en cours');
+    await ps.evaluate(()=>hzRecite(99)); await ps.waitForTimeout(800);
+    ok((await ps.$$('#hzr .hz-hv')).length===8 && await ps.isVisible('#hzMic') && await ps.evaluate(()=>getComputedStyle(document.querySelector('.hz-hv span')).filter.indexOf('blur')>-1), 'réciter par cœur : texte caché (8 versets) et bouton micro');
+    await ps.click('#hzr .hz-hv >> nth=0'); ok(await ps.evaluate(()=>document.querySelector('.hz-hv').classList.contains('see')), 'réciter par cœur : toucher un verset le montre si on oublie');
+    { const MD1=process.env.DEFTERAM_MEDIA_DIR; process.env.DEFTERAM_MEDIA_DIR=fs.mkdtempSync(path.join(require('os').tmpdir(),'defteram-e2e-rec-'));
+      r=await E(ps,'voice',{data:Buffer.alloc(3000,3).toString('base64'),mime:'audio/webm',d:40,rec:99}); ok(r.ok && r.j.msgs.some(m=>m.r===99&&m.a), 'élève : envoie sa récitation par cœur à l’Oustaz', r.err);
+      if(MD1===undefined) delete process.env.DEFTERAM_MEDIA_DIR; else process.env.DEFTERAM_MEDIA_DIR=MD1; }
+    r=await E(pa,'eleves'); ok(((r.j.students.find(s=>s.u==='eleve.diallo')||{}).hzL||[])[0].s==='r', 'Oustaz : la leçon passe à « Récitation envoyée »');
+    await pa.evaluate(()=>{ADM.tab='co';EC.etab='hz';admin()}); await pa.waitForTimeout(1500);
+    ok(/1 🎤/.test(await pa.textContent('#adm .ec-tabs')) && /Écouter/.test(await pa.textContent('#adm .hz-tlr.r')), 'Oustaz : récitation à écouter (onglet « 1 🎤 »)');
+    await pa.click('#adm .hz-tlr.r .btn.fill'); await pa.waitForTimeout(1200);
+    r=await E(ps,'moi'); ok(r.j.ins.hzL[0].s==='v' && r.j.msgs.some(m=>/Bravo ! Ta récitation de Az-Zalzala est validée/.test(m.x)), 'Oustaz : valide la récitation, l’élève reçoit « Bravo »');
+    r=await E(pa,'opts',{hid:['risala','muqaddima','quran','zzz'],hzfree:false}); ok(r.ok && r.j.prof.hid.join()==='risala,muqaddima', 'Oustaz : cache Ar-Risâla et Al-Muqaddima (pas le Coran)');
+    r=await E(ps,'info'); ok(!r.j.subjects.some(x=>x.id==='risala'||x.id==='muqaddima') && r.j.subjects.some(x=>x.id==='akhdari'), 'page : Ar-Risâla et Al-Muqaddima cachées');
+    await pa.evaluate(()=>{ADM.tab='co';EC.etab='ps';admin()}); await pa.waitForTimeout(1500);
+    ok((await pa.$$('#adm .pz-opt input[type=checkbox]')).length===6 && !(await pa.isChecked('#adm .pz-opt input[data-id=risala]')) && await pa.isDisabled('#adm .pz-opt input[data-id=quran]'), 'administration : cases « Programmes affichés »');
+    await pa.check('#adm .pz-opt input[data-id=risala]'); await pa.check('#adm .pz-opt input[data-id=muqaddima]'); await pa.click('#pzOptSave'); await pa.waitForTimeout(1000);
+    r=await E(ps,'info'); ok(r.j.subjects.length===6 && !r.j.prof.hzfree, 'administration : programmes remis, leçons données par l’Oustaz');
     await E(pa,'live',{on:false}); r=await E(ps,'moi'); ok(!r.j.live, 'cours en direct terminé');
     ok(r.j.ins.until-Date.now()>29*86400000 && !r.j.ins.paid, '1er mois gratuit');
     await E(pa,'profil',{name:'Oustaz Ba',bio:'',sched:'',price:1000,wave:'77 111 22 33',om:''});
@@ -866,7 +889,11 @@ function mockSupabase(state){
       await hp.click('#hzCard'); await hp.waitForTimeout(300);
       ok(await hp.isVisible('.hz-lock') && /Réservé aux élèves/.test(await hp.textContent('.hz-lock')) && /Créer mon compte/.test(await hp.textContent('#hzAsk')) && (await hp.$$('.hz-su')).length===0, 'Coran mot par mot : fermé tant que l’Oustaz n’a pas accepté');
       await hp.evaluate(()=>{location.hash='#/p/hifz/99'}); await hp.waitForTimeout(400); ok(await hp.isVisible('.hz-lock') && !(await hp.$('.hz-w')), 'Coran mot par mot : un lien direct vers une sourate reste fermé');
-      await hp.evaluate(()=>{EC.moi={ins:{s:'a'}};hzPage()}); await hp.waitForTimeout(300);
+      await hp.evaluate(()=>{EC.moi={ins:{s:'a',hzL:[]}};hzPage()}); await hp.waitForTimeout(300);
+      ok(await hp.isVisible('#hzAskT') && (await hp.$$('.hz-su')).length===0, 'Coran mot par mot : sans leçon, « Écrire à l’Oustaz »');
+      await hp.evaluate(()=>{EC.moi={ins:{s:'a',hzL:[{n:112,s:'a'},{n:114,s:'v'}]}};hzPage()}); await hp.waitForTimeout(300);
+      ok((await hp.$$('.hz-lr')).length===2 && (await hp.$$('.hz-lr .hz-rcb')).length===1, 'Coran mot par mot : les leçons de l’Oustaz, « Réciter par cœur » sauf si validée');
+      await hp.evaluate(()=>{EC.info=EC.info||{subjects:[]};EC.info.prof=Object.assign({},EC.info.prof,{hzfree:true});EC.moi={ins:{s:'a'}};hzPage()}); await hp.waitForTimeout(300);
       ok((await hp.$$('.hz-su')).length===114, 'Coran mot par mot : les 114 sourates, d’Al-Fâtiha à An-Nâs');
       ok(await hp.evaluate(()=>[...document.querySelectorAll('.hz-su i')].slice(0,4).map(x=>x.textContent).join(','))==='1,114,113,112' && await hp.evaluate(()=>document.querySelector('.hz-su:last-child i').textContent)==='2', 'Coran mot par mot : petites sourates en premier, Al-Baqara à la fin');
       await hp.fill('#hzQ','114'); ok((await hp.$$('.hz-su')).length===1, 'Coran mot par mot : recherche d’une sourate');

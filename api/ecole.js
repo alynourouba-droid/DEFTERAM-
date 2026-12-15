@@ -19,6 +19,8 @@
 //   POST /api/ecole?a=live    { on }
 // Message vocal privé : POST /api/ecole?a=voice { data (base64, 1 Mo max), mime, d (secondes), user (enseignant seulement) } → gardé sur le disque (nom aléatoire)
 // Modèle Parcours (enseignant) : POST /api/ecole?a=style { pst: 1..6 } → le style que voient les élèves
+// Réglages (enseignant) : POST /api/ecole?a=opts { hid: [matières cachées], hzfree: l'élève choisit seul ses sourates }
+// Leçons du Coran mot par mot (enseignant) : POST hzgive / hzok / hzdel { user, n, nm, ok } ; l'élève récite par cœur avec voice { rec: n }
 // Coran mot par mot : POST /api/ecole?a=hifz { s:{ n: versets appris }, j, last:{n,v} } (élève inscrit) → visible par l'enseignant dans « eleves » (hz)
 const crypto = require('crypto');
 const { P, cfg, redis, sha, readBody, MEDIA_URL, mediaDir, rmMedia } = require('./_lib');
@@ -36,7 +38,7 @@ const SIDS = SUBJ.map(s => s.id);
 const LEVELS = ['debutant', 'moyen', 'avance'];
 const SLOTS = ['soir', 'matin', 'weekend'];
 const KINDS = { cours: 60, lecons: 200, devoirs: 100, ann: 50 };
-const DEF = { name: 'Oustaz', bio: 'Enseignant de l’école en ligne DEFTERAM.', sched: 'Lun–Ven 20h–22h · Sam–Dim 8h–10h', photo: '', price: 0, wave: '', om: '', pst: 1 };
+const DEF = { name: 'Oustaz', bio: 'Enseignant de l’école en ligne DEFTERAM.', sched: 'Lun–Ven 20h–22h · Sam–Dim 8h–10h', photo: '', price: 0, wave: '', om: '', pst: 1, hid: [], hzfree: false };
 const MONTH = 30 * 86400000;
 const parse = s => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
@@ -55,7 +57,8 @@ module.exports = async (req, res) => {
   try {
     const [praw] = await redis(c, [['GET', P + 'ecole']]);
     const prof = Object.assign({}, DEF, parse(praw) || {});
-    if (a === 'info') { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300'); return send(200, { prof, subjects: SUBJ, levels: LEVELS, slots: SLOTS }); }
+    const VIS = SUBJ.filter(x => !(prof.hid || []).includes(x.id)), VIDS = VIS.map(x => x.id);
+    if (a === 'info') { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300'); return send(200, { prof, subjects: VIS, levels: LEVELS, slots: SLOTS }); }
 
     const hm = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
     if (!hm) return send(401, { error: 'not_signed_in' });
@@ -84,7 +87,7 @@ module.exports = async (req, res) => {
     if (a === 'moi') {
       const [raw, us] = await redis(c, [['HGET', P + 'eins', me], ['HGET', P + 'eus', me]]);
       const ins = parse(raw);
-      const out = { user: nameOf(me), admin: isAdmin, ins: ins ? { s: ins.s, name: ins.name, phone: ins.phone, age: ins.age, subj: ins.subj, level: ins.level, slot: ins.slot, msg: ins.msg, t: ins.t, until: ins.until || 0, paid: !!ins.paid, pay: ins.pay || null } : null };
+      const out = { user: nameOf(me), admin: isAdmin, ins: ins ? { s: ins.s, name: ins.name, phone: ins.phone, age: ins.age, subj: ins.subj, level: ins.level, slot: ins.slot, msg: ins.msg, t: ins.t, until: ins.until || 0, paid: !!ins.paid, pay: ins.pay || null, hzL: ins.hzL || [] } : null };
       if (isAdmin) { const [un, all] = await redis(c, [['HVALS', P + 'eun'], ['HVALS', P + 'eins']]);
         out.adm = { unread: (un || []).reduce((n, v) => n + (+v || 0), 0), pending: (all || []).filter(v => { const x = parse(v) || {}; return x.s === 'p' || (x.pay && x.pay.s === 'p'); }).length }; }
       if (ins && ins.s === 'a' && (ins.until || 0) < Date.now()) { out.expired = true; out.msgs = await fil(me); out.unread = +us || 0; if (q.read) await redis(c, [['HDEL', P + 'eus', me]]); }
@@ -105,7 +108,7 @@ module.exports = async (req, res) => {
       const [old] = await redis(c, [['HGET', P + 'eins', me]]);
       const o = parse(old);
       if (o && o.s === 'a') return send(409, { error: 'already_student' });
-      const subj = (Array.isArray(b.subj) ? b.subj : []).filter(x => SIDS.includes(x));
+      const subj = (Array.isArray(b.subj) ? b.subj : []).filter(x => VIDS.includes(x));
       const it = { name: clean(b.name, 60), phone: clean(b.phone, 30), age: clean(b.age, 10), subj, level: LEVELS.includes(b.level) ? b.level : '',
         slot: (Array.isArray(b.slot) ? b.slot : [b.slot]).filter(x => SLOTS.includes(x)), msg: cleanML(b.msg, 600), s: 'p', t: Date.now() };
       if (!it.name || !it.phone || !subj.length) return send(400, { error: 'missing' });
@@ -155,7 +158,8 @@ module.exports = async (req, res) => {
       const bd = await readBody(req, 1500000);
       if (!bd) return send(413, { error: 'too_big' });
       if (isAdmin && bd.user) { u = String(bd.user); from = 't'; const [r0] = await redis(c, [['HGET', P + 'eins', u]]); if (!parse(r0)) return send(404, { error: 'not_found' }); }
-      else { const [raw] = await redis(c, [['HGET', P + 'eins', me]]); const ins = parse(raw); if (!ins || ins.s !== 'a') return send(403, { error: 'not_student' }); }
+      let sins = null;
+      if (!(isAdmin && bd.user)) { const [raw] = await redis(c, [['HGET', P + 'eins', me]]); sins = parse(raw); if (!sins || sins.s !== 'a') return send(403, { error: 'not_student' }); }
       if (await limited('voice', 6)) return send(429, { error: 'rate_limit' });
       const ext = VMIME[String(bd.mime || '').split(';')[0]];
       if (!ext || typeof bd.data !== 'string') return send(400, { error: 'bad_audio' });
@@ -166,7 +170,9 @@ module.exports = async (req, res) => {
       const name = crypto.randomBytes(18).toString('base64').replace(/\+/g, '-').replace(/\//g, '_') + '.' + ext;
       require('fs').writeFileSync(require('path').join(md, 'audios', name), buf);
       const d = Math.max(1, Math.min(180, Math.round(+bd.d) || 1));
-      await push(u, from, '', { a: 'media/audios/' + name, d });
+      const rn = Math.floor(+bd.rec), lz = sins && (sins.hzL || []).find(l => l.n === rn);
+      if (lz) { lz.s = 'r'; lz.tr = Date.now(); await redis(c, [['HSET', P + 'eins', me, JSON.stringify(sins)]]); }
+      await push(u, from, '', Object.assign({ a: 'media/audios/' + name, d }, lz ? { r: rn } : {}));
       return send(200, { ok: true, msgs: await fil(u) });
     }
 
@@ -180,7 +186,7 @@ module.exports = async (req, res) => {
       const st = []; for (let j = 0; all && j < all.length; j += 2) { const v = parse(all[j + 1]); if (v) st.push(Object.assign({ u: all[j], ut: unr[all[j]] || 0, hz: hzr[all[j]] || null }, v)); }
       st.sort((x, y) => (x.s === 'p' ? 0 : 1) - (y.s === 'p' ? 0 : 1) || y.t - x.t);
       const L = await lists();
-      return send(200, { students: st, cours: L.cours, lecons: L.lecons, devoirs: L.devoirs, ann: L.ann, live: L.live && Date.now() - L.live.t < 4 * 3600000 ? L.live.room : null, prof });
+      return send(200, { students: st, cours: L.cours, lecons: L.lecons, devoirs: L.devoirs, ann: L.ann, live: L.live && Date.now() - L.live.t < 4 * 3600000 ? L.live.room : null, prof, all: SUBJ });
     }
     if (a === 'fil') {
       const u = String(q.user || '');
@@ -222,9 +228,31 @@ module.exports = async (req, res) => {
     if (a === 'profil') {
       const p = { name: clean(b.name, 60) || DEF.name, bio: cleanML(b.bio, 500), sched: clean(b.sched, 120), photo: isUrl(b.photo) ? b.photo : '',
         price: Math.max(0, Math.min(1000000, parseInt(b.price, 10) || 0)), wave: clean(b.wave, 30), om: clean(b.om, 30) };
-      const [r0] = await redis(c, [['GET', P + 'ecole']]); p.pst = (parse(r0) || {}).pst || DEF.pst;
+      const [r0] = await redis(c, [['GET', P + 'ecole']]); const p0 = parse(r0) || {}; p.pst = p0.pst || DEF.pst; p.hid = p0.hid || []; p.hzfree = !!p0.hzfree;
       await redis(c, [['SET', P + 'ecole', JSON.stringify(p)]]);
       return send(200, { ok: true, prof: p });
+    }
+    if (a === 'opts') {
+      const hid = (Array.isArray(b.hid) ? b.hid : []).filter(x => SIDS.includes(x) && x !== 'quran');
+      const [r0] = await redis(c, [['GET', P + 'ecole']]);
+      const p = Object.assign({}, DEF, parse(r0) || {}, { hid: [...new Set(hid)], hzfree: !!b.hzfree });
+      await redis(c, [['SET', P + 'ecole', JSON.stringify(p)]]);
+      return send(200, { ok: true, prof: p });
+    }
+    if (a === 'hzgive' || a === 'hzok' || a === 'hzdel') {
+      const u = String(b.user || ''), n = Math.floor(+b.n), nm = clean(b.nm, 60);
+      if (!(n >= 1 && n <= 114)) return send(400, { error: 'bad_surah' });
+      const [raw] = await redis(c, [['HGET', P + 'eins', u]]);
+      const ins = parse(raw);
+      if (!ins || ins.s !== 'a') return send(404, { error: 'not_found' });
+      const L = ins.hzL = ins.hzL || [], l = L.find(x => x.n === n);
+      let say = '';
+      if (a === 'hzgive') { if (l) { l.s = 'a'; l.t = Date.now(); } else { if (L.length >= 60) L.shift(); L.push({ n, t: Date.now(), s: 'a' }); } say = '📖 Nouvelle leçon : ' + nm + '. Apprends-la mot par mot, puis récite-la par cœur.'; }
+      else if (a === 'hzok') { if (!l) return send(404, { error: 'not_found' }); l.s = b.ok ? 'v' : 'a'; l.tv = Date.now(); say = b.ok ? '✅ Bravo ! Ta récitation de ' + nm + ' est validée.' : '🔁 ' + nm + ' : à revoir. Répète encore, puis récite-la de nouveau.'; }
+      else ins.hzL = L.filter(x => x.n !== n);
+      await redis(c, [['HSET', P + 'eins', u, JSON.stringify(ins)]]);
+      if (say) await push(u, 't', say);
+      return send(200, { ok: true, hzL: ins.hzL });
     }
     if (a === 'style') {
       const n = parseInt(b.pst, 10);
