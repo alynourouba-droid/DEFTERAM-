@@ -17,9 +17,11 @@
 //   POST /api/ecole?a=profil  { name, bio, sched, photo }
 //   POST /api/ecole?a=add     { k: 'cours' | 'lecons' | 'devoirs' | 'ann', item }   ·   POST /api/ecole?a=del { k, id }
 //   POST /api/ecole?a=live    { on }
+// Message vocal privé : POST /api/ecole?a=voice { data (base64, 1 Mo max), mime, d (secondes), user (enseignant seulement) } → gardé sur le disque (nom aléatoire)
 // Coran mot par mot : POST /api/ecole?a=hifz { s:{ n: versets appris }, j, last:{n,v} } (élève inscrit) → visible par l'enseignant dans « eleves » (hz)
 const crypto = require('crypto');
-const { P, cfg, redis, sha, readBody, MEDIA_URL } = require('./_lib');
+const { P, cfg, redis, sha, readBody, MEDIA_URL, mediaDir, rmMedia } = require('./_lib');
+const VMIME = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/aac': 'aac' };
 
 const SUBJ = [
   { id: 'quran', g: 'coran', icon: '📖', fr: 'Le Saint Coran', ar: 'القرآن الكريم', d: 'Lecture, tajwid et mémorisation' },
@@ -73,8 +75,8 @@ module.exports = async (req, res) => {
       const [m] = await redis(c, [['LRANGE', P + 'emsg:' + u, -200, -1]]);
       return (m || []).map(parse).filter(Boolean);
     }
-    async function push(u, from, text) {
-      const m = JSON.stringify({ f: from, x: text, t: Date.now() });
+    async function push(u, from, text, extra) {
+      const m = JSON.stringify(Object.assign({ f: from, x: text, t: Date.now() }, extra || {}));
       await redis(c, [['RPUSH', P + 'emsg:' + u, m], ['LTRIM', P + 'emsg:' + u, -300, -1], ['HINCRBY', P + (from === 's' ? 'eun' : 'eus'), u, 1]]);
     }
 
@@ -147,6 +149,26 @@ module.exports = async (req, res) => {
       return send(200, { ok: true });
     }
 
+    if (a === 'voice' && req.method === 'POST') {
+      let u = me, from = 's';
+      const bd = await readBody(req, 1500000);
+      if (!bd) return send(413, { error: 'too_big' });
+      if (isAdmin && bd.user) { u = String(bd.user); from = 't'; const [r0] = await redis(c, [['HGET', P + 'eins', u]]); if (!parse(r0)) return send(404, { error: 'not_found' }); }
+      else { const [raw] = await redis(c, [['HGET', P + 'eins', me]]); const ins = parse(raw); if (!ins || ins.s !== 'a') return send(403, { error: 'not_student' }); }
+      if (await limited('voice', 6)) return send(429, { error: 'rate_limit' });
+      const ext = VMIME[String(bd.mime || '').split(';')[0]];
+      if (!ext || typeof bd.data !== 'string') return send(400, { error: 'bad_audio' });
+      const buf = Buffer.from(bd.data, 'base64');
+      if (buf.length < 200 || buf.length > 1100000) return send(400, { error: 'bad_size' });
+      const md = mediaDir();
+      if (!md) return send(503, { error: 'no_disk' });
+      const name = crypto.randomBytes(18).toString('base64').replace(/\+/g, '-').replace(/\//g, '_') + '.' + ext;
+      require('fs').writeFileSync(require('path').join(md, 'audios', name), buf);
+      const d = Math.max(1, Math.min(180, Math.round(+bd.d) || 1));
+      await push(u, from, '', { a: 'media/audios/' + name, d });
+      return send(200, { ok: true, msgs: await fil(u) });
+    }
+
     // ---- enseignant (administrateur) ----
     if (!isAdmin) return send(403, { error: 'not_admin' });
 
@@ -172,7 +194,7 @@ module.exports = async (req, res) => {
       const [raw] = await redis(c, [['HGET', P + 'eins', u]]);
       const ins = parse(raw);
       if (!ins) return send(404, { error: 'not_found' });
-      if (s === 'x') { await redis(c, [['HDEL', P + 'eins', u], ['HDEL', P + 'ehz', u], ['DEL', P + 'emsg:' + u], ['HDEL', P + 'eun', u], ['HDEL', P + 'eus', u]]); return send(200, { ok: true }); }
+      if (s === 'x') { (await fil(u)).forEach(m => { if (m.a) rmMedia(m.a); }); await redis(c, [['HDEL', P + 'eins', u], ['HDEL', P + 'ehz', u], ['DEL', P + 'emsg:' + u], ['HDEL', P + 'eun', u], ['HDEL', P + 'eus', u]]); return send(200, { ok: true }); }
       if (s !== 'a' && s !== 'r') return send(400, { error: 'bad_status' });
       ins.s = s; ins.ta = Date.now(); if (s === 'a' && !ins.until) ins.until = Date.now() + MONTH;
       await redis(c, [['HSET', P + 'eins', u, JSON.stringify(ins)]]);
