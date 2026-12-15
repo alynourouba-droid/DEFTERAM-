@@ -886,7 +886,7 @@ function mockSupabase(state){
     ok((await p.$$('#kur .kur-c')).length===3, 'Kurusam : Wird, Wazifa et Hadra proposés');
     await p.waitForTimeout(800);
     { const got=await p.evaluate(()=>{const b=document.getElementById('kurDu');if(!b)return null;return {n:b.querySelectorAll('.book').length,au:b.querySelectorAll('.author').length,last:b===document.getElementById('kur').lastElementChild,t:b.textContent}});
-      ok(got && got.n===3 && got.au===3 && got.last && /Douas de la Wazifa/.test(got.t) && /Silsila/.test(got.t) && /ghayth al-qul/.test(got.t), 'Kurusam : en bas, la doua de la Wazifa (une seule carte), la Silsila et « Yâ Aḥmad at-Tijânî »');
+      ok(got && got.n===11 && got.au===3 && /Bismi l-Il/.test(got.t) && /Tawaçoul/.test(got.t) && got.last && /Douas de la Wazifa/.test(got.t) && /Silsila/.test(got.t) && /ghayth al-qul/.test(got.t), 'Kurusam : en bas, la doua de la Wazifa (une seule carte), la Silsila et les 9 poèmes de Tawassul');
       await p.click('#kurDu .book >> nth=0'); await p.waitForTimeout(1200);
       const W=JSON.parse(fs.readFileSync(path.join(__dirname,'..','txt','wazifa.json'),'utf8')).t;
       ok(await p.evaluate(()=>document.getElementById('pg').dataset.k==='txt') && (await p.$$('#mqt .mqv')).length===W.filter(x=>x[0]==='v').length, 'Kurusam : la carte ouvre toute la doua de la Wazifa');
