@@ -104,6 +104,20 @@ module.exports = async (req, res) => {
       if (gone.length) await redis(c, [['HDEL', P + 'epush:' + to, ...gone]]);
     }
 
+    // Essai : envoie une notification aux téléphones de ce compte (pour vérifier que tout marche)
+    if (a === 'ptest' && req.method === 'POST') {
+      if (await limited('ptest', 5)) return send(429, { error: 'rate_limit' });
+      const [vals] = await redis(c, [['HVALS', P + 'epush:' + me]]);
+      const subs = (vals || []).map(parse).filter(Boolean);
+      if (!subs.length) return send(200, { ok: true, n: 0, sent: 0 });
+      const k = await require('./push').keys(c);
+      webpush.setVapidDetails('https://defteram.com', k.publicKey, k.privateKey);
+      const payload = JSON.stringify({ title: '🔔 Essai · Cours en ligne', body: 'Les notifications marchent sur ce téléphone ✓', url: '#/p/cours', snd: 2, icon: 'icons/notif-256.png', t: Date.now() });
+      let sent = 0; const gone = [], errs = [];
+      await Promise.all(subs.map(s => webpush.sendNotification(s, payload, { TTL: 600 }).then(() => { sent++; }, e => { const sc = e && e.statusCode; errs.push(sc || 0); if (sc === 404 || sc === 410) gone.push(sha(s.endpoint)); })));
+      if (gone.length) await redis(c, [['HDEL', P + 'epush:' + me, ...gone]]);
+      return send(200, { ok: true, n: subs.length, sent, errs });
+    }
     // Ce téléphone reçoit les notifications des messages des cours (élève ou Oustaz)
     if (a === 'psub' && req.method === 'POST') {
       const b = await readBody(req) || {}, s = b.sub || {}, hk = P + 'epush:' + me;

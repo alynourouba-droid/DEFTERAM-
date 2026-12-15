@@ -409,6 +409,7 @@ function mockSupabase(state){
     r=await E(ps,'psub',{sub:{endpoint:'javascript:x'}}); ok(r.err==='bad_sub', 'notifications des cours : abonnement invalide refusé');
     r=await E(pa,'amsg',{user:'eleve.diallo',text:'Ta leçon est prête'}); ok(r.ok && r.j.msgs.some(m=>/leçon est prête/.test(m.x)), 'notifications des cours : le message est gardé même si la notification échoue');
     r=await E(ps,'psub',{off:1,endpoint:'https://push.example.test/e1'}); ok(r.ok && Object.keys(REDIS['defteram:epush:eleve.diallo']||{}).length===0, 'notifications des cours : désabonnement');
+    r=await E(ps,'ptest',{}); ok(r.ok && r.j.n===0 && r.j.sent===0, 'notifications des cours : bouton « Tester » dit si le téléphone n’est pas enregistré');
     { const mf=await fetch(BASE+'cours.webmanifest').then(x=>x.json()); ok(mf.short_name==='Mes cours' && mf.start_url==='/cours#/p/cours' && mf.id==='/cours', 'icône « Mes cours » : manifeste qui ouvre directement les cours');
       await ps.goto(BASE+'#/p/cours'); await ps.waitForTimeout(1500); ok(await ps.isVisible('#ecHome') && /écran d’accueil/.test(await ps.textContent('#ecHome')), 'élève : carte « Mettre mes cours sur l’écran d’accueil »');
       await ps.click('#ecHomeGo'); await ps.waitForTimeout(2500);
