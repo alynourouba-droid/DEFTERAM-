@@ -153,3 +153,4 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.config = { maxDuration: 60 };
+module.exports.keys = keys;   // aussi utilisé par api/ecole.js (notifications des messages des cours)

@@ -1580,6 +1580,17 @@ body.aum .wrap{padding-bottom:200px}
 #insG.pad .insg-a{left:auto;right:70px;bottom:auto;top:4px}
 @keyframes insgB{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.insg-a{animation:none}}
+.ec-tools{display:grid;gap:10px;margin-bottom:12px}
+.ec-tl{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0}
+.ec-tl.hi{box-shadow:0 0 0 3px #e0b44f,0 6px 18px rgba(0,0,0,.15)}
+.ec-tli{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:rgba(15,107,87,.1)}
+.ec-hi{background:none}.ec-hi img{width:44px;height:44px;border-radius:11px;display:block}
+.ec-tlt{flex:1;min-width:0}.ec-tlt b{display:block;font-size:.95rem;line-height:1.25}.ec-tlt small{display:block;opacity:.8;font-size:.8rem;line-height:1.3;margin-top:2px}
+.ec-tlb{flex:none;padding:8px 14px!important;min-height:0!important;width:auto!important;margin:0!important}
+.ec-home{flex-wrap:wrap;padding-right:30px}
+.ec-tlx{position:absolute;top:4px;right:6px;border:0;background:none;font-size:15px;opacity:.55;cursor:pointer;padding:4px;color:inherit}
+.ec-hhow{flex-basis:100%;padding-top:4px}
+.ec-tln{margin:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f6b57">
@@ -1609,6 +1620,7 @@ body.aum .wrap{padding-bottom:200px}
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://defteram.com/#site","name":"DEFTERAM","alternateName":["Defteram","DEFTERAM – Bibliothèque islamique"],"url":"https://defteram.com/","inLanguage":["fr","ar","en","ff","wo"],"publisher":{"@id":"https://defteram.com/#org"}},{"@type":"Organization","@id":"https://defteram.com/#org","name":"DEFTERAM","url":"https://defteram.com/","logo":{"@type":"ImageObject","url":"https://defteram.com/icons/icon-512.png","width":512,"height":512}},{"@type":"WebApplication","name":"DEFTERAM","alternateName":"DEFTERAM – Bibliothèque islamique","url":"https://defteram.com/","applicationCategory":"EducationalApplication","operatingSystem":"Web, Android, iOS","inLanguage":["ar","fr","en","ff","wo"],"description":"DEFTERAM est une bibliothèque islamique gratuite : Coran complet avec audio, Khassidas et poèmes (Tidjaniya, Pulaar, Wolof), Wird et Wazifa, douaou, zikr, hadiths, heures de prière, audios et guides, en arabe, français, anglais, pulaar et wolof. Fonctionne aussi sans internet.","image":"https://defteram.com/og.jpg","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"XOF"},"author":{"@type":"Person","name":"Mouhmadoul Aly Ba"},"@id":"https://defteram.com/#app","featureList":["Coran complet avec audio","Khassidas et poèmes","Wird, Wazifa et Kurusam","Douaou et zikr","Hadiths et sciences islamiques","Heures de prière","Audios et guides","École en ligne"],"screenshot":"https://defteram.com/og.jpg","publisher":{"@id":"https://defteram.com/#org"}}]}</script>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>/* « Mes cours » : sur /cours, l’icône ajoutée à l’écran d’accueil ouvre directement les cours */(function(){if(!/^\/cours$/.test(location.pathname))return;var m=document.querySelector('link[rel=manifest]');if(m)m.href='/cours.webmanifest';var a=document.querySelector('link[rel=apple-touch-icon]');if(a)a.href='/icons/cours-180.png';var t=document.querySelector('meta[name=apple-mobile-web-app-title]');if(t)t.content='Mes cours'})()</script>
 </head>
 <body>
 <a href="#main" class="skip">Aller au contenu</a>
@@ -3978,7 +3990,7 @@ function showStats(){var h=$('hstats');if(h)h.classList.add('hide');var d=$('dst
 
 /* ===== Installer l'application (écran d'accueil) ===== */
 var INST=null;
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();INST=e;instBanner();if(view==='pg'&&$('pg').dataset.k==='i')installer()});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();INST=e;instBanner();var hh=$('ecHomeHow');if(hh)hh.hidden=true;if(view==='pg'&&$('pg').dataset.k==='i')installer()});
 window.addEventListener('appinstalled',function(){INST=null;instBanner();toast(T('DEFTERAM est installée ✓','DEFTERAM is installed ✓','تم تثبيت DEFTERAM ✓'));if(view==='pg'&&$('pg').dataset.k==='i')installer()});
 function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
 // Bandeau « Installe DEFTERAM » en haut de l'accueil : Android (Chrome) = installation en un appui ; iPhone = explication en 2 étapes.
@@ -4930,6 +4942,7 @@ function hzDraw(){var w=$('hzp');if(!w||!HZ.d)return;w.innerHTML='';var n=HZ.n,s
  w.appendChild(gel('p','hz-src',T('Texte : Tanzil · Traduction : Hamidullah · Récitations : Islamic Network, Archive.org (Ali Jaber) · Audio mot par mot : Quran.com','Text: Tanzil · Recitations: Islamic Network','النص: تنزيل · التلاوات: Islamic Network')))}
 function ecDraw(){var g=$('crs');if(!g||$('pg').dataset.k!=='co')return;g.innerHTML='';var I=EC.info||{prof:{name:'Oustaz'},subjects:[]},M=EC.moi,ins=M&&M.ins;eHead(g);if(!(ins&&ins.s==='a'&&!(M&&M.expired)))hzCard(g);
  if(M&&M.admin){var n=M.adm?M.adm.pending+M.adm.unread:0;var ab=gel('button','btn fill wide','🗝️ '+T('Gérer l’école : demandes, élèves, cours','Manage the school','إدارة المدرسة')+(n?' ('+n+')':''));ab.style.marginBottom='12px';ab.onclick=function(){ADM.tab='co';admin()};g.appendChild(ab)}
+ ecTools(g);
  if(ins&&ins.s==='a'){ecStudent(g);return}
  var tc=gel('div','card');tc.innerHTML='<div class="mk-t"><div class="mk-av"></div><div><small>'+T('TON ENSEIGNANT','YOUR TEACHER','معلّمك')+'</small><b></b><small class="bio"></small></div></div>';
  var av=tc.querySelector('.mk-av');if(I.prof.photo){var im=gel('img');im.src=I.prof.photo;im.alt='';av.appendChild(im)}else av.textContent='👳🏾';
@@ -4942,6 +4955,29 @@ function ecDraw(){var g=$('crs');if(!g||$('pg').dataset.k!=='co')return;g.innerH
  var how=gel('div','card');how.appendChild(gel('b','',T('Comment ça marche ?','How does it work?','كيف يعمل؟')));
  [[T('Inscris-toi','Sign up','سجّل'),T('Remplis le formulaire','Fill in the form','املأ الاستمارة')],[T('L’enseignant confirme','The teacher confirms','يؤكّد المعلّم'),T('Tu reçois une réponse','You get an answer','تصلك الإجابة')],[T('Commence les cours','Start the courses','ابدأ الدروس'),T('Le 1er mois est gratuit 🎁','The 1st month is free 🎁','الشهر الأول مجاني 🎁')]].forEach(function(x,i){var d=gel('div','mk-st');d.innerHTML='<i>'+(i+1)+'</i><div><b></b><br><small></small></div>';d.querySelector('b').textContent=x[0];d.querySelector('small').textContent=x[1];how.appendChild(d)});g.appendChild(how);
  var go=gel('button','btn fill wide ec-go','📝 '+(ins&&ins.s==='r'?T('Envoyer une nouvelle demande','Send a new request','أرسل طلبا جديدا'):T('S’inscrire aux cours','Sign up for the courses','التسجيل في الدروس')));go.id='ecGo';go.onclick=function(){ecForm(ins)};g.appendChild(go)}
+/* Cours en ligne : notifications des messages (même DEFTERAM fermé) et icône « Mes cours » sur l’écran d’accueil */
+function ecAtCours(){return /^\/cours$/.test(location.pathname)}
+function ecPushLink(){if(!pushOk()||!AUTH.s||Notification.permission!=='granted')return Promise.resolve(false);
+ return Promise.all([navigator.serviceWorker.ready,fetch('api/push?a=key').then(function(r){if(!r.ok)throw new Error('server');return r.json()})]).then(function(x){var reg=x[0];return reg.pushManager.getSubscription().then(function(o){return o||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(x[1].key)})})})
+ .then(function(sub){var k=AUTH.s.u+'|'+sub.endpoint,o=load('defteram_ecpush')||{};if(o.k===k&&Date.now()-(o.t||0)<3*864e5)return true;return apiE('psub',{body:{sub:sub.toJSON()}}).then(function(){save('defteram_ecpush',{k:k,t:Date.now()});return true})})}
+function ecTools(g){var M=EC.moi,ins=M&&M.ins,st=!!(ins&&ins.s==='a'),pending=!!(ins&&ins.s==='p');if(!AUTH.s||!M||!(M.admin||st||pending))return;var box=gel('div','ec-tools');box.id='ecTools';
+ var perm=pushOk()?Notification.permission:'';
+ if(perm==='granted')ecPushLink().catch(function(){});
+ else if(perm==='default'){var c=gel('div','card ec-tl');c.id='ecNotif';c.appendChild(gel('span','ec-tli','🔔'));var tx=gel('div','ec-tlt');tx.appendChild(gel('b','',M.admin?T('Notifications des messages des élèves','Notifications for student messages','إشعارات رسائل الطلاب'):T('Reçois les messages de l’Oustaz','Get the teacher’s messages','استقبل رسائل المعلّم')));tx.appendChild(gel('small','',T('Une notification arrive sur ton téléphone, même quand DEFTERAM est fermé.','A notification reaches your phone, even when DEFTERAM is closed.','يصلك إشعار على هاتفك حتى عندما يكون دفترام مغلقا.')));c.appendChild(tx);
+  var b=gel('button','btn fill ec-tlb',T('Activer','Turn on','تفعيل'));b.id='ecNotifOn';b.onclick=function(){b.disabled=true;Notification.requestPermission().then(function(p){if(p!=='granted')throw new Error('denied');return ecPushLink()}).then(function(){c.remove();toast('🔔 '+T('Notifications activées ✓','Notifications on ✓','تم تفعيل الإشعارات ✓'))}).catch(function(){b.disabled=false;toast(Notification.permission==='granted'?T('Les notifications ne marchent pas encore sur ce téléphone. Réessaie avec Internet.','Notifications could not be turned on yet. Try again with Internet.','تعذّر تفعيل الإشعارات. أعد المحاولة مع الإنترنت.'):T('Notifications refusées. Tu peux les autoriser dans les réglages du téléphone.','Notifications refused. You can allow them in your phone settings.','تم رفض الإشعارات. يمكنك السماح بها من إعدادات الهاتف.'))})};c.appendChild(b);box.appendChild(c)}
+ else if(perm==='denied'){var dn=gel('p','note ec-tln','🔕 '+T('Les notifications sont bloquées : pour recevoir les messages de l’Oustaz, autorise-les dans les réglages du téléphone (Chrome → ⋮ → Paramètres → Notifications).','Notifications are blocked: allow them in your phone settings to get the teacher’s messages.','الإشعارات محظورة: اسمح بها من إعدادات الهاتف لتصلك رسائل المعلّم.'));box.appendChild(dn)}
+ if(st&&!isStandalone()&&!load('defteram_chomex'))ecHomeCard(box);
+ if(box.childNodes.length)g.appendChild(box)}
+function ecHomeCard(box){var c=gel('div','card ec-tl ec-home');c.id='ecHome';c.appendChild(gel('span','ec-tli ec-hi'));var im=gel('img');im.src='icons/cours-192.png';im.alt='';c.firstChild.appendChild(im);
+ var tx=gel('div','ec-tlt');tx.appendChild(gel('b','',T('Mettre mes cours sur l’écran d’accueil','Put my courses on the home screen','ضع دروسي على الشاشة الرئيسية')));tx.appendChild(gel('small','',T('Une icône « Mes cours » ouvre directement ton cours.','A “My courses” icon opens your course directly.','أيقونة «دروسي» تفتح درسك مباشرة.')));c.appendChild(tx);
+ var b=gel('button','btn fill ec-tlb',T('Ajouter','Add','إضافة'));b.id='ecHomeGo';b.onclick=ecHome;c.appendChild(b);
+ var x=gel('button','ec-tlx','✕');x.type='button';x.setAttribute('aria-label',T('Fermer','Close','إغلاق'));x.onclick=function(){save('defteram_chomex',1);c.remove()};c.appendChild(x);
+ var how=gel('div','ec-hhow');how.id='ecHomeHow';how.hidden=true;c.appendChild(how);box.appendChild(c);
+ if(ecAtCours()){var f=0;try{f=sessionStorage.getItem('defteram_chome')==='1';sessionStorage.removeItem('defteram_chome')}catch(e){}if(f){c.classList.add('hi');setTimeout(function(){c.scrollIntoView({block:'center'});if(!INST)ecHomeHow()},300)}}}
+function ecHomeHow(){var h=$('ecHomeHow');if(!h)return;h.hidden=false;h.innerHTML='';var ios=instIOS();
+ [ios?T('Touche le bouton Partager ⬆️ en bas de Safari.','Tap the Share button ⬆️ at the bottom of Safari.','المس زر المشاركة ⬆️ أسفل سفاري.'):T('Touche ⋮ en haut à droite de Chrome.','Tap ⋮ at the top right of Chrome.','المس ⋮ أعلى يمين كروم.'),ios?T('Choisis « Sur l’écran d’accueil ».','Choose “Add to Home Screen”.','اختر «إضافة إلى الشاشة الرئيسية».'):T('Choisis « Ajouter à l’écran d’accueil » ou « Installer l’application ».','Choose “Add to Home screen” or “Install app”.','اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».'),T('Touche « Ajouter ». L’icône « Mes cours » apparaît sur ton téléphone.','Tap “Add”. The “My courses” icon appears on your phone.','المس «إضافة». تظهر أيقونة «دروسي» على هاتفك.')].forEach(function(t,i){var d=gel('div','mk-st');d.innerHTML='<i>'+(i+1)+'</i><div></div>';d.lastChild.textContent=t;h.appendChild(d)})}
+function ecHome(){if(!ecAtCours()){try{sessionStorage.setItem('defteram_chome','1')}catch(e){}location.href='/cours#/p/cours';return}
+ if(INST){var e=INST;INST=null;e.prompt();(e.userChoice||Promise.resolve()).then(function(r){if(r&&r.outcome==='accepted'){save('defteram_chomex',1);var c=$('ecHome');if(c)c.remove();toast('📲 '+T('« Mes cours » est sur ton écran d’accueil ✓','“My courses” is on your home screen ✓','«دروسي» على شاشتك الرئيسية ✓'))}},function(){})}else ecHomeHow()}
 function ecForm(pre){if(!AUTH.s){toast(T('Crée ton compte ou connecte-toi d’abord.','Create your account or sign in first.','أنشئ حسابك أو سجّل الدخول أولا.'));account();return}
  pre=pre||{};page('📝 '+T('Inscription','Sign up','التسجيل'),'<div id="ecf"></div>');$('pg').dataset.k='ecf';$('pgB').onclick=bk(coursesPage);var g=$('ecf'),I=EC.info||{subjects:[]};
  var f=gel('div','card mk-f');f.appendChild(gel('b','ec-ok','📝 '+T('Formulaire d’inscription','Sign-up form','استمارة التسجيل')));f.appendChild(gel('div','ec-free','🎁 '+T('Le 1er mois est gratuit','The 1st month is free','الشهر الأول مجاني')));g.appendChild(f);

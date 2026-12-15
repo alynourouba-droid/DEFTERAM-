@@ -118,6 +118,7 @@ function serve(){
       }
       { const sm = new URL(q.url,'http://x').pathname.match(/^\/s\/(?:([cgp])\/)?([^/]+)$/); if(sm){ q.query = { k: sm[1]||'t', id: decodeURIComponent(sm[2]) }; return sFn(q, r); } }  // réécritures de vercel.json
       let p = decodeURIComponent(new URL(q.url,'http://x').pathname); if(p.endsWith('/')) p += 'index.html';
+      if(p==='/cours') p='/index.html';  // « Mes cours » (server.js et vercel.json)
       const f = path.join(ROOT, p);
       if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){
         r.writeHead(404,{'Content-Type':'text/html'}); return r.end(fs.readFileSync(path.join(ROOT,'404.html')));
@@ -404,6 +405,17 @@ function mockSupabase(state){
     r=await E(pa,'eleves'); const s1=r.j.students.find(s=>s.u==='eleve.diallo'); ok(s1 && s1.ut===1, 'enseignant : 1 message de l’élève');
     r=await E(pa,'amsg',{user:'eleve.diallo',text:'Wa alaykoum salam Awa'}); ok(r.ok, 'enseignant : répond à l’élève');
     r=await E(ps,'moi'); ok(r.j.msgs.some(m=>m.f==='t'&&/Wa alaykoum/.test(m.x)), 'élève : reçoit la réponse');
+    r=await E(ps,'psub',{sub:{endpoint:'https://push.example.test/e1',keys:{p256dh:'BAAA',auth:'xyz'}}}); ok(r.ok && Object.keys(REDIS['defteram:epush:eleve.diallo']||{}).length===1, 'notifications des cours : le téléphone de l’élève est enregistré');
+    r=await E(ps,'psub',{sub:{endpoint:'javascript:x'}}); ok(r.err==='bad_sub', 'notifications des cours : abonnement invalide refusé');
+    r=await E(pa,'amsg',{user:'eleve.diallo',text:'Ta leçon est prête'}); ok(r.ok && r.j.msgs.some(m=>/leçon est prête/.test(m.x)), 'notifications des cours : le message est gardé même si la notification échoue');
+    r=await E(ps,'psub',{off:1,endpoint:'https://push.example.test/e1'}); ok(r.ok && Object.keys(REDIS['defteram:epush:eleve.diallo']||{}).length===0, 'notifications des cours : désabonnement');
+    { const mf=await fetch(BASE+'cours.webmanifest').then(x=>x.json()); ok(mf.short_name==='Mes cours' && mf.start_url==='/cours#/p/cours' && mf.id==='/cours', 'icône « Mes cours » : manifeste qui ouvre directement les cours');
+      await ps.goto(BASE+'#/p/cours'); await ps.waitForTimeout(1500); ok(await ps.isVisible('#ecHome') && /écran d’accueil/.test(await ps.textContent('#ecHome')), 'élève : carte « Mettre mes cours sur l’écran d’accueil »');
+      await ps.click('#ecHomeGo'); await ps.waitForTimeout(2500);
+      const hv=await ps.evaluate(()=>[location.pathname,document.querySelector('link[rel=manifest]').getAttribute('href'),document.querySelector('link[rel=apple-touch-icon]').getAttribute('href'),!!document.getElementById('crs'),!document.getElementById('ecHomeHow').hidden]);
+      ok(hv[0]==='/cours' && hv[1]==='/cours.webmanifest' && hv[2]==='/icons/cours-180.png' && hv[3] && hv[4], 'icône « Mes cours » : page /cours avec son icône, les cours et les étapes pour l’ajouter', JSON.stringify(hv));
+      await ps.click('#ecHome .ec-tlx'); ok(!(await ps.$('#ecHome')), 'icône « Mes cours » : la carte se ferme');
+      await ps.goto(BASE+'#/p/cours'); await ps.waitForTimeout(1200); ok(!(await ps.$('#ecHome')), 'icône « Mes cours » : la carte fermée ne revient pas'); }
     const MD0=process.env.DEFTERAM_MEDIA_DIR; r=await E(ps,'voice',{data:'eA==',mime:'audio/webm',d:1}); ok(MD0||r.err==='no_disk'||r.err==='bad_size', 'message vocal : refusé sans disque');
     process.env.DEFTERAM_MEDIA_DIR=fs.mkdtempSync(path.join(require('os').tmpdir(),'defteram-e2e-voice-'));
     r=await E(ps,'voice',{data:Buffer.alloc(3000,1).toString('base64'),mime:'audio/webm',d:3}); ok(r.ok && r.j.msgs.some(m=>/^media\/audios\/[A-Za-z0-9_-]{24}\.webm$/.test(m.a||'')&&m.f==='s'&&m.d===3), 'élève : envoie un message vocal privé', r.err);
