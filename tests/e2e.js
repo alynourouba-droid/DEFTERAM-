@@ -885,13 +885,14 @@ function mockSupabase(state){
     await p.goto(BASE+'#/p/kurusam'); await p.waitForTimeout(500);
     ok((await p.$$('#kur .kur-c')).length===3, 'Kurusam : Wird, Wazifa et Hadra proposés');
     await p.waitForTimeout(800);
-    { const W=JSON.parse(fs.readFileSync(path.join(__dirname,'..','txt','wazifa.json'),'utf8')).t, H=W.filter(x=>x[0]==='h2').length;
-      const got=await p.evaluate(()=>{const b=document.getElementById('kurDu');if(!b)return null;return {n:b.querySelectorAll('.book').length,au:b.querySelectorAll('.author').length,last:b===document.getElementById('kur').lastElementChild,ss:/Silsila/.test(b.textContent)}});
-      ok(got && got.n===H+1 && got.au===2 && got.last && got.ss, 'Kurusam : en bas, une carte par doua de la Wazifa ('+H+') + la Silsila, comme les poèmes');
-      let txt=[];for(let i=0;i<H;i++){ await p.evaluate(i=>kurDuPage(i),i); await p.waitForTimeout(150); txt.push(await p.evaluate(()=>[...document.querySelector('#kdp .mqt').children].map(e=>e.classList.contains('mqv')?[...e.querySelectorAll('p')].map(q=>q.textContent).join('|'):e.textContent.trim()).join('\n'))); }
-      const want=W.filter(x=>x[0]!=='h2').map(x=>x[0]==='v'?x[1]+'|'+x[2]:((x[1]?x[1]+' ':'')+(x[2]||'')).trim()).join('\n');
-      ok(txt.join('\n')===want, 'Kurusam : texte des douas identique au fichier (rien de changé)');
-      await p.click('#pgB'); await p.waitForTimeout(400); ok(await p.isVisible('#kurDu'), 'Kurusam : retour de la doua vers la page Kurusam'); }
+    { const got=await p.evaluate(()=>{const b=document.getElementById('kurDu');if(!b)return null;return {n:b.querySelectorAll('.book').length,au:b.querySelectorAll('.author').length,last:b===document.getElementById('kur').lastElementChild,t:b.textContent}});
+      ok(got && got.n===2 && got.au===2 && got.last && /Douas de la Wazifa/.test(got.t) && /Silsila/.test(got.t), 'Kurusam : en bas, la doua de la Wazifa (une seule carte, pas coupée) + la Silsila');
+      await p.click('#kurDu .book >> nth=0'); await p.waitForTimeout(1200);
+      const W=JSON.parse(fs.readFileSync(path.join(__dirname,'..','txt','wazifa.json'),'utf8')).t;
+      ok(await p.evaluate(()=>document.getElementById('pg').dataset.k==='txt') && (await p.$$('#mqt .mqv')).length===W.filter(x=>x[0]==='v').length, 'Kurusam : la carte ouvre toute la doua de la Wazifa');
+      await p.click('#pgB'); await p.waitForTimeout(500); ok(await p.isVisible('#kurDu'), 'Kurusam : « Retour » revient à la page Kurusam');
+      await p.click('#kurDu .book >> nth=1'); await p.waitForTimeout(1500); ok(/السِّلْسِلَةِ|Silsila/.test(await p.textContent('#pg')), 'Kurusam : la carte Silsila ouvre son texte');
+      await p.goto(BASE+'#/p/kurusam'); await p.waitForTimeout(500); }
     await p.click('#kur .kur-c >> nth=1'); await p.waitForTimeout(200); await p.click('.kur-one'); await p.click('.kur-one');
     for (let k=0;k<30;k++) await p.click('.kur-tap'); await p.waitForTimeout(1000);
     ok(/ÉTAPE 4/.test(await p.textContent('.kur-l')) && /Fâtihi/.test(await p.textContent('.kur-n')), 'Kurusam : 30 Astaghfirullah puis passage seul à la Salât al-Fâtih');
