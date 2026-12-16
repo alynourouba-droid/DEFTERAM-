@@ -1513,6 +1513,17 @@ function mockSupabase(state){
     const x2=JSON.parse(REDIS['defteram:lib'][x.id]); ok(x2.t==='Ramadan · partie 1' && x2.part==='wol' && x2.lang==='wo' && x2.src.id===x.src.id, 'modifier : nouveau titre, partie Wolof, même son');
     pa.once('dialog',d=>d.accept()); await pa.click('#adm .psit .psdel'); await pa.waitForTimeout(1000);
     ok(!Object.keys(REDIS['defteram:lib']).length && !REDIS['defteram:audios']['lb_'+x.id], 'retirer : l’audio et son fichier sont supprimés');
+    await pa.evaluate(()=>{ADM.tab='ad';admin()}); await pa.waitForTimeout(800);
+    ok(await pa.isVisible('#auAddM'), 'administration : bouton « Ajouter plusieurs audios en même temps »');
+    await pa.click('#auAddM'); await pa.waitForTimeout(300);
+    await pa.setInputFiles('#auFiles',[{name:'Waaju_Gamou_1.wav',mimeType:'audio/wav',buffer:buf},{name:'Waaju_Gamou_2.wav',mimeType:'audio/wav',buffer:buf},{name:'trop.wav',mimeType:'audio/wav',buffer:buf}]); await pa.waitForTimeout(800);
+    ok((await pa.$$('#auBl .aubi')).length===3 && (await pa.inputValue('#auBl .aubi >> nth=0 >> .aubt'))==='Waaju Gamou 1' && /Publier les 3 audios/.test(await pa.textContent('#auBGo')), 'plusieurs fichiers choisis d’un coup : titres tirés des noms des fichiers');
+    await pa.click('#auBl .aubi >> nth=2 >> .psdel'); ok((await pa.$$('#auBl .aubi')).length===2 && /Publier les 2 audios/.test(await pa.textContent('#auBGo')), '✕ enlève un fichier de la liste');
+    await pa.fill('#auBl .aubi >> nth=1 >> .aubt','Gamou · 2e partie'); await pa.click('#auBulk .aupw button[data-p="wol"]'); await pa.selectOption('#auBG','b-saidou'); await pa.fill('#auBTh','Gamou');
+    await pa.click('#auBGo'); await pa.waitForTimeout(3000);
+    { const L=Object.values(REDIS['defteram:lib']||{}).map(x=>JSON.parse(x)).sort((a,b)=>a.at-b.at);
+      ok(L.length===2 && L[0].t==='Waaju Gamou 1' && L[1].t==='Gamou · 2e partie' && L.every(z=>z.part==='wol'&&z.lang==='wo'&&z.g==='b-saidou'&&z.th==='Gamou'&&z.src&&z.src.id) && L[0].id!==L[1].id, 'les 2 audios sont publiés avec la même partie, le même guide et le même thème', L.map(z=>[z.t,z.part,z.th]));
+      ok(/Audios \(2\)/.test(await pa.textContent('#adm')), 'retour à la liste : 2 audios'); }
     REDIS['defteram:admin']=old; await ca.close(); await cv.close(); }
 
   console.log('\n12b. Écran de bienvenue');
