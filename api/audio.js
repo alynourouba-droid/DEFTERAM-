@@ -16,6 +16,7 @@
 //   POST /api/audio?a=like { id, d, on } · POST ?a=cmadd { id, n, t }   (public, limités)
 //   (admin) POST ?a=cmall → tous les commentaires · ?a=cmrep { id, i, t } · ?a=cmdel { id, i } · ?a=cmread
 //   (admin) POST /api/audio?a=phset { k, data } photo de profil d'un guide (JPEG en data:, 200 Ko max ; data vide = photo d'origine)
+//   (admin) POST /api/audio?a=poauset { k:'<poème>:<chapitre>', id } audio d'un chapitre (la liste revient dans a=lib → po)
 //   (admin) POST /api/audio?a=libset { x } (le son est envoyé avant, sous l'item « lb_<id> ») · POST ?a=libdel { id }
 // Maqâmât (fichiers sur Vercel Blob) :
 //   GET  /api/audio?a=mqlist → { map: { n: { url, size, t } } }
@@ -75,13 +76,14 @@ module.exports = async (req, res) => {
       return res.end(JSON.stringify({ map, pul }));
     }
     if (a === 'lib') {
-      const [h, hp] = await redis(c, [['HVALS', P + 'lib'], ['HGETALL', P + 'auph']]);
+      const [h, hp, hq] = await redis(c, [['HVALS', P + 'lib'], ['HGETALL', P + 'auph'], ['HGETALL', P + 'poau']]);
       const lib = (h || []).map(parse).filter(Boolean).sort((x, y) => (x.ord || x.at) - (y.ord || y.at));
       const ph = {}; for (let i = 0; hp && i < hp.length; i += 2) ph[hp[i]] = hp[i + 1];
+      const po = {}; for (let i = 0; hq && i < hq.length; i += 2) po[hq[i]] = hq[i + 1];
       if (lib.length) { const cn = await redis(c, lib.flatMap(x => [['SCARD', P + 'aulk:' + x.id], ['HLEN', P + 'aucm:' + x.id]])); lib.forEach((x, i) => { x.lk = +cn[2 * i] || 0; x.cn = +cn[2 * i + 1] || 0; }); }
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      return res.end(JSON.stringify({ lib, ph }));
+      return res.end(JSON.stringify({ lib, ph, po }));
     }
     if (a === 'mqlist') {
       const [h] = await redis(c, [['HGETALL', P + 'mqaudio']]);
@@ -203,6 +205,14 @@ module.exports = async (req, res) => {
       let disk = null; const md = mediaDir();
       if (md) { disk = { bytes: dk, n: nk, free: null }; try { const st = fs.statfsSync(md); disk.free = st.bavail * st.bsize; } catch (e) {} }
       return send(200, { blob, nb, db, nd, blobOn: !!blobToken(), disk });
+    }
+    if (a === 'poauset') {   // audio d'un chapitre de poème (ex. « p18:3 » → audio de la partie Audios ; id vide = retirer)
+      const k = String(b.k || ''), id = String(b.id || '');
+      if (!/^[A-Za-z0-9_-]{1,20}:\d{1,3}$/.test(k)) return send(400, { error: 'bad_key' });
+      if (id && !/^a[a-z0-9]{6,14}$/.test(id)) return send(400, { error: 'bad_id' });
+      if (id) { const [ex] = await redis(c, [['HEXISTS', P + 'lib', id]]); if (!+ex) return send(404, { error: 'not_found' }); }
+      await redis(c, [id ? ['HSET', P + 'poau', k, id] : ['HDEL', P + 'poau', k]]);
+      return send(200, { ok: true });
     }
     if (a === 'phset') {
       const k = String(b.k || ''), d = String(b.data || '');
