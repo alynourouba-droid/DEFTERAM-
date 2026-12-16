@@ -1541,6 +1541,7 @@ function mockSupabase(state){
       ok((await pr.$$('#rText .pmau')).length===2 && !(await pr.$('#rText .pmau-ed')), 'visiteur : seulement les chapitres avec audio, sans bouton de choix');
       await pr.click('#rText .pmau >> nth=0 >> .pmau-pl'); await pr.waitForTimeout(800);
       ok(await pr.evaluate(()=>AU.q.length===2&&auCur()&&auCur().t==='Waaju Gamou 1'), '▶ joue l’audio du chapitre, puis le chapitre suivant');
+      ok(await pr.isVisible('#aufs .aulall') && (await pr.$$('#aufs .aulall > div')).length===12 && /جِيرَانٍ/.test(await pr.textContent('#aufs .aulall')), 'lecteur : les 12 vers du chapitre 1 s’affichent', (await pr.$$('#aufs .aulall > div')).length);
       await cr.close();
       await pa.click('#rText .pmau >> nth=0 >> .pmau-ed'); await pa.waitForTimeout(300); await pa.click('#poapk .poapk-rm'); await pa.waitForTimeout(1200);
       ok(!(REDIS['defteram:poau']||{})['p18:0'] && (REDIS['defteram:poau']||{})['p18:2']===L[1].id, '« Retirer » enlève l’audio du chapitre'); }
