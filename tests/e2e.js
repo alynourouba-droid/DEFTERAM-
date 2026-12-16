@@ -1458,7 +1458,11 @@ function mockSupabase(state){
     await pv.click('#aufs .aucp button:has-text("Garder")'); await pv.waitForTimeout(1500);
     ok(/Gardé/.test(await pv.textContent('#aufs .aucp')) && await pv.evaluate(id=>caches.open('defteram-keep-audios').then(c=>c.keys()).then(k=>k.length===1&&!!AUKEEP[id]),x.id), 'garder : l’audio est dans le téléphone (sans Internet)');
     const [dl]=await Promise.all([pv.waitForEvent('download',{timeout:8000}),pv.click('#aufs .aucp button:has-text("Télécharger")')]);
-    ok(/^Thierno El Hadji Mouhamadou Saidou Ba - Ramadan - 1re partie\.wav$/.test(dl.suggestedFilename()), 'télécharger : le fichier va dans les téléchargements du téléphone', dl.suggestedFilename());
+    ok(/^Thierno El Hadji Mouhamadou Saidou Ba - Ramadan - 1re partie - DEFTERAM\.wav$/.test(dl.suggestedFilename()), 'télécharger : le fichier va dans les téléchargements du téléphone', dl.suggestedFilename());
+    { const ms=await pv.evaluate(()=>new Promise(ok=>setTimeout(()=>{const m=navigator.mediaSession&&navigator.mediaSession.metadata;ok(m?[m.title,m.artist,m.album,m.artwork[0]&&m.artwork[0].src.slice(0,23)]:null)},800)));
+      ok(ms&&ms[0]==='Ramadan · 1re partie'&&/Saïdou Ba/.test(ms[1])&&/^DEFTERAM/.test(ms[2])&&ms[3]==='data:image/jpeg;base64,', 'écran verrouillé : titre, Thierno et image avec DEFTERAM', ms);
+      const id3=await pv.evaluate(id=>{const x=ALIB.find(z=>z.id===id);const raw=new Uint8Array([73,68,51,3,0,0,0,0,0,2,9,9,255,251,1,2,3]);return auId3(x,new Blob([raw])).then(b=>b.arrayBuffer()).then(ab=>{const u=new Uint8Array(ab),t=String.fromCharCode.apply(null,u.subarray(0,Math.min(u.length,400)));const sz=(u[6]<<21|u[7]<<14|u[8]<<7|u[9]);return [t.slice(0,3),/TIT2/.test(t),/TALB/.test(t),/APIC/.test(String.fromCharCode.apply(null,u.subarray(0,u.length>>0>2000?2000:u.length))),Array.from(u.subarray(10+sz)).join(',')]})},x.id);
+      ok(id3[0]==='ID3'&&id3[1]&&id3[2]&&id3[3]&&id3[4]==='255,251,1,2,3', 'MP3 téléchargé : titre, album DEFTERAM et image avec DEFTERAM dans le fichier (ancien en-tête remplacé, son intact)', id3); }
     const fp=await dl.path(); ok(require('fs').statSync(fp).size===buf.length, 'fichier téléchargé complet', require('fs').statSync(fp).size);
     await pv.waitForTimeout(400); ok(await pv.isVisible('#aufs #auLike') && /J’aime · 0/.test(await pv.textContent('#auLike')) && /Commentaires · 0/.test(await pv.textContent('#auCmB')), 'lecteur : boutons ❤️ J’aime et 💬 Commentaires');
     await pv.click('#auLike'); await pv.waitForTimeout(600);
