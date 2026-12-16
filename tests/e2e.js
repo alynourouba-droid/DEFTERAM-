@@ -1527,7 +1527,23 @@ function mockSupabase(state){
     await pa.click('#auBGo'); await pa.waitForTimeout(3000);
     { const L=Object.values(REDIS['defteram:lib']||{}).map(x=>JSON.parse(x)).sort((a,b)=>a.at-b.at);
       ok(L.length===2 && L[0].t==='Waaju Gamou 1' && L[1].t==='Gamou · 2e partie' && L.every(z=>z.part==='wol'&&z.lang==='wo'&&z.g==='b-saidou'&&z.th==='Gamou'&&z.src&&z.src.id) && L[0].id!==L[1].id, 'les 2 audios sont publiés avec la même partie, le même guide et le même thème', L.map(z=>[z.t,z.part,z.th]));
-      ok(/Audios \(2\)/.test(await pa.textContent('#adm')), 'retour à la liste : 2 audios'); }
+      ok(/Audios \(2\)/.test(await pa.textContent('#adm')), 'retour à la liste : 2 audios');
+      // Burda : un audio par chapitre
+      await pa.goto(BASE+'#/t/p18'); await pa.waitForTimeout(900);
+      ok((await pa.$$('#rText .pmau.pmau0')).length===10, 'Burda (admin) : 10 chapitres avec « 🔗 Choisir l’audio »', (await pa.$$('#rText .pmau')).length);
+      await pa.click('#rText .pmau >> nth=0 >> .pmau-ed'); await pa.waitForTimeout(300); ok(await pa.isVisible('#poapk') && (await pa.$$('#poapk .poapk-i')).length===2, 'choix : la liste des audios s’ouvre');
+      await pa.fill('#poapk input','2e partie'); ok((await pa.$$('#poapk .poapk-i')).length===1, 'recherche dans la liste');
+      await pa.fill('#poapk input',''); await pa.click('#poapk .poapk-i:has-text("Waaju Gamou 1")'); await pa.waitForTimeout(1200);
+      ok((REDIS['defteram:poau']||{})['p18:0']===L[0].id, 'chapitre 1 lié à son audio (enregistré)', REDIS['defteram:poau']);
+      ok(/Waaju Gamou 1/.test(await pa.textContent('#rText .pmau >> nth=0')) && (await pa.$$('#rText .pmau.pmau0')).length===9, 'le chapitre 1 affiche son audio');
+      await pa.click('#rText .pmau >> nth=2 >> .pmau-ed'); await pa.waitForTimeout(300); await pa.click('#poapk .poapk-i:has-text("2e partie")'); await pa.waitForTimeout(1200);
+      const cr=await b.newContext({serviceWorkers:'block'}), pr=await newPage(cr,{name:'burda',allowErr:true,allow404:true}); await pr.goto(BASE+'#/t/p18'); await pr.waitForTimeout(1500);
+      ok((await pr.$$('#rText .pmau')).length===2 && !(await pr.$('#rText .pmau-ed')), 'visiteur : seulement les chapitres avec audio, sans bouton de choix');
+      await pr.click('#rText .pmau >> nth=0 >> .pmau-pl'); await pr.waitForTimeout(800);
+      ok(await pr.evaluate(()=>AU.q.length===2&&auCur()&&auCur().t==='Waaju Gamou 1'), '▶ joue l’audio du chapitre, puis le chapitre suivant');
+      await cr.close();
+      await pa.click('#rText .pmau >> nth=0 >> .pmau-ed'); await pa.waitForTimeout(300); await pa.click('#poapk .poapk-rm'); await pa.waitForTimeout(1200);
+      ok(!(REDIS['defteram:poau']||{})['p18:0'] && (REDIS['defteram:poau']||{})['p18:2']===L[1].id, '« Retirer » enlève l’audio du chapitre'); }
     REDIS['defteram:admin']=old; await ca.close(); await cv.close(); }
 
   console.log('\n12b. Écran de bienvenue');
