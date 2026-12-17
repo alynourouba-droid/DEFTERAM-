@@ -1237,6 +1237,32 @@ function mockSupabase(state){
     ok(r.ok && Object.keys(REDIS['defteram:push:pr']||{}).length===0, 'serveur : rappel des pratiques désactivé');
     r=await p.evaluate(()=>fetch('api/push?a=remind',{method:'POST'}).then(r=>r.json())); const r2=await p.evaluate(()=>fetch('api/push?a=remind',{method:'POST'}).then(r=>r.json()));
     ok(r.ok && r2.skip===true, 'serveur : rappel horaire envoyé une seule fois par heure', [r,r2]);
+    // Rappel des heures de prière
+    await p.goto(BASE); await p.waitForTimeout(1200);
+    ok(await p.isVisible('#ptRem') && /Activer le rappel des prières/.test(await p.textContent('#ptRem')), 'accueil : bouton « Activer le rappel des prières » sous les heures');
+    await p.click('#ptRem'); await p.waitForTimeout(400);
+    ok((await p.$$('.ptr-p.on')).length===5 && /\d\d:\d\d/.test(await p.textContent('.ptr-p >> nth=0')), 'page rappel : les 5 prières choisies, avec leur heure');
+    await p.click('.ptr-p[data-k=dhuhr]'); await p.click('.ptr-b button >> text=10 min avant');
+    await p.evaluate(()=>{window.xsSub=function(){return Promise.resolve({toJSON:function(){return {endpoint:'https://fcm.googleapis.com/x/pt1',keys:{p256dh:'k',auth:'a'}}}})}});
+    await p.click('#ptrSw'); await p.waitForTimeout(800);
+    { const L=Object.values(REDIS['defteram:push:pt']||{}).map(x=>JSON.parse(x));
+      ok(L.length===1 && L[0].p.join()==='fajr,asr,maghrib,isha' && L[0].b===10 && L[0].city==='Dakar' && L[0].tz==='Africa/Dakar', 'activation : 4 prières, 10 min avant, ville Dakar enregistrées', L[0]); }
+    ok(await p.evaluate(()=>ptRemGet().on===true) && /10 min avant/.test(await p.evaluate(()=>{home();show('home');return document.getElementById('ptRem').textContent})), 'accueil : le bouton montre le rappel activé');
+    r=await fetch(BASE+'api/push?a=ptrem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:{endpoint:'https://fcm.googleapis.com/x/pt2',keys:{p256dh:'k',auth:'a'}},lat:14.69,lng:-17.44,tz:'Mars/Olympus',p:['fajr'],b:0})}).then(r=>r.json());
+    ok(r.error==='bad_req', 'serveur : fuseau horaire invalide refusé');
+    { const WP=require('web-push'),real=WP.sendNotification,got=[];WP.sendNotification=async(sub,pl)=>{got.push(JSON.parse(pl))};
+      const PTS=require(ROOT+'/api/_pt.js'),push=require(ROOT+'/api/push.js'),c=require(ROOT+'/api/_lib').cfg();
+      const day=PTS.ptDay(new Date(),'Africa/Dakar'),o=PTS.ptAdj(PTS.ptCalc(day,14.693,-17.447),day,'Africa/Dakar',null);
+      const f=o.fajr.getTime()-10*60000;
+      let x=await push.ptTick(c,new Date(f+20000));
+      ok(x.sent===1 && /Fajr/.test(got[0].title) && /dans 10 minutes/.test(got[0].body) && /Dakar/.test(got[0].body), 'envoi : Fajr, 10 minutes avant', got[0]);
+      x=await push.ptTick(c,new Date(f+60000)); ok(x.sent===0, 'envoi : une seule fois par prière et par jour');
+      x=await push.ptTick(c,new Date(o.dhuhr.getTime()-10*60000+5000)); ok(x.sent===0, 'envoi : rien pour une prière non choisie (Tisbar)');
+      x=await push.ptTick(c,new Date(o.asr.getTime()-10*60000+40000)); ok(x.sent===1 && /Asr/.test(got[1].title), 'envoi : Asr à son heure', got[1]);
+      x=await push.ptTick(c,new Date(o.asr.getTime()+3*3600000)); ok(x.sent===0, 'envoi : rien en dehors des heures');
+      WP.sendNotification=real; }
+    await p.evaluate(()=>{ptRemPage()}); await p.waitForTimeout(300); await p.click('#ptrSw'); await p.waitForTimeout(3800);
+    ok(Object.keys(REDIS['defteram:push:pt']||{}).length===0 && await p.evaluate(()=>ptRemGet().on===false), 'désactivation : le rappel est retiré du serveur');
     await ctx.close(); }
 
   console.log('\n12a2. Mon calendrier (espace femmes)');
