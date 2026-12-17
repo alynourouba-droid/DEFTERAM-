@@ -165,8 +165,8 @@ details.pm-in .tr{direction:ltr;font-family:Nunito,system-ui,sans-serif;font-siz
 .lc-tr{margin-top:10px;background:#f7f1e3;border-radius:12px;padding:10px 12px}.lc-tr small{font-weight:800;color:#7c6a3e;font-size:12px}.lc-tr p{margin:4px 0 0;white-space:pre-wrap;line-height:1.5}
 .lc-trb{margin-top:10px}.lc-trf{margin-top:10px;display:grid;gap:8px}
 .lc-vl{margin-top:8px;display:grid;gap:6px}.lc-vr{display:flex;gap:6px}.lc-vp{flex:1;text-align:right;font:400 18px Amiri,serif;background:#f7f1e3;border:1px solid #e6d9b8;border-radius:10px;padding:4px 10px;cursor:pointer;color:#0b3a2d}.lc-vd{background:none;border:1px solid #e6d9b8;border-radius:10px;padding:0 10px;cursor:pointer}
-.lc-bar{display:none}.lc-bar.on{display:block;position:sticky;bottom:10px;z-index:5;background:#fffdf7;border:2px solid #0f4a3a;border-radius:18px;padding:12px;box-shadow:0 10px 30px #0003;margin-top:12px}
-.lc-bh{display:flex;align-items:center;gap:8px}.lc-bt{flex:1;font:700 20px Amiri,serif;direction:rtl;text-align:right;color:#0b3a2d}.lc-bx{background:none;border:0;font-size:20px;cursor:pointer}
+.lc-bar{display:none}.lc-bar.on{display:block;position:fixed;inset-inline:12px;max-width:536px;margin:0 auto;bottom:calc(122px + env(safe-area-inset-bottom,0px));z-index:12;max-height:55vh;overflow:auto;background:#fffdf7;border:2px solid #0f4a3a;border-radius:18px;padding:12px;box-shadow:0 10px 30px #0003;margin-top:12px}
+#lcp:has(.lc-bar.on){padding-bottom:300px}.lc-bh{display:flex;align-items:center;gap:8px}.lc-bt{flex:1;font:700 20px Amiri,serif;direction:rtl;text-align:right;color:#0b3a2d}.lc-bx{background:none;border:0;font-size:20px;cursor:pointer}
 .lc-recb.on{background:#b3261e;border-color:#b3261e}.lc-rpv{display:grid;gap:8px}.lc-rpv audio{width:100%}.lc-rbox b{display:block}
 .lc-tl{margin-top:12px}.lc-give{margin-top:10px;display:grid;gap:8px;background:#f7f1e3;border-radius:14px;padding:12px}
 .lc-tabs{display:flex;background:#efe6d2;border-radius:12px;padding:3px}.lc-tabs button{flex:1;border:0;background:none;padding:8px;border-radius:10px;font:800 14px Nunito,sans-serif;color:#6b5a32;cursor:pointer}.lc-tabs button.on{background:#0f4a3a;color:#fff}
