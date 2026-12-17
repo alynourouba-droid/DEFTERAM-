@@ -3,13 +3,17 @@
 // POST /api/push?a=sub   { sub }  → abonner ce téléphone / navigateur
 // POST /api/push?a=unsub { endpoint }
 // GET  /api/push?a=count          → { n }  (administrateur)
+// POST /api/push?a=ptrem { sub, lat, lng, tz, city, p:[fajr…], b:0|5|10|15|30, lang } · POST ?a=ptremoff { endpoint }
+// GET  /api/push?a=pttick  → envoie les rappels de prière de cette minute (le serveur le fait aussi tout seul, chaque 30 s)
 // POST /api/push?a=send  { title, body, url, image, snd }  → envoie à tous les abonnés (administrateur seul)
 const webpush = require('web-push');
 const { P, cfg, redis, sha, readBody } = require('./_lib');
 
 const HK = P + 'push:subs';
 const XK = P + 'push:xs';
-const PK = P + 'push:pr';   // rappel des pratiques spirituelles recommandées
+const PK = P + 'push:pr';
+const TK = P + 'push:pt';   // rappel des heures de prière (Fajr, Tisbar, Takusaan, Timis, Guéwé)
+const PTS = require('./_pt');   // rappel des pratiques spirituelles recommandées
 const PMSG = {
   fr: ['🤲 Pratiques spirituelles', 'N’oublie pas les pratiques recommandées par le Khalif aujourd’hui.'],
   en: ['🤲 Spiritual practices', 'Don’t forget the practices recommended by the Khalif today.'],
@@ -31,6 +35,56 @@ async function keys(c) {
   return k;
 }
 const okUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' && x.hostname.length < 120; } catch (e) { return false; } };
+
+
+const PTN = {
+  fr: { fajr: 'Fajr', dhuhr: 'Dhuhr (Tisbar)', asr: 'Asr (Takusaan)', maghrib: 'Maghrib (Timis)', isha: 'Icha (Guéwé)' },
+  en: { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
+  ar: { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' }
+};
+function ptMsg(lang, k, hm, city, b) {
+  const L = lang === 'en' || lang === 'ar' ? lang : 'fr', n = PTN[L][k];
+  if (L === 'ar') return ['🕌 ' + n + ' · ' + hm, b ? 'صلاة ' + n + ' بعد ' + b + ' دقائق (' + city + ')' : 'حان وقت صلاة ' + n + ' (' + city + ')'];
+  if (L === 'en') return ['🕌 ' + n + ' · ' + hm, b ? n + ' prayer in ' + b + ' minutes (' + city + ')' : 'It is time for the ' + n + ' prayer (' + city + ')'];
+  return ['🕌 ' + n + ' · ' + hm, b ? 'La prière de ' + n + ' est dans ' + b + ' minutes (' + city + ')' : 'C’est l’heure de la prière de ' + n + ' (' + city + ')'];
+}
+// Envoie les rappels de prière dus maintenant (une seule fois par personne, par prière et par jour)
+async function ptTick(c, now) {
+  now = now || new Date();
+  const mk = P + 'push:pt:tick:' + Math.floor(now.getTime() / 30000);
+  const [first, vals, th] = await redis(c, [['SET', mk, '1', 'NX', 'EX', 120], ['HVALS', TK], ['GET', P + 'theme']]);
+  await redis(c, [['SET', P + 'push:pt:last', String(now.getTime())]]);
+  if (first !== 'OK' || !vals || !vals.length) return { sent: 0 };
+  let pt = null; try { pt = (JSON.parse(th) || {}).pt || null; } catch (e) {}
+  const cache = {}, due = [];
+  for (const v of vals) {
+    let r; try { r = JSON.parse(v); } catch (e) { continue; }
+    if (!r || !r.endpoint || !Array.isArray(r.p)) continue;
+    const day = PTS.ptDay(now, r.tz), ck = r.lat + ',' + r.lng + ',' + r.tz + ',' + day.toISOString().slice(0, 10);
+    const o = cache[ck] || (cache[ck] = PTS.ptAdj(PTS.ptCalc(day, r.lat, r.lng), day, r.tz, pt));
+    for (const k of r.p) {
+      if (!o[k]) continue;
+      const at = o[k].getTime() - (r.b || 0) * 60000, late = now.getTime() - at;
+      if (late >= 0 && late < 4 * 60000) due.push({ r, k, hm: PTS.ptFmt(o[k], r.tz), id: sha(r.endpoint).slice(0, 20) + ':' + k + ':' + day.toISOString().slice(0, 10) });
+    }
+  }
+  if (!due.length) return { sent: 0 };
+  const marks = await redis(c, due.map(d => ['SET', P + 'push:pt:sent:' + d.id, '1', 'NX', 'EX', 86400]));
+  const go = due.filter((d, i) => marks[i] === 'OK');
+  if (!go.length) return { sent: 0 };
+  const k = await keys(c);
+  webpush.setVapidDetails('https://defteram.com', k.publicKey, k.privateKey);
+  let sent = 0; const gone = [];
+  for (let i = 0; i < go.length; i += 50) {
+    await Promise.all(go.slice(i, i + 50).map(d => {
+      const m = ptMsg(d.r.lang, d.k, d.hm, d.r.city || '', d.r.b || 0);
+      const payload = JSON.stringify({ title: m[0], body: m[1], url: '#/', snd: 1, icon: 'icons/notif-256.png', tag: 'pt-' + d.k, t: Date.now() });
+      return webpush.sendNotification(d.r, payload, { TTL: 15 * 60, urgency: 'high' }).then(() => { sent++; }, e => { if (e && (e.statusCode === 404 || e.statusCode === 410)) gone.push(sha(d.r.endpoint)); });
+    }));
+  }
+  if (gone.length) await redis(c, [['HDEL', TK, ...gone]]);
+  return { sent, removed: gone.length };
+}
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -84,6 +138,26 @@ module.exports = async (req, res) => {
       if (b.endpoint) await redis(c, [['HDEL', PK, sha(String(b.endpoint))]]);
       return send(200, { ok: true });
     }
+    // Rappel des heures de prière : la ville (lat, lng, fuseau) et les prières choisies
+    if (a === 'ptrem' && req.method === 'POST') {
+      const b = await readBody(req) || {}, s = b.sub || {}, lat = Number(b.lat), lng = Number(b.lng), tz = String(b.tz || ''), bf = Number(b.b || 0);
+      const pl = Array.isArray(b.p) ? [...new Set(b.p.filter(x => PTS.NAMES.includes(x)))] : [];
+      if (!s.endpoint || !okUrl(s.endpoint) || !s.keys || typeof s.keys.p256dh !== 'string' || typeof s.keys.auth !== 'string' || s.keys.p256dh.length > 200 || s.keys.auth.length > 100) return send(400, { error: 'bad_sub' });
+      if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 66 || Math.abs(lng) > 180 || !/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(tz) || !PTS.okTz(tz) || !pl.length || ![0, 5, 10, 15, 30].includes(bf)) return send(400, { error: 'bad_req' });
+      const rk = P + 'rl:push:' + Math.floor(Date.now() / 3600000);
+      const [n] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 7200]]);
+      if (n > 5000) return send(429, { error: 'rate_limit' });
+      const rec = { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, lang: /^(fr|en|ar|ff|wo)$/.test(b.lang || '') ? b.lang : 'fr', lat: Math.round(lat * 1000) / 1000, lng: Math.round(lng * 1000) / 1000, tz, city: String(b.city || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 40), p: pl, b: bf, t: Date.now() };
+      await redis(c, [['HSET', TK, sha(s.endpoint), JSON.stringify(rec)]]);
+      return send(200, { ok: true });
+    }
+    if (a === 'ptremoff' && req.method === 'POST') {
+      const b = await readBody(req) || {};
+      if (b.endpoint) await redis(c, [['HDEL', TK, sha(String(b.endpoint))]]);
+      return send(200, { ok: true });
+    }
+    if (a === 'pttick') { const r = await ptTick(c); return send(200, { ok: true, sent: r.sent }); }
+    if (a === 'ptstat') { const [l, n] = await redis(c, [['GET', P + 'push:pt:last'], ['HLEN', TK]]); return send(200, { last: +l || 0, n: +n || 0, now: Date.now() }); }
     if (a === 'xsremoff' && req.method === 'POST') {
       const b = await readBody(req) || {};
       if (b.endpoint) await redis(c, [['HDEL', XK, sha(String(b.endpoint))]]);
@@ -153,4 +227,5 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.config = { maxDuration: 60 };
-module.exports.keys = keys;   // aussi utilisé par api/ecole.js (notifications des messages des cours)
+module.exports.keys = keys;
+module.exports.ptTick = ptTick;   // appelé par server.js toutes les 30 secondes   // aussi utilisé par api/ecole.js (notifications des messages des cours)
