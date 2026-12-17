@@ -50,6 +50,7 @@ global.fetch = async (u, o) => {
       const H=REDIS[k]=REDIS[k]||{};
       if(op==='HINCRBY') return {result:(H[a[0]]=(H[a[0]]||0)+a[1])};
       if(op==='HGET') return {result:H[a[0]]==null?null:String(H[a[0]])};
+      if(op==='HMGET') return {result:a.map(f=>H[f]==null?null:String(H[f]))};
       if(op==='HGETALL') return {result:Object.entries(H).flat().map(String)};
     }) };
   }
@@ -468,6 +469,53 @@ function mockSupabase(state){
     ok(/1 🎤/.test(await pa.textContent('#adm .ec-tabs')) && /Écouter/.test(await pa.textContent('#adm .hz-tlr.r')), 'Oustaz : récitation à écouter (onglet « 1 🎤 »)');
     await pa.click('#adm .hz-tlr.r .btn.fill'); await pa.waitForTimeout(1200);
     r=await E(ps,'moi'); ok(r.j.ins.hzL[0].s==='v' && r.j.msgs.some(m=>/Bravo ! Ta récitation de Az-Zalzala est validée/.test(m.x)), 'Oustaz : valide la récitation, l’élève reçoit « Bravo »');
+    // Leçons vers par vers (Coran ou livre), voix de l'Oustaz sur les mots, traduction
+    r=await E(ps,'lcgive',{user:'eleve.diallo',k:'b',b:'ib1',a:3,z:4,nm:'x'}); ok(r.err==='not_admin', 'leçon vers par vers : seul l’Oustaz la donne');
+    r=await E(pa,'lcgive',{user:'eleve.diallo',k:'b',b:'zz1',a:3,z:4,nm:'x'}); ok(r.err==='bad_req', 'leçon vers par vers : livre inconnu refusé');
+    r=await E(pa,'lcgive',{user:'eleve.diallo',k:'q',n:2,a:5,z:3,nm:'x'}); ok(r.err==='bad_req', 'leçon vers par vers : « du 5 au 3 » refusé');
+    await pa.evaluate(()=>{ADM.tab='co';EC.etab='hz';admin()}); await pa.waitForTimeout(1500);
+    ok(await pa.isVisible('#adm .lc-give') && /Donner une leçon/.test(await pa.textContent('#adm .lc-give')), 'Oustaz : formulaire « Donner une leçon » (Coran ou livre)');
+    await pa.click('#adm .lc-tabs button[data-k=b]'); await pa.selectOption('#adm .lc-give select >> nth=1','ib1'); await pa.fill('#adm .lc-rg input >> nth=0','3'); await pa.fill('#adm .lc-rg input >> nth=1','4'); await pa.waitForTimeout(900);
+    t=await pa.textContent('#adm .lc-pv'); ok(/Ibn Âshir · vers 3 à 4/.test(t) && /صَلَّى وَسَلَّمَ عَلَى مُحَمَّدِ/.test(t) && (await pa.$$('#adm .lc-pvt')).length===2, 'Oustaz : aperçu exact des vers 3 à 4 (Ibn Âshir)', t);
+    await pa.click('#adm .lc-send'); await pa.waitForTimeout(1300);
+    r=await E(ps,'moi'); { const l=(r.j.ins.lc||[])[0]||{}; ok(l.src==='b:ib1' && l.a===3 && l.z===4 && l.s==='a' && r.j.msgs.some(m=>/Nouvelle leçon : Ibn Âshir · vers 3 à 4/.test(m.x)), 'élève : reçoit la leçon Ibn Âshir vers 3 à 4 et un message', l); }
+    r=await E(pa,'lcgive',{user:'eleve.diallo',k:'q',n:2,a:1,z:5,nm:'Al-Baqara · versets 1 à 5'}); ok(r.ok && r.j.lc.length===2, 'Oustaz : donne Al-Baqara versets 1 à 5');
+    { const MD1=process.env.DEFTERAM_MEDIA_DIR; process.env.DEFTERAM_MEDIA_DIR=fs.mkdtempSync(path.join(require('os').tmpdir(),'defteram-e2e-lc-'));
+      r=await E(ps,'lcvo',{k:'b:ib1:3',a:0,z:1,data:Buffer.alloc(3000,3).toString('base64'),mime:'audio/webm',d:4}); ok(r.err==='not_admin', 'voix sur les mots : seul l’Oustaz');
+      r=await E(pa,'lcvo',{k:'b:ib1:3',a:0,z:1,data:Buffer.alloc(3000,3).toString('base64'),mime:'audio/webm',d:4}); ok(r.ok && r.j.note.w.length===1 && r.j.note.w[0].a===0 && r.j.note.w[0].z===1 && /^media\/audios\//.test(r.j.note.w[0].u), 'Oustaz : sa voix sur les 2 premiers mots du vers 3', r.err);
+      const vu=r.ok&&r.j.note.w[0].u;
+      r=await E(pa,'lcvo',{k:'b:ib1:3',a:0,z:1,data:Buffer.alloc(3000,4).toString('base64'),mime:'audio/webm',d:5}); ok(r.ok && r.j.note.w.length===1 && r.j.note.w[0].u!==vu && !fs.existsSync(path.join(process.env.DEFTERAM_MEDIA_DIR,(vu||'x').replace('media/',''))), 'Oustaz : refaire sa voix remplace l’ancienne');
+      r=await E(pa,'lcvo',{k:'b:ib1:4',a:2,z:2,data:Buffer.alloc(3000,5).toString('base64'),mime:'audio/webm',d:2}); ok(r.ok, 'Oustaz : sa voix sur un seul mot du vers 4');
+      r=await E(pa,'lctr',{k:'b:ib1:3',l:'wo',x:'Texte wolof de l’Oustaz'}); ok(r.ok && r.j.note.tr.wo==='Texte wolof de l’Oustaz', 'Oustaz : sa traduction en wolof');
+      r=await E(pa,'lctr',{k:'b:ib1:3',l:'ff',x:'Texte pulaar de l’Oustaz'}); ok(r.ok && r.j.note.tr.ff, 'Oustaz : sa traduction en pulaar');
+      r=await E(pa,'lctr',{k:'b:ib1:3',l:'xx',x:'a'}); ok(r.err==='bad_lang', 'traduction : wolof, pulaar ou français seulement');
+      r=await E(ps,'lcn',null,'&k=b:ib1&f=3&t=4'); ok(r.ok && r.j.n[3].w.length===1 && r.j.n[3].tr.wo && r.j.n[4].w.length===1, 'élève : reçoit les voix et la traduction de sa leçon');
+      await ps.evaluate(()=>{EC.stab='co';coursesPage()}); await ps.waitForTimeout(1500); await ps.evaluate(()=>{EC.info.prof.pst=4;ecDraw()}); await ps.waitForTimeout(400);
+      ok((await ps.$$('#lcMine .lc-row')).length===2 && /Ibn Âshir · vers 3 à 4/.test(await ps.textContent('#lcMine')), 'élève : carte « Mes leçons de l’Oustaz » dans Mes cours');
+      await ps.click('#lcMine .lc-row:has-text("Ibn Âshir")'); await ps.waitForTimeout(1200);
+      ok((await ps.$$('#lcp .lc-u')).length===2 && /وَآلِهِ وَصَحْبِهِ وَالْمُقْتَدِي/.test(await ps.textContent('#lcp')) && (await ps.$$('#lcp .lc-w.has')).length===3, 'élève : vers 3 et 4 exacts, mots avec voix soulignés');
+      t=await ps.textContent('#lcp'); ok(/Wolof · traduction de l’Oustaz/.test(t) && /Texte wolof de l’Oustaz/.test(t) && /Pulaar · traduction de l’Oustaz/.test(t), 'élève : traductions wolof et pulaar sous le vers');
+      if(process.env.SHOT){await ps.setViewportSize({width:390,height:844});await ps.addStyleTag({content:'nav{display:none!important}'});await ps.screenshot({path:process.env.SHOT+'/eleve.png',fullPage:true});}
+      await ps.evaluate(()=>{window.__pl=[];window.Audio=function(u){var a={src:u,play:function(){window.__pl.push(u);return Promise.resolve()},pause:function(){}};return a}});
+      await ps.click('#lcp .lc-u[data-u="3"] .lc-w >> nth=1'); ok(await ps.evaluate(()=>window.__pl.length===1 && /media\/audios\//.test(window.__pl[0])) && (await ps.$$('#lcp .lc-w.play')).length===2, 'élève : toucher un mot joue la voix de l’Oustaz (les 2 mots s’allument)');
+      ok(!(await ps.$('#lcp .lc-trb')) && !(await ps.$('#lcBar')), 'élève : pas d’outils de l’Oustaz');
+      ok(await ps.isVisible('#lcp .lc-rbox .lc-recb'), 'élève : bouton « Réciter par cœur à l’Oustaz »');
+      const lid=await ps.evaluate(()=>EC.moi.ins.lc.filter(l=>l.src==='b:ib1')[0].id);
+      r=await E(ps,'voice',{data:Buffer.alloc(3000,6).toString('base64'),mime:'audio/webm',d:20,rl:lid}); ok(r.ok && r.j.msgs.some(m=>m.rl==='Ibn Âshir · vers 3 à 4'&&m.a), 'élève : envoie sa récitation de la leçon', r.err);
+      r=await E(pa,'eleves'); ok((r.j.students.find(s=>s.u==='eleve.diallo').lc||[]).find(l=>l.id===lid).s==='r', 'Oustaz : la leçon passe à « Récité »');
+      await pa.evaluate(()=>{ADM.tab='co';EC.etab='hz';admin()}); await pa.waitForTimeout(1500);
+      await pa.click('#adm .lc-tl .hz-tlr.r .btn.fill'); await pa.waitForTimeout(1200);
+      r=await E(ps,'moi'); ok(r.j.ins.lc.find(l=>l.id===lid).s==='v' && r.j.msgs.some(m=>/Ta récitation de Ibn Âshir · vers 3 à 4 est validée/.test(m.x)), 'Oustaz : valide, l’élève reçoit « Bravo »');
+      await pa.click('#adm .lc-tl .hz-tlr:has-text("Al-Baqara") .btn >> text=Ouvrir'); await pa.waitForTimeout(1500);
+      ok((await pa.$$('#lcp .lc-u')).length===5 && (await pa.$$('#lcp .lc-trb')).length===5, 'Oustaz : ouvre Al-Baqara 1 à 5 avec ses outils');
+      await pa.click('#lcp .lc-u[data-u="2"] .lc-w >> nth=0'); await pa.click('#lcp .lc-u[data-u="2"] .lc-w >> nth=2');
+      ok((await pa.$$('#lcp .lc-w.sel')).length===3 && await pa.isVisible('#lcBar .lc-recb'), 'Oustaz : choisit 3 mots, barre « Enregistrer ma voix »');
+      await pa.click('#lcp .lc-u[data-u="2"] .lc-trb'); await pa.selectOption('#lcp .lc-trf select','ff'); await pa.fill('#lcp .lc-trf textarea','Pulaar 2'); await pa.click('#lcp .lc-trf .btn.fill'); await pa.waitForTimeout(1000);
+      if(process.env.SHOT){await pa.setViewportSize({width:390,height:844});await pa.addStyleTag({content:'nav{display:none!important}'});await pa.click('#lcp .lc-u[data-u="2"] .lc-w >> nth=0');await pa.click('#lcp .lc-u[data-u="2"] .lc-w >> nth=2');await pa.waitForTimeout(300);await pa.screenshot({path:process.env.SHOT+'/oustaz.png',fullPage:true});}
+      r=await E(pa,'lcn',null,'&k=q:2&f=2&t=2'); ok(r.j.n[2].tr.ff==='Pulaar 2' && /Pulaar 2/.test(await pa.textContent('#lcp .lc-u[data-u="2"]')), 'Oustaz : écrit sa traduction pulaar dans la page');
+      r=await E(pa,'lcvodel',{k:'b:ib1:4',a:2,z:2}); ok(r.ok && r.j.note.w.length===0, 'Oustaz : efface une voix');
+      r=await E(pa,'lcdel',{user:'eleve.diallo',id:lid}); ok(r.ok && r.j.lc.length===1, 'Oustaz : retire une leçon');
+      if(MD1===undefined) delete process.env.DEFTERAM_MEDIA_DIR; else process.env.DEFTERAM_MEDIA_DIR=MD1; }
     r=await E(pa,'opts',{hid:['risala','muqaddima','quran','zzz'],hzfree:false}); ok(r.ok && r.j.prof.hid.join()==='risala,muqaddima', 'Oustaz : cache Ar-Risâla et Al-Muqaddima (pas le Coran)');
     r=await E(ps,'info'); ok(!r.j.subjects.some(x=>x.id==='risala'||x.id==='muqaddima') && r.j.subjects.some(x=>x.id==='akhdari'), 'page : Ar-Risâla et Al-Muqaddima cachées');
     await pa.evaluate(()=>{ADM.tab='co';EC.etab='ps';admin()}); await pa.waitForTimeout(1500);
