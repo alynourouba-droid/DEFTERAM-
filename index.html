@@ -193,6 +193,21 @@ details.pm-in .tr{direction:ltr;font-family:Nunito,system-ui,sans-serif;font-siz
 .gro{color:var(--mute);margin:0 0 10px}
 .ggal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:12px}.ggal a{display:block;border-radius:14px;overflow:hidden;border:1.5px solid var(--sun);aspect-ratio:1}.ggal img{width:100%;height:100%;object-fit:cover;display:block}
 .ggal a:first-child{grid-column:1/-1;aspect-ratio:4/3}
+.gyt h4,.gpt h4{margin:0 0 10px;font:800 17px Nunito,sans-serif;color:var(--deep,#0b4a37)}
+.gytv{display:block;position:relative;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.gytv img{width:100%;height:100%;object-fit:cover;display:block}
+.gytp{position:absolute;left:50%;top:50%;width:62px;height:44px;margin:-22px 0 0 -31px;border-radius:12px;background:#e31b23;color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.gyt .ytp{margin:0}.gytt{font:800 15px Nunito,sans-serif;margin-top:10px}.gyts{font:700 12px Nunito,sans-serif;color:#8a6420;margin:3px 0 12px}
+.glg{display:inline-block;font:900 10px Nunito,sans-serif;letter-spacing:.1em;padding:2px 6px;border-radius:5px;background:#0b4a37;color:#f0d88f;margin-right:4px}
+.gytch{background:#e31b23!important;color:#fff!important;border-color:#e31b23!important;text-align:center;text-decoration:none;display:block}
+.gptr{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid rgba(226,192,113,.35)}
+.gpt h4+audio+.gptr{border-top:0}
+.gptb{width:44px;height:44px;border-radius:50%;flex:none;border:0;display:grid;place-items:center;background:linear-gradient(145deg,#0f5a42,#073224);color:#f0d88f;font-size:15px;box-shadow:0 0 0 2px #e2c071;cursor:pointer}
+.gptr.on .gptb{background:linear-gradient(145deg,#f7dc94,#c9973a);color:#0b2a1f}
+.gptx{flex:1;min-width:0}.gptx small{display:block;font:800 12px Nunito,sans-serif;color:#8a6420}.gptx b{display:block;font:800 14.5px Nunito,sans-serif}
+.gptbar{height:5px;border-radius:3px;background:rgba(226,192,113,.3);margin-top:6px;overflow:hidden;display:none}.gptr.on .gptbar{display:block}.gptbar i{display:block;height:100%;width:0;background:#c9973a}
+.gptd{font:800 12px Nunito,sans-serif;opacity:.7}
+.gptbt{display:flex;gap:8px;margin-top:12px}.gptbt .btn{flex:1}
 .gau{margin:10px 0}.gau audio{width:100%}
 .gstory{white-space:pre-wrap;line-height:1.8;margin-top:8px}
 .gtrd{margin:8px 0;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px}.gtrd summary{cursor:pointer;font-weight:700}
@@ -6389,13 +6404,41 @@ function gSocial(g,gid){
  lk.onclick=function(){var on=!SO.liked;SO.liked=on;SO.likes=Math.max(0,SO.likes+(on?1:-1));draw();post('like',{vid:vid,on:on}).then(function(j){SO.likes=j.likes;SO.liked=j.liked;draw()}).catch(function(){})};
  cm.onclick=function(){cbox.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){ct.focus()},400)};
  cs.onclick=function(){var tx=ct.value.trim();if(tx.length<2){ct.focus();return}cs.disabled=true;post('comment',{name:cn.value.trim(),text:tx}).then(function(j){SO.comments=j.comments;ct.value='';draw();toast(TG('Commentaire publié ✓','تم نشر التعليق ✓','Miijo maa yaltinaama ✓','Sa xalaat yónnee na ✓'))},function(e){toast(e&&e.error==='rate_limit'?TG('Attends un peu avant de recommencer.','انتظر قليلاً.','Habbo seeɗa ado fuɗɗitaade.','Xaaral tuuti balaa ngay dellu.'):TG('Envoi impossible. Vérifie Internet.','تعذر الإرسال.','Neldugol waawaaka. Ƴeew Internet.','Yónnee gi antuwul. Seetal Internet.'))}).then(function(){cs.disabled=false})}}
+/* Nos guides : vidéos YouTube (lecteur intégré youtube-nocookie) */
+function gVideos(g,x){var V=(x.videos||[]).filter(function(v){return /^[A-Za-z0-9_-]{11}$/.test(v.id||'')});if(!V.length&&!x.ytch)return;
+ var c=gel('div','card gyt');c.appendChild(gel('h4','','🎬 '+TG('Vidéos YouTube','فيديوهات يوتيوب','Vidéos YouTube','Vidéos YouTube')));
+ V.forEach(function(v,i){var b=gel('button','gytv');b.type='button';b.setAttribute('aria-label',TG('Regarder la vidéo','مشاهدة الفيديو','Regarder la vidéo','Regarder la vidéo')+(v.title?' : '+v.title:''));
+  var im=gel('img');im.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';im.alt='';im.loading=i?'lazy':'eager';im.decoding='async';b.appendChild(im);b.appendChild(gel('span','gytp','▶'));c.appendChild(b);
+  b.onclick=function(){var w=gel('div','ytp');var f=gel('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.id+'?rel=0&playsinline=1&autoplay=1';f.title=v.title||'YouTube';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;w.appendChild(f);b.replaceWith(w)};
+  if(v.title)c.appendChild(gel('div','gytt',v.title));
+  var s=gel('div','gyts');s.innerHTML='<span class="glg">FR</span><span class="glg">WO</span><span class="glg">FF</span>';s.appendChild(document.createTextNode(' · Fass Gounass TV'));c.appendChild(s)});
+ if(x.ytch){var a=gel('a','btn wide gytch','▶ '+TG('Voir la chaîne YouTube','زيارة قناة يوتيوب','Voir la chaîne YouTube','Voir la chaîne YouTube'));a.href=x.ytch;a.target='_blank';a.rel='noopener';c.appendChild(a)}
+ g.appendChild(c)}
+/* Nos guides : audios par partie (un seul lecteur, lecture à la suite) */
+function gParts(g,x){var A=(x.audios||[]).filter(function(a){return a&&a.url});if(!A.length)return;
+ var c=gel('div','card gpt');c.appendChild(gel('h4','','🎧 '+TG('Écouter par partie','الاستماع حسب الأجزاء','Écouter par partie','Écouter par partie')));
+ var au=gel('audio');au.preload='none';c.appendChild(au);var cur=-1,all=false,R=[];
+ function fmt(s){s=Math.round(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+ A.forEach(function(a,i){var t=String(a.title||'').trim(),m=/^(.{1,40}?)\s*[—–:-]\s+(.+)$/.exec(t),lb=m?m[1]:'',ti=m?m[2]:(t||TG('Partie','الجزء','Partie','Partie')+' '+(i+1));
+  var r=gel('div','gptr');var b=gel('button','gptb','▶');b.type='button';b.setAttribute('aria-label',TG('Écouter','استماع','Écouter','Écouter')+' : '+t);r.appendChild(b);
+  var tx=gel('div','gptx');if(lb)tx.appendChild(gel('small','',lb));tx.appendChild(gel('b','',ti));var br=gel('div','gptbar');var fi=gel('i');br.appendChild(fi);tx.appendChild(br);r.appendChild(tx);
+  var du=gel('span','gptd','');r.appendChild(du);c.appendChild(r);
+  var pr=new Audio();pr.preload='metadata';pr.src=a.url;pr.onloadedmetadata=function(){if(isFinite(pr.duration))du.textContent=fmt(pr.duration);pr.removeAttribute('src');pr.load()};
+  b.onclick=function(){all=false;tog(i)};R.push({r:r,b:b,fi:fi})});
+ function ui(){R.forEach(function(o,j){var on=j===cur;o.r.classList.toggle('on',on);o.b.textContent=on&&!au.paused?'❚❚':'▶';if(!on)o.fi.style.width='0'})}
+ function tog(i){if(i===cur){if(au.paused)au.play().catch(function(){});else au.pause();return}cur=i;au.src=A[i].url;au.play().catch(function(){});ui()}
+ au.onplay=au.onpause=ui;au.ontimeupdate=function(){if(cur>=0&&au.duration)R[cur].fi.style.width=(100*au.currentTime/au.duration)+'%'};
+ au.onended=function(){if(all&&cur<A.length-1)tog(cur+1);else{R[cur].fi.style.width='0';cur=-1;ui()}};
+ var bar=gel('div','gptbt');var pa=gel('button','btn fill','▶ '+TG('Tout écouter','استمع إلى الكل','Tout écouter','Tout écouter'));pa.type='button';pa.onclick=function(){all=true;if(cur<0)tog(0);else if(au.paused)au.play().catch(function(){})};
+ var sh=gel('button','btn','📤 '+TG('Partager','مشاركة','Senndu','Séddoo'));sh.type='button';sh.onclick=function(){var u=shLink('g',x.id);if(navigator.share)navigator.share({title:'DEFTERAM · '+x.name,url:u}).then(function(){stat('share')}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast(TG('Lien copié','تم نسخ الرابط','Jokkol ngol natti','Lëkkalekaay bi duppi na'))})};
+ bar.appendChild(pa);bar.appendChild(sh);c.appendChild(bar);g.appendChild(c)}
 function guidePage(id){
  var x=gAll().filter(function(y){return y.id===id})[0];
  if(!x){GPEND=id;guidesPage();return}
  GPEND=null;GCUR=x;page(gF(x,'name'),'<div id="gd1"></div>');$('pg').dataset.k='g1';$('pgB').onclick=bk(function(){guidesPage()});
  var g=$('gd1');gDir(g);g.appendChild(gLangBar(function(){guidePage(x.id)}));if(x.role)g.appendChild(gel('p','gro',gF(x,'role')));gViews(gVid(x.id),g);
  if(x.photos&&x.photos.length){var gal=gel('div','ggal');x.photos.forEach(function(u,i){var a=gel('a');a.href=u;a.target='_blank';a.rel='noopener';var im=gel('img');im.src=u;im.alt=x.name+' '+(i+1);im.loading=i?'lazy':'eager';im.decoding='async';a.appendChild(im);gal.appendChild(a)});g.appendChild(gal)}
- if(x.audios&&x.audios.length){var ab=gel('div','card');ab.appendChild(gel('b','','🎧 '+TG('Audios','تسجيلات صوتية','Sawtuuji','Ay baat')));x.audios.forEach(function(au){var w=gel('div','gau');if(au.title)w.appendChild(gel('div','note',au.title));var el=gel('audio');el.controls=true;el.preload='none';el.src=au.url;w.appendChild(el);ab.appendChild(w)});g.appendChild(ab)}
+ gVideos(g,x);gParts(g,x);
  if(x.story){var st=gel('div','card');st.appendChild(gel('h3','gqui',TG('Qui est '+gF(x,'name')+' ?','من هو '+gF(x,'name')+'؟','Ko hombo woni '+gF(x,'name')+' ?','Kan mooy '+gF(x,'name')+' ?')));var p=gel('div','gstory',gF(x,'story'));st.appendChild(p);g.appendChild(st)}
  gSocial(g,x.id);
  var sh=gel('button','btn wide','📤 '+TG('Partager','مشاركة','Senndu','Séddoo'));sh.onclick=function(){var u=shLink('g',x.id);if(navigator.share)navigator.share({title:'DEFTERAM · '+x.name,url:u}).then(function(){stat('share')}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast(TG('Lien copié','تم نسخ الرابط','Jokkol ngol natti','Lëkkalekaay bi duppi na'))})};g.appendChild(sh)}
@@ -6491,7 +6534,7 @@ function adminGuides(box){
    bar.appendChild(ed);bar.appendChild(dl);c.appendChild(bar);d.appendChild(c)})}).catch(function(){d.appendChild(gel('p','err','Impossible de charger les guides.'))});
  box.innerHTML='';box.appendChild(d)}
 function guideEditor(box,x){
- var g=x?JSON.parse(JSON.stringify(x)):{name:'',role:'',story:'',photos:[],audios:[],order:GUIDES.length};
+ var g=x?JSON.parse(JSON.stringify(x)):{name:'',role:'',story:'',photos:[],audios:[],order:GUIDES.length};if(!g.videos)g.videos=[];
  var f=gel('div','card');f.appendChild(gel('b','',x?'Modifier le guide':'Nouveau guide'));
  function field(lbl,tag,val,ph){f.appendChild(gel('label','fld',lbl));var i=gel(tag);i.value=val||'';if(ph)i.placeholder=ph;i.setAttribute('aria-label',lbl);f.appendChild(i);return i}
  var iN=field('Nom','input',g.name,'Ex. Cheikh …');var iR=field('Titre / rôle (facultatif)','input',g.role,'Ex. Khalife de Fass Gounass');
@@ -6507,13 +6550,22 @@ function guideEditor(box,x){
  f.appendChild(gel('label','fld','🎧 Audios'));var al=gel('div');f.appendChild(al);
  function drawA(){al.innerHTML='';g.audios.forEach(function(a,i){var w=gel('div','gau');var t=gel('input');t.value=a.title||'';t.placeholder='Titre de l’audio';t.setAttribute('aria-label','Titre de l’audio');t.oninput=function(){a.title=t.value};w.appendChild(t);var au=gel('audio');au.controls=true;au.preload='none';au.src=a.url;w.appendChild(au);var r=gel('button','btn danger','Retirer');r.type='button';r.onclick=function(){g.audios.splice(i,1);drawA()};w.appendChild(r);al.appendChild(w)})}
  drawA();var fa=gel('input');fa.type='file';fa.accept='audio/*';fa.multiple=true;fa.setAttribute('aria-label','Ajouter des audios');f.appendChild(fa);
+ f.appendChild(gel('label','fld','🎬 Vidéos YouTube (colle le lien de la vidéo)'));var vl=gel('div');f.appendChild(vl);
+ function ytId(u){u=String(u||'').trim();var m=/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/.exec(u);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u)?u:'')}
+ function drawV(){vl.innerHTML='';g.videos.forEach(function(v,i){var w=gel('div','gau');var t=gel('input');t.value=v.title||'';t.placeholder='Titre (ex. Épisode 01 · Qui est Cheikh Oumar ?)';t.setAttribute('aria-label','Titre de la vidéo');t.oninput=function(){v.title=t.value};w.appendChild(t);
+  var u=gel('input');u.type='url';u.inputMode='url';u.value='https://youtu.be/'+v.id;u.setAttribute('aria-label','Lien YouTube');u.onchange=function(){var id=ytId(u.value);if(id){v.id=id;u.value='https://youtu.be/'+id}else{toast('Lien YouTube non valide');u.value='https://youtu.be/'+v.id}};w.appendChild(u);
+  var r=gel('button','btn danger','Retirer');r.type='button';r.onclick=function(){g.videos.splice(i,1);drawV()};w.appendChild(r);vl.appendChild(w)})}
+ drawV();var nv=gel('input');nv.type='url';nv.inputMode='url';nv.placeholder='https://youtu.be/…';nv.setAttribute('aria-label','Ajouter une vidéo YouTube');f.appendChild(nv);
+ var nb=gel('button','btn','➕ Ajouter la vidéo');nb.type='button';nb.onclick=function(){var id=ytId(nv.value);if(!id){toast('Colle un lien YouTube (youtube.com/… ou youtu.be/…)');nv.focus();return}g.videos.push({id:id,title:''});nv.value='';drawV()};f.appendChild(nb);
+ var iY=field('Lien de la chaîne YouTube (facultatif)','input',g.ytch,'https://www.youtube.com/@…');iY.type='url';
+ f.appendChild(gel('p','note','Astuce audios : donne un titre comme « Partie 1 — Naissance et jeunesse ». Le texte avant le tiret s’affiche en petit.'));
  f.appendChild(st);
  var busy=0;function upAll(files,kind){Array.prototype.forEach.call(files,function(file){busy++;st.textContent='Envoi de « '+file.name+' »…';
   upFile(file,function(p){st.textContent='Envoi de « '+file.name+' » : '+Math.round(p||0)+' %'}).then(function(url){if(kind==='p'){g.photos.push(url);drawP()}else{g.audios.push({url:url,title:file.name.replace(/\.\w+$/,'')});drawA()}busy--;st.textContent=busy?st.textContent:'✓ Fichier(s) envoyé(s). N’oublie pas d’enregistrer.'},
    function(e){busy--;st.textContent='⚠ Échec de l’envoi de « '+file.name+' »'+(String(e&&e.message).indexOf('not_configured')>-1||(ADM.blob===false&&!ADM.disk)?' : le stockage Vercel Blob n’est pas activé.':' ('+((e&&(e.code||e.message))||'')+').')})})}
  fp.onchange=function(){upAll(fp.files,'p');fp.value=''};fa.onchange=function(){upAll(fa.files,'a');fa.value=''};
  var bar=gel('div','bar');var sv=gel('button','btn fill','💾 Enregistrer');var cn=gel('button','btn','Annuler');cn.onclick=function(){admin()};
- sv.onclick=function(){if(busy){toast('Attends la fin des envois…');return}g.name=iN.value.trim();g.role=iR.value.trim();g.story=iS.value;Object.keys(LT).forEach(function(l){g['name_'+l]=LT[l][0].value.trim();g['role_'+l]=LT[l][1].value.trim();g['story_'+l]=LT[l][2].value});if(iO.value!==String((g.order||0)+1))g.order=Math.max(0,(parseInt(iO.value,10)||1)-1);
+ sv.onclick=function(){if(busy){toast('Attends la fin des envois…');return}g.ytch=iY.value.trim();if(g.ytch&&!/^https:\/\/(www\.|m\.)?youtube\.com\/[A-Za-z0-9@._\/-]{2,100}$/.test(g.ytch)){toast('Lien de chaîne non valide (https://www.youtube.com/@…)');iY.focus();return}g.name=iN.value.trim();g.role=iR.value.trim();g.story=iS.value;Object.keys(LT).forEach(function(l){g['name_'+l]=LT[l][0].value.trim();g['role_'+l]=LT[l][1].value.trim();g['story_'+l]=LT[l][2].value});if(iO.value!==String((g.order||0)+1))g.order=Math.max(0,(parseInt(iO.value,10)||1)-1);
   if(!g.name){toast('Le nom est obligatoire');iN.focus();return}sv.disabled=true;
   apiAdmin('guide_save',{body:{guide:g}}).then(function(){toast('Guide enregistré ✓');loadGuides(function(){admin()})},function(e){sv.disabled=false;toast('Erreur : '+e.code)})};
  bar.appendChild(sv);bar.appendChild(cn);f.appendChild(bar);
