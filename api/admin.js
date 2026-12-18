@@ -342,7 +342,7 @@ module.exports = async (req, res) => {
       const KEY = /^[a-z0-9_-]{1,30}$/;
       const map = (o, lim) => { const r = {}; Object.keys(o && typeof o === 'object' ? o : {}).slice(0, lim).forEach(k => { if (!KEY.test(k)) return; const v = o[k] || {}, e = {}; if (v.h) e.h = 1; const t = txt(v.t, 80); if (t) e.t = t; if (e.h || e.t) r[k] = e; }); return r; };
       const st = { f: {}, g: map(x.g, 40), i: map(x.i, 120), xt: txt(x.xt, 60), x: [] };
-      Object.keys(x.f && typeof x.f === 'object' ? x.f : {}).slice(0, 30).forEach(k => { if (KEY.test(k) && x.f[k] === false) st.f[k] = false; });
+      Object.keys(x.f && typeof x.f === 'object' ? x.f : {}).slice(0, 30).forEach(k => { if (KEY.test(k) && typeof x.f[k] === 'boolean') st.f[k] = x.f[k]; });
       (Array.isArray(x.x) ? x.x : []).slice(0, 30).forEach(r => {
         const id = String((r && r.id) || ''); if (!/^x[a-z0-9]{1,12}$/.test(id)) return;
         const t = txt(r.t, 80); if (!t) return;
