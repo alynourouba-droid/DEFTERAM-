@@ -436,8 +436,12 @@ module.exports = async (req, res) => {
         id: gid, name, role: String(g.role || '').trim().slice(0, 200), story: String(g.story || '').slice(0, 30000),
         photos: (Array.isArray(g.photos) ? g.photos : []).filter(isUrl).slice(0, 40),
         audios: (Array.isArray(g.audios) ? g.audios : []).filter(x => x && isUrl(x.url)).map(x => ({ url: x.url, title: String(x.title || '').slice(0, 120) })).slice(0, 30),
+        // vidéos YouTube : seulement l'identifiant (11 caractères), jamais une URL libre
+        videos: (Array.isArray(g.videos) ? g.videos : []).filter(x => x && /^[A-Za-z0-9_-]{11}$/.test(x.id || '')).map(x => ({ id: x.id, title: String(x.title || '').slice(0, 120) })).slice(0, 30),
         order: Number.isFinite(+g.order) ? +g.order : 0, t: +g.t || Date.now(), u: Date.now(),
       };
+      const ych = String(g.ytch || '').trim();   // lien de la chaîne YouTube (facultatif)
+      if (/^https:\/\/(www\.|m\.)?youtube\.com\/[A-Za-z0-9@._\/-]{2,100}$/.test(ych)) clean.ytch = ych;
       for (const l of ['ar', 'ff', 'wo']) {   // traductions (arabe, pulaar, wolof)
         const n = String(g['name_' + l] || '').trim().slice(0, 120), r = String(g['role_' + l] || '').trim().slice(0, 200), st = String(g['story_' + l] || '').slice(0, 30000);
         if (n) clean['name_' + l] = n; if (r) clean['role_' + l] = r; if (st.trim()) clean['story_' + l] = st;
