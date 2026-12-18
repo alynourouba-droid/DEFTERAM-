@@ -92,8 +92,8 @@ textarea{min-height:150px}
 .hide{display:none!important}
 .skip{position:absolute;left:8px;top:-60px;z-index:50;background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700}.skip:focus{top:8px}
 nav{position:fixed;z-index:10;inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;max-width:536px;margin:0 auto;background:var(--surface);border:1.5px solid var(--sun);border-radius:26px;padding:8px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-nav button{background:none;border:0;color:var(--mute);font:inherit;font-size:.72rem;cursor:pointer;min-width:56px;padding:2px 4px;border-radius:16px;transition:background .25s}
-nav button i{display:block;font-style:normal;font-size:1.4rem;height:34px;line-height:34px}nav button[data-n=gd]{position:relative;min-width:76px}nav button[data-n=gd].on{background:none}nav button[data-n=gd] i{position:relative;height:34px}nav button i img{position:absolute;left:50%;bottom:0;width:64px;height:64px;margin:0;border-radius:50%;transform:translateX(-50%);border:3px solid var(--surface);box-shadow:0 0 0 2px var(--sun),0 8px 18px rgba(0,0,0,.3);transition:transform .25s,box-shadow .25s}nav button[data-n=gd].on i img{transform:translateX(-50%) scale(1.06);box-shadow:0 0 0 3px var(--gold2),0 0 18px rgba(226,192,113,.7),0 8px 18px rgba(0,0,0,.3)}
+nav button{background:none;border:0;color:var(--mute);font:inherit;font-size:.68rem;cursor:pointer;min-width:46px;padding:2px 2px;border-radius:16px;transition:background .25s}
+nav button i{display:block;font-style:normal;font-size:1.4rem;height:34px;line-height:34px}nav button[data-n=gd]{position:relative;min-width:66px}nav button[data-n=gd].on{background:none}nav button[data-n=gd] i{position:relative;height:34px}nav button i img{position:absolute;left:50%;bottom:0;width:64px;height:64px;margin:0;border-radius:50%;transform:translateX(-50%);border:3px solid var(--surface);box-shadow:0 0 0 2px var(--sun),0 8px 18px rgba(0,0,0,.3);transition:transform .25s,box-shadow .25s}nav button[data-n=gd].on i img{transform:translateX(-50%) scale(1.06);box-shadow:0 0 0 3px var(--gold2),0 0 18px rgba(226,192,113,.7),0 8px 18px rgba(0,0,0,.3)}
 nav button.on{color:var(--accent);font-weight:700;background:rgba(226,192,113,.25)}
 #sheet{position:fixed;inset:0;background:rgba(3,28,23,.7);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 #sheet>div{width:100%;max-width:560px;background:var(--bg);border-top:2px solid var(--sun);border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:rise .35s both}
@@ -1124,6 +1124,7 @@ html[data-home=m10] #groups .tile small{font-size:.6rem}
 .auhc{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 4px;border-radius:12px;border:1px solid rgba(244,213,141,.5);background:var(--pg);min-width:0}
 .auhc.pul{--pg:linear-gradient(135deg,#11a37f,#053a2f)}.auhc.wol{--pg:linear-gradient(135deg,#d0573a,#4a0f22)}.auhc.jim{--pg:linear-gradient(135deg,#6f5bd9,#1a1250)}
 .auhc i{font-style:normal;font-size:.95rem}.auhc b{font-size:.68rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.auhc small{display:none}
+html[data-home=m3] #groups .tile.tau,html[data-home=m8] #groups .tile.tau,html[data-home=m9] #groups .tile.tau{color:var(--ink)}html[data-home=m3] #groups .tile.tau small,html[data-home=m8] #groups .tile.tau small,html[data-home=m9] #groups .tile.tau small{color:var(--mute)}
 .tile.tau{background:linear-gradient(135deg,#11a37f,#0b6b55 50%,#053a2f);color:#fff;border-color:#e2b64e;box-shadow:0 8px 20px rgba(5,58,47,.35)}.tile.tau small{color:#ffe9a8}.tile.tau .e{filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
 #pg.aupg{--g1:#fff3c4;--g2:#e2b64e;--g3:#c9962e;margin:8px -6px 0;padding:6px 12px 22px;border-radius:28px;color:#fff;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgdmlld0JveD0iMCAwIDU2IDU2Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmNGQ1OGQiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iLjE2Ij48cGF0aCBkPSJNMjggNmw2LjQgMTUuNkw1MCAyOGwtMTUuNiA2LjRMMjggNTBsLTYuNC0xNS42TDYgMjhsMTUuNi02LjR6Ii8+PHJlY3QgeD0iMTQiIHk9IjE0IiB3aWR0aD0iMjgiIGhlaWdodD0iMjgiIHRyYW5zZm9ybT0icm90YXRlKDQ1IDI4IDI4KSIvPjxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4Ii8+PGNpcmNsZSBjeD0iMjgiIGN5PSIyOCIgcj0iNSIvPjwvZz48L3N2Zz4=),radial-gradient(130% 55% at 50% -10%,#1a5c4c 0%,#0a2a24 45%,#06120f 100%);background-size:56px 56px,cover;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 #pg.aupg .bar .btn{background:rgba(255,255,255,.08);border-color:rgba(244,213,141,.45);color:#ffe9a8}
@@ -1291,7 +1292,7 @@ body.aum .wrap{padding-bottom:200px}
 @keyframes wacp{0%,100%{box-shadow:0 0 0 3px rgba(255,255,255,.25)}50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
 .wac-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.wac-tx b{font-size:.95rem}.wac-tx small{font-size:.72rem;opacity:.9}
 .tgc{background:radial-gradient(circle at 90% 10%,rgba(255,255,255,.18),transparent 55%),linear-gradient(135deg,#37bbfe,#229ed9 60%,#1679b0);box-shadow:0 6px 16px rgba(22,121,176,.35)}.tgc .wac-go{color:#1679b0}
-.socrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.socrow .wac{margin:0;flex-direction:column;text-align:center;gap:6px;padding:10px 8px}.socrow .wac-tx small{display:none}.socrow .wac-tx b{font-size:.85rem}.socrow .wac-go{padding:5px 12px}
+.socrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.socrow .wac{margin:0;gap:8px;padding:7px 9px;border-radius:14px}.socrow .wac-ic{width:32px;height:32px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}.socrow .wac-ic svg{width:20px;height:20px}.socrow .wac-tx small{display:none}.socrow .wac-tx b{font-size:.74rem;line-height:1.2}.socrow .wac-go{display:none}
 .wac-go{flex:none;background:#fff;color:#075e54;font-weight:800;font-size:.8rem;padding:8px 12px;border-radius:999px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
 @media (prefers-reduced-motion:reduce){.wac-ic{animation:none}}
 .mk-nav{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.mk-nav .btn{font-size:.78rem;padding:7px 10px}
@@ -1683,7 +1684,7 @@ body.aum .wrap{padding-bottom:200px}
 <div class="bk-bot">
 <span class="bk-pill bk-pill2" id="bkIn"></span><div class="bk-chips" id="bkChips"></div>
 <div class="bk-site">defteram.com</div><a class="bk-tel" id="bkTel" href="#">☎ <span></span></a></div></section>
-<div id="evB"></div><div id="kurB"></div><div id="badB"></div>
+<div id="evB"></div><div id="kurB"></div>
 <div class="hero"><svg aria-hidden="true"><defs><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 4l5 10 11-1-7 9 7 9-11-1-5 10-5-10-11 1 7-9-7-9 11 1z" fill="none" stroke="#fff" stroke-width="1.2"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>
 <div class="bsm ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div id="logoH" style="margin-bottom:6px"></div><h1>DEFTERAM</h1><p id="tag"></p>
 <button class="sb" id="sb">🔍 <span id="sbt"></span></button>
@@ -1694,6 +1695,7 @@ body.aum .wrap{padding-bottom:200px}
 <div class="quick" id="quick"></div>
 <div class="stats hide" id="hstats" aria-label="Statistiques"></div>
 <div id="groups"></div>
+<div id="badB"></div>
 </div>
 
 <div id="cat" class="hide">
@@ -2137,12 +2139,12 @@ function show(v){if(typeof qStop==='function'&&QR.au)qStop();view=v;document.bod
  var m=v==='cat'&&cat==='fav'?'fav':v==='zikr'?'zikr':v==='home'?'home':(v==='pg'&&$('pg').dataset.k==='acc')?'acc':(v==='pg'&&/^(gd|g1)$/.test($('pg').dataset.k))?'gd':'';
  nav(m);window.scrollTo(0,0);Promise.resolve().then(syncRoute)}
 function nav(on){
- var d=[['home','🏠'],['fav','⭐'],['gd','img:img/guides-rond.png'],['zikr','📿'],['lang','🌍']],h='';
- function nl(k){return k==='acc'?accLabel():k==='gd'?T('Nos guides','Our guides','مشايخنا'):t(k==='fav'?'favs':k)}
+ var d=[['home','🏠'],['fav','⭐'],['aud','🎧'],['gd','img:img/guides-rond.png'],['zikr','📿'],['lang','🌍']],h='';
+ function nl(k){return k==='aud'?T('Audios','Audios','صوتيات'):k==='acc'?accLabel():k==='gd'?T('Nos guides','Our guides','مشايخنا'):t(k==='fav'?'favs':k)}
  d.forEach(function(x){h+='<button data-n="'+x[0]+'" class="'+(on===x[0]?'on':'')+'"'+(on===x[0]?' aria-current="page"':'')+'><i aria-hidden="true">'+(x[1].indexOf('img:')===0?'<img src="'+x[1].slice(4)+'" alt="" width="30" height="30">':x[1])+'</i><span></span></button>'});
  $('nav').innerHTML=h;$('nav').querySelectorAll('button').forEach(function(b,i){b.lastChild.textContent=nl(d[i][0])});
  $('nav').querySelectorAll('button').forEach(function(b){b.onclick=function(){var k=b.dataset.n;
-  if(k==='home'){home();show('home')}else if(k==='fav')openCat('fav');else if(k==='zikr'){zk();show('zikr')}else if(k==='acc')account();else if(k==='gd')guidesPage();else sheet()}})
+  if(k==='home'){home();show('home')}else if(k==='fav')openCat('fav');else if(k==='aud'){openCat('audios');nav('aud')}else if(k==='zikr'){zk();show('zikr')}else if(k==='acc')account();else if(k==='gd')guidesPage();else sheet()}})
 }
 function sheet(){
  var s=$('sheet');s.firstChild.innerHTML='<h2>🌍 Langue · اللغة · Language</h2>';
@@ -2499,7 +2501,7 @@ function pushOn(){if(!pushOk())return Promise.reject(new Error('no'));
  .then(function(x){var reg=x[0],key=x[1].key;return reg.pushManager.getSubscription().then(function(old){return old||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})})})
  .then(function(sub){return fetch('api/push?a=sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),lang:lang})}).then(function(r){if(!r.ok)throw new Error('server');try{localStorage.setItem('defteram_push','1')}catch(e){}return true})})}
 function pushOff(){return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(!s)return;var ep=s.endpoint;return s.unsubscribe().then(function(){return fetch('api/push?a=unsub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:ep})})})}).then(function(){try{localStorage.removeItem('defteram_push')}catch(e){}})}
-function waCard(){var a=$('waC');if(!a)return;a.querySelector('b').textContent=T('Chaîne WhatsApp DEFTERAM','DEFTERAM WhatsApp channel','قناة دفترام على واتساب');a.querySelector('small').textContent=T('Suivez les nouveautés, poèmes et rappels','Follow news, poems and reminders','تابع الجديد والقصائد والتذكير');a.querySelector('.wac-go').textContent=T('Suivre','Follow','متابعة');a.setAttribute('aria-label',a.querySelector('b').textContent);var g=$('tgC');if(g){g.querySelector('b').textContent=T('Chaîne Telegram DEFTERAM','DEFTERAM Telegram channel','قناة دفترام على تيليغرام');g.querySelector('small').textContent=T('Suivez les nouveautés, poèmes et rappels','Follow news, poems and reminders','تابع الجديد والقصائد والتذكير');g.querySelector('.wac-go').textContent=T('Suivre','Follow','متابعة');g.setAttribute('aria-label',g.querySelector('b').textContent)}}
+function waCard(){var a=$('waC');if(!a)return;a.querySelector('b').textContent=T('Chaîne WhatsApp','WhatsApp channel','قناة واتساب');a.querySelector('small').textContent=T('Suivez les nouveautés, poèmes et rappels','Follow news, poems and reminders','تابع الجديد والقصائد والتذكير');a.querySelector('.wac-go').textContent=T('Suivre','Follow','متابعة');a.setAttribute('aria-label',a.querySelector('b').textContent);var g=$('tgC');if(g){g.querySelector('b').textContent=T('Chaîne Telegram','Telegram channel','قناة تيليغرام');g.querySelector('small').textContent=T('Suivez les nouveautés, poèmes et rappels','Follow news, poems and reminders','تابع الجديد والقصائد والتذكير');g.querySelector('.wac-go').textContent=T('Suivre','Follow','متابعة');g.setAttribute('aria-label',g.querySelector('b').textContent)}}
 /* Notifications : activées pour tout le monde (le téléphone demande une seule fois « Autoriser »), désactivables dans le menu ☰ */
 function pushOffByUser(){try{return localStorage.getItem('defteram_pushoff')==='1'}catch(e){return false}}
 function pushIsOn(){try{return pushOk()&&Notification.permission==='granted'&&localStorage.getItem('defteram_push')==='1'}catch(e){return false}}
