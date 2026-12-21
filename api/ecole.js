@@ -17,6 +17,7 @@
 //   POST /api/ecole?a=profil  { name, bio, sched, photo }
 //   POST /api/ecole?a=add     { k: 'cours' | 'lecons' | 'devoirs' | 'ann', item }   ·   POST /api/ecole?a=del { k, id }
 //   POST /api/ecole?a=live    { on }
+//   POST /api/ecole?a=bcast   { to: 'all' | [ids], text }  → message à tous / aux élèves choisis (notification + discussion privée ; [nom] = prénom)
 // Message vocal privé : POST /api/ecole?a=voice { data (base64, 1 Mo max), mime, d (secondes), user (enseignant seulement) } → gardé sur le disque (nom aléatoire)
 // Modèle Parcours (enseignant) : POST /api/ecole?a=style { pst: 0 (ancienne page) ou 1..6 } → le style que voient les élèves
 // Réglages (enseignant) : POST /api/ecole?a=opts { hid: [matières cachées], hzfree: l'élève choisit seul ses sourates }
@@ -308,6 +309,30 @@ module.exports = async (req, res) => {
       await redis(c, [['HSET', P + 'eins', u, JSON.stringify(ins)]]);
       await push(u, 't', a === 'payok' ? 'Paiement reçu, merci ! Tes cours continuent pour un mois.' : 'Je n’ai pas reçu ton paiement. Vérifie et renvoie-le, s’il te plaît.');
       return send(200, { ok: true, until: ins.until });
+    }
+    // Message de l'Oustaz à tous ses élèves acceptés, ou à ceux qu'il choisit ; « [nom] » devient le prénom de chaque élève.
+    // Chaque élève le reçoit dans sa discussion privée + une notification sur son téléphone.
+    if (a === 'bcast') {
+      const x = cleanML(b.text, 1000);
+      if (!x) return send(400, { error: 'empty' });
+      const [all] = await redis(c, [['HGETALL', P + 'eins']]);
+      const acc = {};
+      for (let j = 0; all && j < all.length; j += 2) { const v = parse(all[j + 1]); if (v && v.s === 'a') acc[all[j]] = v; }
+      let to;
+      if (b.to === 'all') to = Object.keys(acc);
+      else if (Array.isArray(b.to)) to = [...new Set(b.to.map(String))].filter(u => acc[u]);
+      else return send(400, { error: 'bad_to' });
+      to = to.slice(0, 500);
+      if (!to.length) return send(400, { error: 'no_one' });
+      const first = u => (clean(acc[u].name, 60) || nameOf(u)).split(/\s+/)[0];
+      for (let i = 0; i < to.length; i += 10) {
+        await Promise.all(to.slice(i, i + 10).map(u => push(u, 't', '📢 ' + x.replace(/\[nom\]/gi, first(u)))));
+      }
+      if (b.to === 'all') {
+        const it = { id: crypto.randomBytes(6).toString('hex'), t: Date.now(), subj: 'all', text: x.replace(/\s*\[nom\]/gi, '') };
+        await redis(c, [['LPUSH', P + 'eann', JSON.stringify(it)], ['LTRIM', P + 'eann', 0, KINDS.ann - 1]]);
+      }
+      return send(200, { ok: true, n: to.length });
     }
     if (a === 'amsg') {
       const u = String(b.user || ''), x = cleanML(b.text, 1000);
