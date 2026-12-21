@@ -1299,7 +1299,9 @@ body.aum .wrap{padding-bottom:200px}
 .mk-nav{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.mk-nav .btn{font-size:.78rem;padding:7px 10px}
 .blat{direction:ltr;text-align:center;font:italic 600 .5em/1.5 Nunito,system-ui,sans-serif;color:var(--accent);margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}
 .mqv .blat{grid-column:1/-1;font-size:.55em}
-.blat.ff{font-family:system-ui,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-style:normal;font-size:.62em;color:var(--ink,inherit);opacity:.9}
+.blat.ff{font-family:system-ui,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-style:normal;font-weight:700;font-size:.62em;line-height:1.6;color:inherit;border-top:1px solid var(--line);margin-top:10px;padding-top:10px;text-align:initial}
+.blat.ff .s,.blat.ff .j{direction:ltr;font-size:1em;padding:2px 4px}.blat.ff .s{text-align:left}.blat.ff .j{text-align:right}
+.blat.ff .sep{margin:4px 14%}
 #lat{font-weight:800}
 .lbs.lbs-dn{grid-column:1/-1}
 .dn-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
@@ -3141,7 +3143,7 @@ function renderPoem(b,box){
  var si=0;
  b.bayts.forEach(function(v,i){
   while(si<secs.length&&secs[si][0]===i+1){box.appendChild(fasl(secs[si][1],'fasl'+si));var pa=poAuBox(b,si);if(pa)box.appendChild(pa);si++}
-  var bb=bayt(v,b.secRe&&si?i+2-secs[si-1][0]:i+1);if(b._o&&(i in b._o)&&AUTH.editor)bb.classList.add('edited');if(EDT.on&&AUTH.editor){(function(bb,i){var eb=el('button','bedit','✏️ '+T('Corriger ce vers','Correct this verse','صحّح هذا البيت'));eb.type='button';eb.onclick=function(){editVerse(b,i,bb)};bb.appendChild(eb)})(bb,i)}if(LAT&&b.lt&&b.lt[i]&&(lang!=='ar'||b.lang==='ff')){var lt=el('div','blat'+(b.lang==='ff'?' ff':''));if(b.lang==='ff')lt.lang='ff';else lt.lang='ar-Latn';lt.dir='ltr';b.lt[i].forEach(function(x,k){if(k)lt.appendChild(document.createElement('br'));lt.appendChild(document.createTextNode(x))});bb.appendChild(lt)}else if(LAT&&latOk(b))bb.appendChild(latLine(v));if(b.tl&&b.tl[i]&&lang!=='ar'&&(!b.tlLang||TRB)){var tl=el('div','btl',b.tl[i]);tl.lang=b.tlLang||'en';tl.dir='ltr';bb.appendChild(tl)}box.appendChild(bb)});
+  var bb=bayt(v,b.secRe&&si?i+2-secs[si-1][0]:i+1);if(b._o&&(i in b._o)&&AUTH.editor)bb.classList.add('edited');if(EDT.on&&AUTH.editor){(function(bb,i){var eb=el('button','bedit','✏️ '+T('Corriger ce vers','Correct this verse','صحّح هذا البيت'));eb.type='button';eb.onclick=function(){editVerse(b,i,bb)};bb.appendChild(eb)})(bb,i)}if(LAT&&b.lt&&b.lt[i]&&(lang!=='ar'||b.lang==='ff')){var lt=el('div','blat'+(b.lang==='ff'?' ff':''));lt.dir='ltr';if(b.lang==='ff'){lt.lang='ff';b.lt[i].forEach(function(x,k){if(k)lt.appendChild(el('div','sep'));lt.appendChild(el('div',k%2?'j':'s',x))})}else{lt.lang='ar-Latn';b.lt[i].forEach(function(x,k){if(k)lt.appendChild(document.createElement('br'));lt.appendChild(document.createTextNode(x))});}bb.appendChild(lt)}else if(LAT&&latOk(b))bb.appendChild(latLine(v));if(b.tl&&b.tl[i]&&lang!=='ar'&&(!b.tlLang||TRB)){var tl=el('div','btl',b.tl[i]);tl.lang=b.tlLang||'en';tl.dir='ltr';bb.appendChild(tl)}box.appendChild(bb)});
  if(b.post){box.appendChild(fasl(b.post.t,'faslP'));if(b.post.n)box.appendChild(el('p','pm-note',b.post.n));b.post.v.forEach(function(v){box.appendChild(bayt(v,0,'pre'))})}
  box.appendChild(el('div','pm-end',tx(b.end)))}
 $('trb').onclick=function(){TRB=!TRB;save('defteram_trb',TRB?1:0);toast(TRB?T('Traduction affichée','Translation shown','إظهار الترجمة'):T('Traduction cachée','Translation hidden','إخفاء الترجمة'));var y=scrollY;openBook(cur);requestAnimationFrame(function(){scrollTo(0,y)})};
