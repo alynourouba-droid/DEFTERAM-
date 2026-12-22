@@ -18,6 +18,10 @@
 //   (admin) POST /api/audio?a=phset { k, data } photo de profil d'un guide (JPEG en data:, 200 Ko max ; data vide = photo d'origine)
 //   (admin) POST /api/audio?a=poauset { k:'<poème>:<chapitre>', id } audio d'un chapitre (la liste revient dans a=lib → po)
 //   (admin) POST /api/audio?a=libset { x } (le son est envoyé avant, sous l'item « lb_<id> ») · POST ?a=libdel { id }
+// Audios réservés aux élèves (chapitres des livres en pages : item « <livre>_f<n> ») :
+//   la liste ne donne ni l'adresse ni le lien ; le fichier est gardé dans media/priv (jamais servi directement).
+//   GET  /api/audio?a=purl&item=<item>  (Authorization : administrateur ou élève accepté et à jour) → { url } ou { yt }
+//   GET  /api/audio?a=pget&item=<item>&e=<expire>&s=<signature> → le son (Range accepté), adresse valable 6 heures
 // Maqâmât (fichiers sur Vercel Blob) :
 //   GET  /api/audio?a=mqlist → { map: { n: { url, size, t } } }
 //   POST /api/audio?a=mqset { n, url, size }   ·   POST /api/audio?a=mqdel { n }
@@ -33,8 +37,34 @@ const EXT = { 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'au
   'audio/webm': 'webm', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/3gpp': '3gp', 'audio/amr': 'amr' };
 // Fichier sur le disque du serveur correspondant à une adresse « media/audios/… » (sinon null)
 function localFile(url) {
-  const d = mediaDir(), m = /^media\/audios\/([A-Za-z0-9_-]{16,40}\.[a-z0-9]{2,4})$/.exec(url || '');
-  return d && m ? path.join(d, 'audios', m[1]) : null;
+  const d = mediaDir(), m = /^media\/(audios|priv)\/([A-Za-z0-9_-]{16,40}\.[a-z0-9]{2,4})$/.exec(url || '');
+  return d && m ? path.join(d, m[1], m[2]) : null;
+}
+// Audio réservé aux élèves : chapitre d'un livre en pages (« k1_f3 »)
+const PRIV = it => /^[A-Za-z0-9-]{1,30}_f\d{1,3}$/.test(String(it || ''));
+const pSig = (c, item, e) => crypto.createHmac('sha256', 'defteram-priv:' + c.token).update(item + ':' + e).digest('base64url').slice(0, 32);
+const pOk = (c, item, e, sg) => { e = +e; if (!(e > Date.now() && e < Date.now() + 7 * 3600000)) return false; const w = pSig(c, item, e); return typeof sg === 'string' && sg.length === w.length && crypto.timingSafeEqual(Buffer.from(sg), Buffer.from(w)); };
+// Range : envoie une partie d'un fichier du disque (2 Mo au plus par réponse)
+function sendRange(req, res, file, mime) {
+  let st; try { st = fs.statSync(file); } catch (e) { res.statusCode = 404; return res.end(); }
+  const size = st.size; let start = 0, end = size - 1, partial = false;
+  const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (r) { partial = true; if (r[1] === '') start = Math.max(0, size - (+r[2] || 0)); else { start = +r[1]; if (r[2] !== '') end = Math.min(+r[2], size - 1); }
+    if (start >= size || start > end) { res.statusCode = 416; res.setHeader('Content-Range', 'bytes */' + size); return res.end(); } }
+  if (end - start + 1 > PART) { end = start + PART - 1; partial = true; }
+  res.statusCode = partial ? 206 : 200; res.setHeader('Content-Type', mime || 'audio/mpeg'); res.setHeader('Accept-Ranges', 'bytes'); res.setHeader('Content-Length', end - start + 1);
+  if (partial) res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+  res.setHeader('Cache-Control', 'private, max-age=21600'); res.setHeader('X-Robots-Tag', 'noindex');
+  if (req.method === 'HEAD') return res.end();
+  const buf = Buffer.alloc(end - start + 1), fd = fs.openSync(file, 'r');
+  try { fs.readSync(fd, buf, 0, buf.length, start); } finally { fs.closeSync(fd); }
+  return res.end(buf);
+}
+// Déplace un fichier d'un audio réservé vers media/priv (s'il est encore dans media/audios)
+function toPriv(v) {
+  const m = /^media\/audios\/([A-Za-z0-9_-]{16,40}\.[a-z0-9]{2,4})$/.exec((v && v.url) || ''), d = mediaDir();
+  if (!m || !d) return false;
+  try { fs.mkdirSync(path.join(d, 'priv'), { recursive: true }); fs.renameSync(path.join(d, 'audios', m[1]), path.join(d, 'priv', m[1])); v.url = 'media/priv/' + m[1]; return true; } catch (e) { return false; }
 }
 function rmLocal(o) { const f = o && localFile(o.url); if (f) { try { fs.unlinkSync(f); } catch (e) {} } }
 function tmpMeta(id) {
@@ -69,7 +99,7 @@ module.exports = async (req, res) => {
     if (a === 'list') {
       const [h, hp] = await redis(c, [['HGETALL', P + 'audios'], ['HGETALL', P + 'alpul']]);
       const map = {}, pul = {};
-      for (let i = 0; h && i < h.length; i += 2) { const v = parse(h[i + 1]); if (v) map[h[i]] = v.yt ? { yt: v.yt, title: v.title || '', t: v.t } : v.url ? { url: v.url, title: v.title || '', size: v.size, m: v.m, t: v.t } : { id: v.id, title: v.title || '', size: v.size, m: v.m, t: v.t }; }
+      for (let i = 0; h && i < h.length; i += 2) { const v = parse(h[i + 1]); if (v && PRIV(h[i])) map[h[i]] = { priv: 1, title: v.title || '', t: v.t }; else if (v) map[h[i]] = v.yt ? { yt: v.yt, title: v.title || '', t: v.t } : v.url ? { url: v.url, title: v.title || '', size: v.size, m: v.m, t: v.t } : { id: v.id, title: v.title || '', size: v.size, m: v.m, t: v.t }; }
       for (let i = 0; hp && i < hp.length; i += 2) pul[hp[i]] = hp[i + 1];
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -99,6 +129,7 @@ module.exports = async (req, res) => {
       const [raw] = await redis(c, [['GET', P + 'aum:' + id]]);
       const m = parse(raw);
       if (!m || !m.done) return send(404, { error: 'not_found' });
+      if (PRIV(m.item) && !pOk(c, m.item, q.e, q.s)) return send(403, { error: 'students_only' });
       const size = m.size;
       let start = 0, end = size - 1, partial = false;
       const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
@@ -119,8 +150,39 @@ module.exports = async (req, res) => {
       res.setHeader('Accept-Ranges', 'bytes');
       res.setHeader('Content-Length', buf.length);
       if (partial) res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('Cache-Control', PRIV(m.item) ? 'private, max-age=21600' : 'public, max-age=31536000, immutable');
       return res.end(buf);
+    }
+    if (a === 'pget') {
+      const item = String(q.item || '');
+      if (!PRIV(item) || !pOk(c, item, q.e, q.s)) return send(403, { error: 'students_only' });
+      const [raw] = await redis(c, [['HGET', P + 'audios', item]]);
+      const v = parse(raw), f = v && /^media\/priv\//.test(v.url || '') ? localFile(v.url) : null;
+      if (!f) return send(404, { error: 'not_found' });
+      return sendRange(req, res, f, v.m);
+    }
+    if (a === 'purl') {
+      const item = String(q.item || '');
+      if (!PRIV(item)) return send(400, { error: 'bad_item' });
+      const tm = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
+      if (!tm) return send(401, { error: 'login' });
+      const [uid, adm] = await redis(c, [['GET', P + 'sess:' + sha(tm[1])], ['GET', P + 'admin']]);
+      if (!uid) return send(401, { error: 'login' });
+      if (uid !== adm) {
+        const [ri] = await redis(c, [['HGET', P + 'eins', uid]]);
+        const ins = parse(ri);
+        if (!ins || ins.s !== 'a') return send(403, { error: 'students_only' });
+        if ((ins.until || 0) < Date.now()) return send(403, { error: 'expired' });
+      }
+      const [raw] = await redis(c, [['HGET', P + 'audios', item]]);
+      const v = parse(raw);
+      if (!v) return send(404, { error: 'not_found' });
+      if (v.yt) return send(200, { yt: v.yt, title: v.title || '' });
+      if (toPriv(v)) await redis(c, [['HSET', P + 'audios', item, JSON.stringify(v)]]);
+      const e = Date.now() + 6 * 3600000, sg = pSig(c, item, e);
+      if (v.id) return send(200, { url: 'api/audio?a=get&id=' + encodeURIComponent(v.id) + '&e=' + e + '&s=' + sg, title: v.title || '' });
+      if (/^media\/priv\//.test(v.url || '')) return send(200, { url: 'api/audio?a=pget&item=' + encodeURIComponent(item) + '&e=' + e + '&s=' + sg, title: v.title || '' });
+      return send(200, { url: v.url, title: v.title || '' });
     }
 
     // ---- j'aime et commentaires des audios (public) ----
@@ -340,10 +402,11 @@ module.exports = async (req, res) => {
       if (dm.got.length !== dm.n) return send(400, { error: 'missing_chunks' });
       let st = null; try { st = fs.statSync(part); } catch (e) {}
       if (!st || st.size !== dm.size) return send(400, { error: 'bad_size' });
-      const name = id + '.' + dm.ext;
-      fs.renameSync(part, path.join(mediaDir(), 'audios', name));
+      const name = id + '.' + dm.ext, pv = PRIV(dm.item);
+      if (pv) fs.mkdirSync(path.join(mediaDir(), 'priv'), { recursive: true });
+      fs.renameSync(part, path.join(mediaDir(), pv ? 'priv' : 'audios', name));
       try { fs.unlinkSync(path.join(td, id + '.json')); } catch (e) {}
-      const v = { url: 'media/audios/' + name, title: dm.title, size: dm.size, m: dm.m, t: dm.t };
+      const v = { url: 'media/' + (pv ? 'priv' : 'audios') + '/' + name, title: dm.title, size: dm.size, m: dm.m, t: dm.t };
       const [old] = await redis(c, [['HGET', P + 'audios', dm.item]]);
       const o = parse(old), cmds = [['HSET', P + 'audios', dm.item, JSON.stringify(v)]];
       if (o && o.url !== v.url) rmLocal(o);
