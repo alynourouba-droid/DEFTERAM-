@@ -3273,8 +3273,13 @@ function pgFasl(b,f,k){var w=gel('div','pgf');w.id='pgf'+k;var h=gel('h3','fasl'
  else if(has||AUTH.admin){var bt=gel('button','btn wide pgf-b',has?'🎧 '+T('Écouter ce chapitre','Listen to this chapter','استمع إلى هذا الفصل'):'➕ '+T('Ajouter un audio à ce chapitre','Add audio to this chapter','أضف صوتا لهذا الفصل'));bt.type='button';
   bt.onclick=function(){document.querySelectorAll('.pgf-b.hide').forEach(function(e){e.classList.remove('hide')});bt.classList.add('hide');audioBar({id:id,title:f[1],audioTitle:f[1],_an:an})};w.appendChild(bt)}
  w.appendChild(an);return w}
+// Audio réservé aux élèves : demande au serveur une adresse signée (valable quelques heures)
+function audPriv(b){var h={};if(AUTH.s&&AUTH.s.tk)h.Authorization='Bearer '+AUTH.s.tk;
+ fetch('api/audio?a=purl&item='+encodeURIComponent(b.id),{headers:h,cache:'no-store'}).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j&&j.error);e.code=j&&j.error;throw e}return j})})
+ .then(function(j){b._src=j.url||null;b._yt=j.yt||null;audioBar(b)},function(e){b._pfT=null;toast(e&&e.code==='expired'?T('Ton mois est fini : paye ton mois pour écouter.','Your month is over: pay to listen.','انتهى شهرك.'):e&&(e.code==='students_only'||e.code==='login')?T('Audio réservé aux élèves de l’Oustaz.','Audio for the teacher’s students only.','الصوت لطلاب المعلّم فقط.'):T('Audio indisponible. Vérifie Internet.','Audio unavailable. Check the Internet.','الصوت غير متاح.'))})}
 function audioBar(b){
- stopAudio();var ov=AUD[b.id],src=ov?(ov.yt?'yt':ov.url?ov.url:'api/audio?a=get&id='+encodeURIComponent(ov.id)):b.audio;
+ var ov0=AUD[b.id];if(ov0&&(ov0.priv||/^media\/priv\//.test(ov0.url||''))&&b._pfT!==ov0.t){b._pfT=ov0.t;b._src=b._yt=null;return audPriv(b)}
+ stopAudio();var ov=AUD[b.id],src=b._src?b._src:b._yt?'yt':ov&&!ov.priv&&!/^media\/priv\//.test(ov.url||'')?(ov.yt?'yt':ov.url?ov.url:'api/audio?a=get&id='+encodeURIComponent(ov.id)):b.audio;
  if(!b.aud&&!src&&!AUTH.admin)return;
  var wrap=document.createElement('div');wrap.id='aud';
  var d=document.createElement('div');d.className='aud';wrap.appendChild(d);
@@ -3290,7 +3295,7 @@ function audioBar(b){
  if(AUTH.admin)audAdmin(b,wrap,!!ov);
  if(!src){d.innerHTML='';d.className='aud aud-none';d.textContent='🎧 '+(AUTH.admin&&!b.aud?T('Pas encore d’audio pour ce texte','No audio for this text yet','لا يوجد صوت لهذا النص بعد'):T('Audio bientôt disponible','Audio coming soon','الصوت قريبًا'));return}
  tt.textContent=(ov&&ov.title)||b.audioTitle||T('Écouter','Listen','استمع');
- if(ov&&ov.yt){ytAudio(ov.yt,wrap,pb,rg,tm,lp);return}
+ var yv=b._yt||(ov&&!ov.priv&&ov.yt);if(yv){ytAudio(yv,wrap,pb,rg,tm,lp);return}
  var a=new Audio(src);a.preload='metadata';curAud=a;mediaSess(a,b,(ov&&ov.title)||b.audioTitle||'');
  pb.onclick=function(){if(a.paused){a.play().catch(function(){toast(T('Lecture impossible pour le moment.','Cannot play right now.','تعذّر التشغيل الآن.'))})}else a.pause()};
  a.onplay=function(){pb.textContent='⏸'};a.onpause=function(){pb.textContent='▶'};
