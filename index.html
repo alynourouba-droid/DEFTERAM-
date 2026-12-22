@@ -5087,10 +5087,17 @@ function hzCard(g){var o=hzStats(hzSt()),b=gel('button','hz-card');b.type='butto
  b.querySelector('.hz-s').textContent=o.v?'⭐ '+o.v+' '+T('versets appris','verses learned','آية محفوظة'):T('Écoute, répète, touche le mot. 5 récitateurs.','Listen, repeat, tap the word. 5 reciters.','استمع، كرّر، المس الكلمة. ٥ قرّاء.');
  if(EC.moi&&!hzAllowed()){b.querySelector('.hz-s').textContent='🔒 '+T('Pour les élèves, après l’accord de l’Oustaz','For students, after the teacher accepts','للطلاب بعد موافقة المعلّم');b.querySelector('.hz-go').textContent='📝 '+T('Demander l’accès','Ask for access','اطلب الدخول')}else b.querySelector('.hz-go').textContent='▶ '+(o.v?T('Continuer','Continue','تابع'):T('Commencer','Start','ابدأ'));b.onclick=hzPage;g.appendChild(b)}
 function hzAgo(t){var m=Math.round((Date.now()-t)/60000);if(m<60)return m<=1?'à l’instant':'il y a '+m+' min';var h=Math.round(m/60);if(h<24)return 'il y a '+h+' h';var j=Math.round(h/24);return j===1?'hier':'il y a '+j+' jours'}
+// Recherche d'un élève : champ qui cache les cartes qui ne correspondent pas (nom, identifiant ou numéro)
+function ecSrch(d,L){if(L.length<2)return;var N=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')};
+ var sq=gel('input','in ec-q');sq.type='search';sq.placeholder='🔍 Chercher un élève (nom ou numéro)…';sq.setAttribute('aria-label','Chercher un élève');sq.value=EC.elq||'';var sn=gel('p','note ec-qn');var f0=L[0][0];d.insertBefore(sq,f0);d.insertBefore(sn,f0);
+ var X=L.map(function(x){var s=x[1];return [x[0],N((s.name||'')+' '+(s.u||'')+' '+(s.phone||'')),String((s.phone||'')+' '+(s.u||'')).replace(/\D/g,'')]});
+ function flt(){var q=N(sq.value).trim(),qd=q.replace(/\D/g,''),n=0;EC.elq=sq.value;X.forEach(function(x){var ok=!q||x[1].indexOf(q)>-1||(qd.length>=3&&x[2].indexOf(qd)>-1);x[0].style.display=ok?'':'none';if(ok)n++});sn.textContent=q?(n?n+' élève'+(n>1?'s':'')+' trouvé'+(n>1?'s':''):'Aucun élève avec ce nom.'):'';sn.style.display=q?'block':'none'}
+ sq.oninput=flt;flt()}
 function hzTeach(d,A,re){d.appendChild(gel('p','note','📖 Le progrès de tes élèves dans « Apprendre le Coran mot par mot ». Il s’affiche quand l’élève pratique avec son compte.'));
  if(!A.length){d.appendChild(gel('p','note','Pas encore d’élève.'));return}
  var L=A.slice().sort(function(x,y){return ((y.hz&&y.hz.v)||0)-((x.hz&&x.hz.v)||0)}),tot=0,act=0;L.forEach(function(s){if(s.hz&&s.hz.v){tot+=s.hz.v;act++}});
  var kp=gel('div','hz-kp');[[act+'/'+L.length,'élèves actifs'],[tot,'versets appris'],[L.filter(function(s){return s.hz&&Date.now()-s.hz.t<7*86400000}).length,'cette semaine']].forEach(function(x){var e=gel('div');e.appendChild(gel('b','',String(x[0])));e.appendChild(gel('small','',x[1]));kp.appendChild(e)});d.appendChild(kp);
+ var HZC=[];
  L.forEach(function(s,i){var h=s.hz||{s:{},v:0},c=gel('div','card hz-tc'),top=gel('div','hz-th');var av=gel('div','hz-tav',(s.name||'?').trim().split(/\s+/).map(function(w){return w[0]}).join('').slice(0,2).toUpperCase());top.appendChild(av);
   var tx=gel('div','hz-tt');tx.appendChild(gel('b','',(i<3&&h.v?['🥇','🥈','🥉'][i]+' ':'')+s.name));
   var fin=Object.keys(h.s||{}).filter(function(k){return QSUR[k-1]&&h.s[k]>=QSUR[k-1][0]}).length;
@@ -5099,7 +5106,7 @@ function hzTeach(d,A,re){d.appendChild(gel('p','note','📖 Le progrès de tes �
   var ks=Object.keys(h.s||{}).map(Number).sort(function(x,y){return HZORD.indexOf(x)-HZORD.indexOf(y)});
   hzTLessons(c,s,re||function(){});lcTLessons(c,s,re||function(){});
   if(ks.length){var dt=gel('details','hz-td');dt.appendChild(gel('summary','','Voir les sourates ('+ks.length+')'));ks.forEach(function(n){var q=QSUR[n-1];if(!q)return;var x=Math.min(h.s[n],q[0]),r=gel('div','hz-tr');r.appendChild(gel('span','',n+'. '+q[2]));var bar=gel('em');var u=gel('u');u.style.width=Math.round(100*x/q[0])+'%';bar.appendChild(u);r.appendChild(bar);r.appendChild(gel('small','',x>=q[0]?'★★★':x+'/'+q[0]));dt.appendChild(r)});c.appendChild(dt)}
-  d.appendChild(c)})}
+  d.appendChild(c);HZC.push([c,s])});ecSrch(d,HZC)}
 function hzAllowed(){var M=EC.moi;return !!(M&&(M.admin||(M.ins&&M.ins.s==='a'&&!M.expired)))}
 function hzLock(){page('📖 '+T('Coran mot par mot','Quran word by word','القرآن كلمة كلمة'),'<div id="hzl"></div>');$('pg').dataset.k='hz';$('pgB').onclick=bk(coursesPage);var w=$('hzl'),M=EC.moi,ins=M&&M.ins,st=!AUTH.s?0:!ins||ins.s==='r'?1:ins.s==='p'?2:3;
  var c=gel('div','hz-lock');c.innerHTML='<div class="hz-pad" aria-hidden="true">🔒</div><h3></h3><p></p>';c.querySelector('h3').textContent=T('Réservé aux élèves','For students only','للطلاب فقط');
