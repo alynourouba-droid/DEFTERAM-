@@ -168,6 +168,7 @@ details.pm-in .tr{direction:ltr;font-family:Nunito,system-ui,sans-serif;font-siz
 .lc-tr{margin-top:10px;background:#f7f1e3;border-radius:12px;padding:10px 12px}.lc-tr small{font-weight:800;color:#7c6a3e;font-size:12px}.lc-tr p{margin:4px 0 0;white-space:pre-wrap;line-height:1.5}
 .lc-trb{margin-top:10px}.lc-trf{margin-top:10px;display:grid;gap:8px}
 .lc-vl{margin-top:8px;display:grid;gap:6px}.lc-vr{display:flex;gap:6px}.lc-vp{flex:1;text-align:right;font:400 18px Amiri,serif;background:#f7f1e3;border:1px solid #e6d9b8;border-radius:10px;padding:4px 10px;cursor:pointer;color:#0b3a2d}.lc-vd{background:none;border:1px solid #e6d9b8;border-radius:10px;padding:0 10px;cursor:pointer}
+.lc-fileb{margin-top:8px}.lc-fx audio{width:100%;margin:6px 0}.lc-fn{font-weight:700;margin:8px 0 2px;word-break:break-all}.lc-cut{display:flex;gap:8px;align-items:center;margin:6px 0}.lc-cut span{min-width:72px;font-weight:700}.lc-cut .in{flex:1;min-width:0}.lc-cmsg{font-weight:700;color:var(--accent)}
 .lc-bar{display:none}.lc-bar.on{display:block;position:fixed;inset-inline:12px;max-width:536px;margin:0 auto;bottom:calc(122px + env(safe-area-inset-bottom,0px));z-index:12;max-height:55vh;overflow:auto;background:#fffdf7;border:2px solid #0f4a3a;border-radius:18px;padding:12px;box-shadow:0 10px 30px #0003;margin-top:12px}
 #lcp:has(.lc-bar.on){padding-bottom:300px}.lc-bh{display:flex;align-items:center;gap:8px}.lc-bt{flex:1;font:700 20px Amiri,serif;direction:rtl;text-align:right;color:#0b3a2d}.lc-bx{background:none;border:0;font-size:20px;cursor:pointer}
 .lc-recb.on{background:#b3261e;border-color:#b3261e}.lc-rpv{display:grid;gap:8px}.lc-rpv audio{width:100%}.lc-rbox b{display:block}
@@ -5172,6 +5173,38 @@ function lcRecBtn(box,label,maxS,cb){var mb=gel('button','btn fill wide lc-recb'
    mr.onstop=function(){clearInterval(tm);sm.getTracks().forEach(function(t){t.stop()});R=null;mb.classList.remove('on');mb.textContent='🔁 '+T('Refaire','Record again','أعد');st.textContent='';
     var d=Math.max(1,Math.round((Date.now()-t0)/1000)),blob=new Blob(ch,{type:(mr.mimeType||mt||'audio/webm').split(';')[0]});cb(blob,d,pv)};
    mr.start()},function(){toast(T('Autorise le micro.','Allow the microphone.','اسمح بالميكروفون.'))})}}
+// Audio du téléphone : choisir un fichier, puis le début et la fin (minutes) ; cb(blob, secondes, pv)
+function lcTm(x){x=Math.max(0,Math.round(x||0));return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}
+function lcTp(v){v=String(v||'').trim().replace(/[.,h]/g,':');if(!v)return NaN;var p=v.split(':').map(Number);if(p.some(isNaN))return NaN;return p.length>1?p[0]*60+p[1]:p[0]}
+function lcFileBtn(box,cb){var MAXC=360,fi=gel('input');fi.type='file';fi.accept='audio/*';fi.style.display='none';var fb=gel('button','btn wide lc-fileb','📁 '+T('Choisir un audio du téléphone','Choose an audio from the phone','اختر ملفا صوتيا من الهاتف'));fb.type='button';var fx=gel('div','lc-fx');box.appendChild(fi);box.appendChild(fb);box.appendChild(fx);
+ fb.onclick=function(){fi.value='';fi.click()};
+ fi.onchange=function(){var f=fi.files&&fi.files[0];if(!f)return;fx.innerHTML='';var url=URL.createObjectURL(f),au=gel('audio');au.controls=true;au.preload='metadata';au.src=url;
+  fx.appendChild(gel('p','lc-fn','🎵 '+f.name));fx.appendChild(au);var info=gel('p','note');fx.appendChild(info);
+  function row(lbl){var r=gel('div','lc-cut');r.appendChild(gel('span','',lbl));var i=gel('input','in');i.inputMode='decimal';i.placeholder='0:00';var h=gel('button','btn','📍 '+T('Ici','Here','هنا'));h.type='button';h.onclick=function(){i.value=lcTm(au.currentTime);chk()};r.appendChild(i);r.appendChild(h);fx.appendChild(r);return i}
+  fx.appendChild(gel('p','note',T('Écoute l’audio. Arrête-le où tu veux commencer et touche « 📍 Ici » pour le début. Fais pareil pour la fin. Tu peux aussi écrire les minutes (ex. 2:30).','Play the audio, pause where you want and tap “Here”.','شغّل الصوت ثم المس «هنا» للبداية والنهاية.')));
+  var a=row('▶ '+T('Début','Start','البداية')),z=row('⏹ '+T('Fin','End','النهاية')),msg=gel('p','note lc-cmsg');fx.appendChild(msg);
+  var lis=gel('button','btn wide','🎧 '+T('Écouter le morceau choisi','Listen to the chosen part','استمع إلى الجزء المختار'));lis.type='button';fx.appendChild(lis);
+  var go=gel('button','btn fill wide','✂️ '+T('Prendre ce morceau','Take this part','خذ هذا الجزء'));go.type='button';fx.appendChild(go);var pv=gel('div','lc-rpv');fx.appendChild(pv);
+  function rng(){var D=au.duration||0,A=lcTp(a.value),Z=lcTp(z.value);if(isNaN(A))A=0;if(isNaN(Z))Z=D;return [A,Z,D]}
+  function chk(){var r=rng(),e='';if(r[2]&&r[0]>=r[2])e=T('Le début est après la fin de l’audio.','Start is after the end.','البداية بعد النهاية.');else if(r[1]<=r[0])e=T('La fin doit être après le début.','End must be after start.','النهاية يجب أن تكون بعد البداية.');else if(r[1]-r[0]>MAXC)e=T('Trop long : 6 minutes au plus.','Too long: 6 minutes max.','طويل جدا: 6 دقائق كحد أقصى.');msg.textContent=e||T('Morceau : ','Part: ','الجزء: ')+lcTm(r[0])+' → '+lcTm(r[1])+' ('+lcTm(r[1]-r[0])+')';msg.style.color=e?'#b3261e':'';return !e}
+  a.oninput=z.oninput=chk;
+  au.onloadedmetadata=function(){info.textContent=T('Durée de l’audio : ','Audio length: ','مدة الصوت: ')+lcTm(au.duration);if(!z.value)z.value=lcTm(Math.min(au.duration,MAXC));chk()};
+  au.onerror=function(){info.textContent=T('Ce fichier ne peut pas être lu sur ce téléphone.','This file cannot be played.','لا يمكن تشغيل هذا الملف.')};
+  var stopAt=null;au.ontimeupdate=function(){if(stopAt!==null&&au.currentTime>=stopAt){au.pause();stopAt=null}};
+  lis.onclick=function(){if(!chk())return;var r=rng();au.currentTime=r[0];stopAt=r[1];au.play().catch(function(){})};
+  go.onclick=function(){if(!chk())return;var r=rng(),len=r[1]-r[0];au.pause();stopAt=null;pv.innerHTML='';
+   var full=r[0]<1&&r[2]&&r[1]>=r[2]-1,ty=(f.type||'').split(';')[0];
+   if(full&&/^audio\/(mpeg|mp4|ogg|webm|aac)$/.test(ty)&&f.size<=1050000){cb(f,Math.round(r[2]),pv);return}
+   if(!window.MediaRecorder||!(window.AudioContext||window.webkitAudioContext)){toast(T('Ce téléphone ne peut pas couper l’audio.','This phone cannot cut audio.','لا يمكن قص الصوت.'));return}
+   go.disabled=lis.disabled=fb.disabled=true;var p2=gel('p','note lc-cprog');pv.appendChild(p2);
+   var el2=new Audio(url),ctx=new (window.AudioContext||window.webkitAudioContext)(),src=ctx.createMediaElementSource(el2),dst=ctx.createMediaStreamDestination();src.connect(dst);
+   var mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].filter(function(m){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)})[0],mr;
+   try{mr=new MediaRecorder(dst.stream,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000})}catch(e){mr=new MediaRecorder(dst.stream)}
+   var ch=[],tm=null,done=false;mr.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
+   function fin(){if(done)return;done=true;clearInterval(tm);try{el2.pause()}catch(e){}if(mr.state!=='inactive')mr.stop()}
+   mr.onstop=function(){try{ctx.close()}catch(e){}go.disabled=lis.disabled=fb.disabled=false;p2.remove();var blob=new Blob(ch,{type:(mr.mimeType||mt||'audio/webm').split(';')[0]});if(blob.size>1100000){toast(T('Trop gros : choisis un morceau plus court.','Too big: choose a shorter part.','كبير جدا.'));return}cb(blob,Math.round(len),pv)};
+   el2.onseeked=function(){el2.onseeked=null;ctx.resume&&ctx.resume();mr.start(1000);el2.play().then(function(){tm=setInterval(function(){var x=el2.currentTime-r[0];p2.textContent='✂️ '+T('Préparation du morceau… ','Preparing… ','جارٍ التحضير… ')+lcTm(x)+' / '+lcTm(len);if(el2.currentTime>=r[1]||el2.ended)fin()},200)},function(){fin()})};
+   el2.onended=fin;el2.onloadedmetadata=function(){el2.currentTime=r[0]};if(el2.readyState>=1)el2.currentTime=r[0]}}}
 function lcB64(blob){return new Promise(function(ok,ko){var fr=new FileReader();fr.onload=function(){ok(String(fr.result).split(',')[1])};fr.onerror=ko;fr.readAsDataURL(blob)})}
 function lcOpen(l,stu){lcStop();LCS=null;var adm=!!(AUTH.admin||(EC.moi&&EC.moi.admin));
  page(l.nm,'<div id="lcp"><p class="note">'+T('Chargement…','Loading…','جار التحميل…')+'</p></div>');$('pg').dataset.k='lc';$('pg').querySelector('h2').style.display='none';
@@ -5211,8 +5244,10 @@ function lcSel(l,i,j,ws){if(!LCS||LCS.u!==i||LCS.pg||LCS.done){LCS={l:l,u:i,a:j,
 function lcBarDraw(l){var bar=$('lcBar');if(!bar)return;bar.innerHTML='';if(!LCS){bar.classList.remove('on');return}bar.classList.add('on');var S=LCS,key=l.src+':'+S.u;
  var hd=gel('div','lc-bh');var tt=gel('span','lc-bt',S.pg?T('Page ','Page ','صفحة ')+S.u:S.ws.slice(S.a,S.z+1).map(function(e){return e.textContent}).join(' '));tt.lang='ar';hd.appendChild(tt);var x=gel('button','lc-bx','✕');x.type='button';x.setAttribute('aria-label',T('Fermer','Close','إغلاق'));x.onclick=function(){LCS=null;document.querySelectorAll('.lc-w.sel').forEach(function(e){e.classList.remove('sel')});lcBarDraw(l)};hd.appendChild(x);bar.appendChild(hd);
  if(!S.pg)bar.appendChild(gel('small','note',S.done||S.a!==S.z?T('Mots choisis. Enregistre ta voix.','Words chosen. Record your voice.','الكلمات مختارة.'):T('Un mot choisi. Pour plusieurs mots, touche aussi le dernier mot.','One word. For several words, also tap the last word.','كلمة واحدة. لعدة كلمات المس الكلمة الأخيرة.')));
- lcRecBtn(bar,T('Enregistrer ma voix','Record my voice','سجّل صوتي'),120,function(blob,d,pv){var au=gel('audio');au.controls=true;au.src=URL.createObjectURL(blob);pv.appendChild(au);var ok=gel('button','btn fill wide','✅ '+T('Garder cette voix','Keep this voice','احفظ هذا الصوت'));ok.id='lcKeep';pv.appendChild(ok);
-  ok.onclick=function(){ok.disabled=true;lcB64(blob).then(function(b64){return apiE('lcvo',{body:{k:key,a:S.a,z:S.z,data:b64,mime:blob.type,d:d}})}).then(function(j){LCN[key]=j.note;LCS=null;toast(T('Voix enregistrée ✓','Voice saved ✓','تم حفظ الصوت ✓'));lcBarDraw(l);lcRe(l,S.u,true)},function(e){ok.disabled=false;toast(e&&e.code==='no_disk'?T('Les voix marchent sur defteram.com.','Voices work on defteram.com.','تعمل على defteram.com'):'Erreur : '+(e&&e.code))})}});
+ var keep=function(blob,d,pv){var au=gel('audio');au.controls=true;au.src=URL.createObjectURL(blob);pv.appendChild(au);var ok=gel('button','btn fill wide','✅ '+T('Garder cette voix','Keep this voice','احفظ هذا الصوت'));ok.id='lcKeep';pv.appendChild(ok);
+  ok.onclick=function(){ok.disabled=true;lcB64(blob).then(function(b64){return apiE('lcvo',{body:{k:key,a:S.a,z:S.z,data:b64,mime:blob.type,d:d}})}).then(function(j){LCN[key]=j.note;LCS=null;toast(T('Voix enregistrée ✓','Voice saved ✓','تم حفظ الصوت ✓'));lcBarDraw(l);lcRe(l,S.u,true)},function(e){ok.disabled=false;toast(e&&e.code==='no_disk'?T('Les voix marchent sur defteram.com.','Voices work on defteram.com.','تعمل على defteram.com'):'Erreur : '+(e&&e.code))})}};
+ lcRecBtn(bar,T('Enregistrer ma voix','Record my voice','سجّل صوتي'),120,keep);
+ lcFileBtn(bar,keep);
  bar.scrollIntoView&&bar.scrollIntoView({block:'nearest'})}
 // Enseignant : les leçons vers par vers d'un élève + donner une nouvelle leçon
 function lcTLessons(c,s,re){var L=(s.lc||[]).slice().reverse(),bx=gel('div','hz-tl lc-tl');bx.appendChild(gel('b','','📚 Leçons vers par vers (Coran et livres)'));

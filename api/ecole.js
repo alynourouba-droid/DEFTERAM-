@@ -264,7 +264,7 @@ module.exports = async (req, res) => {
       const o = parse(raw) || { w: [], tr: {} };
       o.w = (o.w || []).filter(x => { if (x.a === az && x.z === zz) { rmMedia(x.u); return false; } return true; });
       if (o.w.length >= 60) rmMedia(o.w.shift().u);
-      o.w.push({ a: az, z: zz, u: 'media/audios/' + name, d: Math.max(1, Math.min(120, Math.round(+bd.d) || 1)) });
+      o.w.push({ a: az, z: zz, u: 'media/audios/' + name, d: Math.max(1, Math.min(600, Math.round(+bd.d) || 1)) });
       o.w.sort((x, y) => x.a - y.a || x.z - y.z);
       await redis(c, [['HSET', P + 'lcn', k, JSON.stringify(o)]]);
       return send(200, { ok: true, note: o });
