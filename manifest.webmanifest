@@ -87,5 +87,33 @@
     }
    ]
   }
+ ],
+ "share_target": {
+  "action": "./share-pdf",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "files": [
+    {
+     "name": "pdf",
+     "accept": [
+      "application/pdf",
+      ".pdf"
+     ]
+    }
+   ]
+  }
+ },
+ "file_handlers": [
+  {
+   "action": "./#/p/mes-pdf/recu",
+   "accept": {
+    "application/pdf": [
+     ".pdf"
+    ]
+   }
+  }
  ]
 }
