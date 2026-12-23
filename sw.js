@@ -2,7 +2,7 @@
 // - Pages : réseau d'abord (avec délai max), donc les nouveautés du site s'affichent dès l'ouverture.
 //   Sans connexion, la dernière version enregistrée est affichée.
 // - Autres fichiers du site : affichés depuis le cache puis rafraîchis en arrière-plan.
-const V='defteram-v296';
+const V='defteram-v297';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 // Textes des livres : gardés d'une version à l'autre dans un cache à part.
 // Chaque fichier a une empreinte : il n'est téléchargé de nouveau que si son contenu a changé
@@ -24,7 +24,11 @@ function put(req,res,name){if(res&&res.ok&&res.status===200&&!res.redirected){co
 // Fichiers du site (images, icônes, scripts…) : gardés dans le téléphone et vérifiés au plus une fois tous les 3 jours.
 function fresh(m,u){if(OFF['.'+u.pathname])return true;const t=Date.parse(m.headers.get('date')||'');return t>0&&Date.now()-t<3*DAY}
 self.addEventListener('fetch',e=>{
- const r=e.request; if(r.method!=='GET'||r.headers.has('range'))return;
+ const r=e.request;
+ // PDF partagé vers DEFTERAM (WhatsApp → Partager → DEFTERAM) : gardé un instant puis ouvert dans « Mes PDF »
+ if(r.method==='POST'&&new URL(r.url).pathname==='/share-pdf'){e.respondWith(r.formData().then(fd=>{const f=fd.get('pdf');if(!f||typeof f==='string')return Response.redirect('./#/p/mes-pdf',303);
+  return caches.open('defteram-keep-share').then(c=>c.put('/shared-pdf',new Response(f,{headers:{'Content-Type':'application/pdf','x-name':encodeURIComponent(f.name||'document.pdf')}}))).then(()=>Response.redirect('./#/p/mes-pdf/recu',303))}).catch(()=>Response.redirect('./#/p/mes-pdf',303)));return}
+ if(r.method!=='GET'||r.headers.has('range'))return;
  const u=new URL(r.url);
  if(r.mode==='navigate'){
   const app=/\/(index\.html)?$/.test(u.pathname),key=app?'./index.html':u.origin+u.pathname;
