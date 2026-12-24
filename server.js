@@ -153,7 +153,8 @@ const ACACHE = new Map();            // clé → { name, status, headers, body, 
 const AFLIGHT = new Map();           // clé → promesse (une seule lecture à la fois pour la même clé)
 const ACACHE_MAX = 64 * 1024 * 1024; // mémoire maximale du cache
 const ACACHE_ITEM = 4 * 1024 * 1024; // taille maximale d'une réponse gardée
-const ATTL_MIN = 15 * 60;            // durée minimale (s) des réponses publiques
+const ATTL_MIN = 60 * 60;            // durée minimale (s) des réponses publiques (1 h : économie de la base Upstash ;
+                                     // toute écriture vide le cache, donc les changements restent immédiats)
 let acacheBytes = 0;
 const NO_INVALIDATE = new Set(['stats']);   // compteurs de visites : ne changent aucune donnée gardée
 
@@ -161,8 +162,10 @@ function cacheKey(name, query) {
   return name + '?' + Object.keys(query).sort().map(k => k + '=' + query[k]).join('&');
 }
 function cacheDrop(k) { const e = ACACHE.get(k); if (e) { acacheBytes -= e.size; ACACHE.delete(k); } }
+const ALSO = { admin: ['guides'] };   // l'administration écrit aussi la liste des guides
 function cacheInvalidate(name) {
-  for (const [k, e] of ACACHE) if (e.name === name && !e.imm) cacheDrop(k);
+  const names = [name].concat(ALSO[name] || []);
+  for (const [k, e] of ACACHE) if (names.includes(e.name) && !e.imm) cacheDrop(k);
 }
 // Réponse « capturée » : mêmes méthodes que celles utilisées par les fonctions api/*.js.
 function capture() {
