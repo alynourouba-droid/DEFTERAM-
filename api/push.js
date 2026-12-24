@@ -49,12 +49,17 @@ function ptMsg(lang, k, hm, city, b) {
   return ['🕌 ' + n + ' · ' + hm, b ? 'La prière de ' + n + ' est dans ' + b + ' minutes (' + city + ')' : 'C’est l’heure de la prière de ' + n + ' (' + city + ')'];
 }
 // Envoie les rappels de prière dus maintenant (une seule fois par personne, par prière et par jour)
+const PTC = { vals: null, th: null, at: 0, dirty: true };   // liste des rappels en mémoire
 async function ptTick(c, now) {
   now = now || new Date();
-  const mk = P + 'push:pt:tick:' + Math.floor(now.getTime() / 30000);
-  const [first, vals, th] = await redis(c, [['SET', mk, '1', 'NX', 'EX', 120], ['HVALS', TK], ['GET', P + 'theme']]);
-  await redis(c, [['SET', P + 'push:pt:last', String(now.getTime())]]);
-  if (first !== 'OK' || !vals || !vals.length) return { sent: 0 };
+  // Économie de la base Upstash : la liste des rappels est gardée 10 minutes en mémoire, et la base n'est
+  // touchée que lorsqu'un rappel est vraiment à envoyer (avant : 4 commandes toutes les 30 secondes ≈ 345 000 par mois).
+  if (!PTC.vals || PTC.dirty || now.getTime() - PTC.at > 600000) {
+    const [vals0, th0] = await redis(c, [['HVALS', TK], ['GET', P + 'theme'], ['SET', P + 'push:pt:last', String(now.getTime())]]);
+    PTC.vals = vals0 || []; PTC.th = th0; PTC.at = now.getTime(); PTC.dirty = false;
+  }
+  const vals = PTC.vals, th = PTC.th;
+  if (!vals || !vals.length) return { sent: 0 };
   let pt = null; try { pt = (JSON.parse(th) || {}).pt || null; } catch (e) {}
   const cache = {}, due = [];
   for (const v of vals) {
@@ -82,7 +87,7 @@ async function ptTick(c, now) {
       return webpush.sendNotification(d.r, payload, { TTL: 15 * 60, urgency: 'high' }).then(() => { sent++; }, e => { if (e && (e.statusCode === 404 || e.statusCode === 410)) gone.push(sha(d.r.endpoint)); });
     }));
   }
-  if (gone.length) await redis(c, [['HDEL', TK, ...gone]]);
+  if (gone.length) { await redis(c, [['HDEL', TK, ...gone]]); PTC.dirty = true; }
   return { sent, removed: gone.length };
 }
 
@@ -149,11 +154,13 @@ module.exports = async (req, res) => {
       if (n > 5000) return send(429, { error: 'rate_limit' });
       const rec = { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, lang: /^(fr|en|ar|ff|wo)$/.test(b.lang || '') ? b.lang : 'fr', lat: Math.round(lat * 1000) / 1000, lng: Math.round(lng * 1000) / 1000, tz, city: String(b.city || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 40), p: pl, b: bf, t: Date.now() };
       await redis(c, [['HSET', TK, sha(s.endpoint), JSON.stringify(rec)]]);
+      PTC.dirty = true;
       return send(200, { ok: true });
     }
     if (a === 'ptremoff' && req.method === 'POST') {
       const b = await readBody(req) || {};
       if (b.endpoint) await redis(c, [['HDEL', TK, sha(String(b.endpoint))]]);
+      PTC.dirty = true;
       return send(200, { ok: true });
     }
     if (a === 'pttick') { const r = await ptTick(c); return send(200, { ok: true, sent: r.sent }); }
