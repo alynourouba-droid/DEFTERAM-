@@ -1619,6 +1619,19 @@ function mockSupabase(state){
       await cr.close();
       await pa.click('#rText .pmau >> nth=0 >> .pmau-ed'); await pa.waitForTimeout(300); await pa.click('#poapk .poapk-rm'); await pa.waitForTimeout(1200);
       ok(!(REDIS['defteram:poau']||{})['p18:0'] && (REDIS['defteram:poau']||{})['p18:2']===L[1].id, '« Retirer » enlève l’audio du chapitre'); }
+    // Jimɗi : publier un poème sans choisir de guide, puis en ajouter un au même poème
+    { const LL=()=>Object.values(REDIS['defteram:lib']||{}).map(x=>JSON.parse(x)), open=async()=>{ await pa.goto(BASE); await pa.waitForTimeout(700); await pa.evaluate(()=>{ADM.tab='ad';admin()}); await pa.waitForTimeout(900); await pa.click('#auAddM'); await pa.waitForTimeout(300); };
+      const send=async t=>{ await pa.setInputFiles('#auFiles',[{name:t+'.wav',mimeType:'audio/wav',buffer:buf}]); await pa.waitForTimeout(500); await pa.click('#auBGo'); await pa.waitForTimeout(2000); return LL().find(z=>z.t===t)||{}; };
+      await open(); ok(!(await pa.isVisible('#auBGn')), 'plusieurs audios : le premier guide est choisi au départ');
+      await pa.click('#auBulk .aupw button[data-p="jim"]'); ok(await pa.inputValue('#auBG')==='-' && /pas obligatoire/.test(await pa.textContent('label:has(#auBGn)')), 'Jimɗi : « Sans guide » est choisi, le nom du poème n’est pas obligatoire');
+      let z=await send('Sans nom'); ok(z.part==='jim' && z.g==='' && z.gn==='Jimɗi · Poèmes', 'poème publié sans guide ni nom', z);
+      await open(); await pa.click('#auBulk .aupw button[data-p="jim"]'); await pa.fill('#auBGn','Khilassou Zahab'); z=await send('Chapitre 1'); ok(z.gn==='Khilassou Zahab', 'poème rangé sous son nom', z);
+      await open(); await pa.click('#auBulk .aupw button[data-p="jim"]'); await pa.selectOption('#auBG','=Khilassou Zahab'); ok(!(await pa.isVisible('#auBGn')), 'poème déjà créé : rien à écrire');
+      z=await send('Chapitre 2'); ok(z.g==='' && z.gn==='Khilassou Zahab' && await pa.evaluate(()=>auList('jim',auSlug('Khilassou Zahab')).length)===2, 'le chapitre 2 rejoint le même poème', z);
+      await pa.click('#adm .psit[data-id="'+z.id+'"] button:has-text("Modifier")'); await pa.waitForTimeout(200); ok(await pa.inputValue('#auG')==='-' && await pa.inputValue('#auGn')==='Khilassou Zahab', 'modifier : le nom du poème est gardé');
+      await open(); await pa.selectOption('#auBG',''); await pa.setInputFiles('#auFiles',[{name:'Khilassou zahab chapitre 01.wav',mimeType:'audio/wav',buffer:buf}]); await pa.waitForTimeout(500); await pa.click('#auBGo'); ok(/nom du guide/.test(await pa.textContent('#auBulk .err')), '« Autre guide » : le nom reste obligatoire');
+      await pa.click('#auBulk .aupw button[data-p="jim"]'); await pa.selectOption('#auBG','-'); ok(await pa.evaluate(()=>getComputedStyle(document.querySelector('.aubt')).color)==='rgb(43, 33, 16)', 'titre lisible sur fond clair');
+      if(process.env.SHOT){ await pa.evaluate(()=>document.documentElement.setAttribute('data-theme','dark')); await pa.locator('#auBulk').screenshot({path:process.env.SHOT}); } }
     REDIS['defteram:admin']=old; await ca.close(); await cv.close(); }
 
   console.log('\n12b. Écran de bienvenue');
