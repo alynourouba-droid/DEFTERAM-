@@ -2,7 +2,7 @@
 // - Pages : réseau d'abord (avec délai max), donc les nouveautés du site s'affichent dès l'ouverture.
 //   Sans connexion, la dernière version enregistrée est affichée.
 // - Autres fichiers du site : affichés depuis le cache puis rafraîchis en arrière-plan.
-const V='defteram-v299';
+const V='defteram-v300';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 // Textes des livres : gardés d'une version à l'autre dans un cache à part.
 // Chaque fichier a une empreinte : il n'est téléchargé de nouveau que si son contenu a changé
