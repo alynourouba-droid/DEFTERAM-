@@ -288,7 +288,8 @@ const server = http.createServer((req, res) => {
 server.requestTimeout = 130000;
 server.listen(PORT, () => console.log('DEFTERAM en ligne sur le port ' + PORT));
 // Rappels des heures de prière : toutes les 30 secondes, envoie les notifications dues (un verrou dans Redis évite les doublons)
-if (!process.env.NO_PT_TICK) setTimeout(function tick() {
+// Retiré le 25/12/2026 à la demande de l'administrateur (économie de la base Upstash). Pour le remettre : PT_TICK=1.
+if (process.env.PT_TICK) setTimeout(function tick() {
   try { const { cfg } = require('./api/_lib'), c = cfg(); if (c) require('./api/push.js').ptTick(c).catch(e => console.error('[pttick]', e && e.message)); } catch (e) { console.error('[pttick]', e && e.message); }
   setTimeout(tick, 30000).unref();
 }, 15000).unref();
