@@ -3675,7 +3675,7 @@ var WVLOGO='<img src="img/wave-logo.png" alt="Wave" width="38" height="38" decod
 function wvBanner(){var w=$('wvB');if(!w)return;if(!CFG.waveLink){w.innerHTML='';return}if(w.dataset.l===lang&&w.firstChild)return;w.dataset.l=lang;w.innerHTML='';
  var a=document.createElement('a');a.className='wvb';a.href=CFG.waveLink;a.target='_blank';a.rel='noopener';
  a.innerHTML='<span class="wvl">'+WVLOGO+'</span><span class="wvt"><b></b><small></small></span><span class="wvg"></span>';
- a.querySelector('b').textContent=X5('Soutenir DEFTERAM','Support DEFTERAM','ادعم DEFTERAM');a.querySelector('small').textContent=X5('Payer avec Wave','Pay with Wave','ادفع عبر Wave');a.querySelector('.wvg').textContent=X5('Donner','Give','تبرّع');
+ a.querySelector('b').textContent=X5('Soutenir DEFTERAM','Support DEFTERAM','ادعم DEFTERAM');a.querySelector('small').textContent=X5('Aidez à payer les données · Wave','Help pay for the server and data · Wave','ساعد في دفع تكاليف الخادم والبيانات · Wave');a.querySelector('.wvg').textContent=X5('Donner','Give','تبرّع');
  a.setAttribute('aria-label',X5('Soutenir DEFTERAM avec Wave','Support DEFTERAM with Wave','ادعم DEFTERAM عبر Wave'));w.appendChild(a)}
 function support(){
  function card(c,name,num,steps,link,lbl){return '<div class="pay" style="background:'+c+'"><b>'+name+'</b><div class="num">'+(num||T('Numéro à venir','Number coming soon','الرقم قريبا'))+'</div>'+(link?'<a class="btn" style="display:inline-block;margin:0 8px 6px 0;background:#fff;color:#111;font-weight:700;text-decoration:none" href="'+link+'" target="_blank" rel="noopener">'+lbl+'</a>':'')+(num?'<button data-c="'+num+'">'+T('Copier le numéro','Copy number','نسخ الرقم')+'</button>':'')+'<div style="margin-top:8px;font-size:.9rem">'+steps+'</div></div>'}
