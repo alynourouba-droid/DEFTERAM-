@@ -29,7 +29,10 @@ async function redis(c, commands) {
     body: JSON.stringify(commands),
   });
   if (!r.ok) throw new Error('redis ' + r.status);
-  return (await r.json()).map(x => x.result);
+  const j = await r.json();
+  // Base bloquée (quota du mois atteint…) : on lève une erreur au lieu de rendre des listes vides.
+  if (Array.isArray(j) && j.some(x => x && x.error && /limit|quota|exceeded/i.test(x.error))) throw new Error('redis limit');
+  return j.map(x => x.result);
 }
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 async function readBody(req, max = 200000) {

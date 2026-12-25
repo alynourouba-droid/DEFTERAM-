@@ -243,6 +243,7 @@ async function callApi(name, req, res, query) {
     let p = AFLIGHT.get(key), own = false;
     if (!p) { own = true; p = fetchEntry(name, req, query, key).finally(() => AFLIGHT.delete(key)); AFLIGHT.set(key, p); }
     let r = await p;
+    if (r.status >= 500 && e && !e.imm) { e.exp = Date.now() + 10 * 60 * 1000; return sendCached(req, res, Object.assign({}, e, { hit: true })); }  // base en panne : dernière bonne réponse
     if (!r.exp) { PUBLIC_KEYS.delete(key); if (!own) r = await fetchEntry(name, req, query, key); }
     sendCached(req, res, r);
   } catch (er) { console.error('[cache]', er); if (!res.headersSent) { res.statusCode = 500; res.end(); } }
