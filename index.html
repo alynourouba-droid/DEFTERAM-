@@ -1213,7 +1213,7 @@ body.aum .wrap{padding-bottom:200px}
 .aucp button{font:inherit;font-size:.7rem;font-weight:700;border:1px solid rgba(244,213,141,.45);border-radius:16px;padding:6px 10px;color:#fff;background:rgba(255,255,255,.07);cursor:pointer}.aucp button.on{background:linear-gradient(90deg,#fff3c4,#e2b64e);color:#1a1205;border-color:transparent}.aucp button:disabled{opacity:.7}
 @media (max-height:700px){.aucv{width:min(50vw,190px,28vh)}.auct .aupp{width:56px;height:56px}}
 /* administration */
-.aubi .psih{display:flex;gap:8px;align-items:center}.aubi .psih b{flex:none}.aubt{flex:1;min-width:0;padding:8px 10px;border:1px solid rgba(201,162,74,.5);border-radius:10px;font:inherit;background:#fffdf6}.aubi.ok{opacity:.7}.aubi .psdel{flex:none;padding:6px 10px}.aubs{margin-top:4px}
+.aubi .psih{display:flex;gap:8px;align-items:center}.aubi .psih b{flex:none}.aubt{flex:1;min-width:0;padding:8px 10px;border:1px solid rgba(201,162,74,.5);border-radius:10px;font:inherit;background:#fffdf6;color:#2b2110}.aubi.ok{opacity:.7}.aubi .psdel{flex:none;padding:6px 10px}.aubs{margin-top:4px}
 .auphr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(201,162,74,.3)}.auphr .auring{width:56px;height:56px}.auphn{flex:1;min-width:0}.auphn b{display:block;font-size:.85rem}.auphn small{font-size:.72rem;opacity:.75}.auphb{display:flex;gap:6px}
 .aupw{flex-wrap:wrap}.aures{display:flex;flex-direction:column;gap:6px;margin:6px 0}.aures .btn{text-align:start}
 .auly-adm{margin-top:12px}.auly-adm input{width:100%;box-sizing:border-box}
@@ -4605,8 +4605,19 @@ function audiosPage(){var w=auPg(X5('Audios','Audios','الصوتيات','Sowtiy
   b.appendChild(gel('span','augo','›'));b.onclick=function(){auPart(p)};w.appendChild(b)});
  if(!ALIB.length)w.appendChild(gel('p','auemp',T('Les premiers audios arrivent bientôt, in shâ’ Allah.','The first audios are coming soon, in sha Allah.','أول التسجيلات قريبا إن شاء الله.')));
  auMini()}
+/* Choix du guide (administration) : un guide, « sans guide » (poème ou livre), un groupe déjà créé (« =nom »), ou un autre nom */
+function auGSel(gs,gn,part,x){var lb=gn.parentNode,sp=lb.querySelector('span'),touched=!!x,seen={};
+ function opt(v,t){var o=gel('option','',t);o.value=v;gs.appendChild(o)}
+ opt('-','📜 Sans guide (poème ou livre)');
+ ALIB.forEach(function(z){if(z.g||!z.gn||z.gn===AUP[z.part].fr)return;var k=auSlug(z.gn);if(seen[k])return;seen[k]=1;opt('='+z.gn,'📂 '+z.gn)});
+ gAll().forEach(function(g){opt(g.id,g.name)});opt('','Autre guide…');
+ function paint(){var v=gs.value,no=v==='-';lb.classList.toggle('hide',!!v&&!no);sp.textContent=no?'Nom du poème ou du livre (pas obligatoire)':'Nom du guide';gn.placeholder=no?'ex. Khilassou Zahab':''}
+ gs.value=x?(x.g||(x.part==='jim'?'-':'')):part()==='jim'?'-':(gAll()[0]||{id:''}).id;if(x&&!x.g&&x.gn!==AUP[x.part].fr)gn.value=x.gn||'';paint();
+ return {paint:function(){touched=true;paint()},
+  part:function(){if(touched)return;gs.value=part()==='jim'?'-':(gAll()[0]||{id:''}).id;paint()},
+  get:function(){var v=gs.value,n=gn.value.trim();if(v==='-')return {g:'',gn:n||AUP[part()].fr};if(v.charAt(0)==='=')return {g:'',gn:v.slice(1)};return v?{g:v,gn:''}:{g:'',gn:n}}}}
 function auPart(p){if(!AUP[p])return audiosPage();AUV.p=p;var P=AUP[p],w=auPg(P.fr,'au1');$('pgB').onclick=bk(audiosPage);
- var h=gel('div','auhero '+p);h.appendChild(gel('b','',P.fr));var ar=gel('span','auar',P.ar);ar.lang='ar';ar.dir='rtl';h.appendChild(ar);h.appendChild(gel('small','',T('Choisis un guide pour écouter ses audios','Choose a guide to listen to their audios','اختر شيخا للاستماع إلى تسجيلاته')));w.appendChild(h);
+ var h=gel('div','auhero '+p);h.appendChild(gel('b','',P.fr));var ar=gel('span','auar',P.ar);ar.lang='ar';ar.dir='rtl';h.appendChild(ar);h.appendChild(gel('small','',p==='jim'?T('Choisis un poème ou un auteur','Choose a poem or an author','اختر قصيدة أو شاعرا'):T('Choisis un guide pour écouter ses audios','Choose a guide to listen to their audios','اختر شيخا للاستماع إلى تسجيلاته')));w.appendChild(h);
  var gs=auGuides(p);if(!gs.length){w.appendChild(gel('p','auemp',T('Pas encore d’audio dans cette partie.','No audio in this part yet.','لا تسجيلات في هذا القسم بعد.')));auMini();return}
  var gr=gel('div','augrid');gs.forEach(function(x){var b=gel('button','augd');b.type='button';var c=gel('span','augdi');b.appendChild(c);c.appendChild(auFace(x.g));c.appendChild(gel('b','',x.g.name));c.appendChild(gel('small','aupill2',x.n+' audio'+(x.n>1?'s':'')+(x.d?' · '+auLen(x.d):'')));b.onclick=function(){auGuide(p,x.g.k)};gr.appendChild(b)});w.appendChild(gr);auMini()}
 function auGuide(p,gk){var L0=auList(p,gk);if(!L0.length)return auPart(p);if(AUV.g!==gk)AUV.th='';AUV.p=p;AUV.g=gk;var g=auG(L0[0]),w=auPg(AUP[p].fr,'au2');$('pgB').onclick=bk(function(){auPart(p)});
@@ -4835,7 +4846,7 @@ function adminAudios(box){box.innerHTML='';var d=gel('div');box.appendChild(d);d
     r.appendChild(bt);cc.appendChild(r)});d.appendChild(cc)})}
  function bulk(){d.innerHTML='';var f=gel('div','card psc auadm');f.id='auBulk';d.appendChild(f);var items=[],part='pul',busy=false;
   var bk0=gel('button','btn','← Retour à la liste');bk0.type='button';bk0.onclick=function(){if(busy&&!confirm('L’envoi est en cours. Quitter quand même ?'))return;list()};f.appendChild(bk0);
-  f.appendChild(gel('b','psh','📚 Ajouter plusieurs audios'));f.appendChild(gel('p','note','Choisissez plusieurs fichiers d’un coup. Ils auront la même partie, le même guide, le même thème et la même langue. Vous pouvez corriger le titre de chacun.'));
+  f.appendChild(gel('b','psh','📚 Ajouter plusieurs audios'));f.appendChild(gel('p','note','Choisissez plusieurs fichiers d’un coup. Ils auront la même partie, le même guide (ou le même poème), le même thème et la même langue. Vous pouvez corriger le titre de chacun.'));
   var fi=gel('input');fi.type='file';fi.multiple=true;fi.accept='audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.amr,.3gp';fi.id='auFiles';fi.className='hide';var fb=gel('button','btn fill wide','📁 Choisir les fichiers audio');fb.type='button';fb.onclick=function(){fi.click()};f.appendChild(fb);f.appendChild(fi);
   var ul=gel('div','aubl');ul.id='auBl';f.appendChild(ul);
   function nice(n){return String(n||'').replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim().slice(0,120)}
@@ -4845,18 +4856,18 @@ function adminAudios(box){box.innerHTML='';var d=gel('div');box.appendChild(d);d
     var st=gel('p','psim aubs');st.textContent=it.ok?'✅ Publié':it.err?'❌ '+it.err:it.p!=null?'⬆️ Envoi… '+it.p+' %':[auLen(it.dur),(it.f.size/1048576).toFixed(1).replace('.',',')+' Mo'].filter(Boolean).join(' · ');r.appendChild(st);it.st=st;ul.appendChild(r)});
    var left=items.filter(function(z){return !z.ok}).length;go.classList.toggle('hide',!left);go.textContent='✅ Publier '+(left>1?'les '+left+' audios':'l’audio');go.disabled=busy}
   fi.onchange=function(){var fs=[].slice.call(fi.files||[]);fi.value='';var big=0;fs.forEach(function(y){if(y.size>150*1048576){big++;return}var it={f:y,t:nice(y.name),dur:0};items.push(it);vaDur(y).then(function(s){it.dur=s;if(!busy)draw()}).catch(function(){})});if(big)toast(big+' fichier(s) trop lourd(s) (150 Mo maximum)');draw()};
-  f.appendChild(gel('span','psl','Partie'));var pw=gel('div','vadays aupw');AUPK.forEach(function(p){var b=gel('button',p===part?'on':'',AUP[p].ic+' '+AUP[p].fr);b.type='button';b.dataset.p=p;b.onclick=function(){part=p;[].forEach.call(pw.children,function(z){z.classList.toggle('on',z===b)});ls.value={pul:'ff',wol:'wo',jim:'ar'}[p]};pw.appendChild(b)});f.appendChild(pw);
+  f.appendChild(gel('span','psl','Partie'));var pw=gel('div','vadays aupw');AUPK.forEach(function(p){var b=gel('button',p===part?'on':'',AUP[p].ic+' '+AUP[p].fr);b.type='button';b.dataset.p=p;b.onclick=function(){part=p;[].forEach.call(pw.children,function(z){z.classList.toggle('on',z===b)});ls.value={pul:'ff',wol:'wo',jim:'ar'}[p];gc.part()};pw.appendChild(b)});f.appendChild(pw);
   function fld(lbl,inp){var l=gel('label','psf');l.appendChild(gel('span','',lbl));l.appendChild(inp);f.appendChild(l);return inp}
-  var gs=fld('Guide',gel('select'));gs.id='auBG';gAll().forEach(function(g){var o=gel('option','',g.name);o.value=g.id;gs.appendChild(o)});var ot=gel('option','','Autre guide…');ot.value='';gs.appendChild(ot);
-  var gn=fld('Nom du guide',gel('input'));gn.id='auBGn';gn.maxLength=80;var gnl=gn.parentNode;gnl.classList.add('hide');gs.onchange=function(){gnl.classList.toggle('hide',!!gs.value)};
+  var gs=fld('Guide',gel('select'));gs.id='auBG';
+  var gn=fld('Nom du guide',gel('input'));gn.id='auBGn';gn.maxLength=80;var gc=auGSel(gs,gn,function(){return part});gs.onchange=gc.paint;
   var th=fld('Thème (pas obligatoire)',gel('input'));th.id='auBTh';th.maxLength=40;th.placeholder='ex. Ramadan, Gamou…';
   var ls=fld('Langue',gel('select'));ls.id='auBL';[['ff','Pulaar'],['wo','Wolof'],['ar','Arabe'],['fr','Français']].forEach(function(o){var op=gel('option','',o[1]);op.value=o[0];ls.appendChild(op)});ls.value='ff';
   var er=gel('div','err');f.appendChild(er);var go=gel('button','btn fill wide hide','✅ Publier');go.id='auBGo';go.type='button';f.appendChild(go);draw();
   go.onclick=function(){er.textContent='';var todo=items.filter(function(z){return !z.ok});if(!todo.length)return;
-   if(todo.some(function(z){return !z.t.trim()})){er.textContent='Chaque audio doit avoir un titre.';return}if(!gs.value&&!gn.value.trim()){er.textContent='Écrivez le nom du guide.';gn.focus();return}
+   if(todo.some(function(z){return !z.t.trim()})){er.textContent='Chaque audio doit avoir un titre.';return}var gv=gc.get();if(!gv.g&&!gv.gn){er.textContent='Écrivez le nom du guide.';gn.focus();return}
    busy=true;var base=Date.now(),n=0,bad=0;todo.forEach(function(z){z.err='';z.p=null});draw();
    todo.reduce(function(pr,it,i){return pr.then(function(){var id='a'+(base+i).toString(36);it.p=0;draw();
-     return auUp('lb_'+id,it.f,function(p){it.p=p;if(it.st)it.st.textContent='⬆️ Envoi… '+p+' %'}).then(function(){return apiAu('libset',{x:{id:id,t:it.t.trim(),part:part,g:gs.value,gn:gs.value?'':gn.value.trim(),th:th.value.trim(),lang:ls.value,dur:Math.round(it.dur||0),lines:[],sync:[]}})})
+     return auUp('lb_'+id,it.f,function(p){it.p=p;if(it.st)it.st.textContent='⬆️ Envoi… '+p+' %'}).then(function(){return apiAu('libset',{x:{id:id,t:it.t.trim(),part:part,g:gv.g,gn:gv.gn,th:th.value.trim(),lang:ls.value,dur:Math.round(it.dur||0),lines:[],sync:[]}})})
       .then(function(r){it.ok=true;it.p=null;n++;ALIB=ALIB.filter(function(z){return z.id!==id}).concat([r.x]);save('defteram_alib',ALIB)},function(e){bad++;it.p=null;it.err=e.code==='big_format'?'Plus de 14 Mo : utilisez MP3, M4A, AAC, OGG ou WAV':e.code==='not_admin'?'Réservé à l’administrateur':'Envoi interrompu ('+(e.code||e.message)+')'})
       .then(function(){draw()})})},Promise.resolve()).then(function(){busy=false;draw();
      if(!bad){toast('✅ '+n+' audio'+(n>1?'s':'')+' publié'+(n>1?'s':''));list()}else{er.textContent='✅ '+n+' publié(s) · ❌ '+bad+' non envoyé(s). Vérifiez Internet, puis appuyez encore sur « Publier » pour réessayer.'}})}}
@@ -4875,12 +4886,12 @@ function adminAudios(box){box.innerHTML='';var d=gel('div');box.appendChild(d);d
     r.done.then(function(b){clearInterval(tm);rc=null;mic.classList.remove('on');mic.textContent='🎤';lvl.firstChild.style.width='0';rt.textContent='Appuie pour recommencer';if(b.size)got(b,'r')})},function(){toast('Autorise le micro pour DEFTERAM dans les réglages du téléphone.')})};
   function fld(lbl,inp){var l=gel('label','psf');l.appendChild(gel('span','',lbl));l.appendChild(inp);f.appendChild(l);return inp}
   var ti=fld('Titre',gel('input'));ti.id='auT';ti.maxLength=120;ti.placeholder='ex. Ramadan · 1re partie';ti.value=x?x.t:'';
-  f.appendChild(gel('span','psl','Partie'));var pw=gel('div','vadays aupw');AUPK.forEach(function(p){var b=gel('button',p===part?'on':'',AUP[p].ic+' '+AUP[p].fr);b.type='button';b.dataset.p=p;b.onclick=function(){part=p;[].forEach.call(pw.children,function(z){z.classList.toggle('on',z===b)});ls.value={pul:'ff',wol:'wo',jim:'ar'}[p];thl()};pw.appendChild(b)});f.appendChild(pw);
-  var gs=fld('Guide',gel('select'));gs.id='auG';gAll().forEach(function(g){var o=gel('option','',g.name);o.value=g.id;gs.appendChild(o)});var ot=gel('option','','Autre guide…');ot.value='';gs.appendChild(ot);
-  var gn=fld('Nom du guide',gel('input'));gn.id='auGn';gn.maxLength=80;var gnl=gn.parentNode;var gph=gel('input');gph.type='file';gph.accept='image/*';gph.id='auGph';var gpl=gel('label','psf');gpl.appendChild(gel('span','','📷 Photo du guide (pas obligatoire)'));gpl.appendChild(gph);gnl.appendChild(gpl);
-  if(x){gs.value=x.g||'';gn.value=x.gn||''}gnl.classList.toggle('hide',!!gs.value);gs.onchange=function(){gnl.classList.toggle('hide',!!gs.value);thl()};
+  f.appendChild(gel('span','psl','Partie'));var pw=gel('div','vadays aupw');AUPK.forEach(function(p){var b=gel('button',p===part?'on':'',AUP[p].ic+' '+AUP[p].fr);b.type='button';b.dataset.p=p;b.onclick=function(){part=p;[].forEach.call(pw.children,function(z){z.classList.toggle('on',z===b)});ls.value={pul:'ff',wol:'wo',jim:'ar'}[p];gc.part();thl()};pw.appendChild(b)});f.appendChild(pw);
+  var gs=fld('Guide',gel('select'));gs.id='auG';
+  var gn=fld('Nom du guide',gel('input'));gn.id='auGn';gn.maxLength=80;var gnl=gn.parentNode;var gph=gel('input');gph.type='file';gph.accept='image/*';gph.id='auGph';var gpl=gel('label','psf');gpl.appendChild(gel('span','','📷 Photo (pas obligatoire)'));gpl.appendChild(gph);gnl.appendChild(gpl);
+  var gc=auGSel(gs,gn,function(){return part},x);gs.onchange=function(){gc.paint();thl()};
   var th=fld('Thème (pas obligatoire)',gel('input'));th.id='auTh';th.maxLength=40;th.placeholder='ex. Ramadan, Gamou…';th.value=x?x.th||'':'';th.setAttribute('list','auThL');var dl0=gel('datalist');dl0.id='auThL';f.appendChild(dl0);
-  function thl(){dl0.innerHTML='';var seen={};ALIB.forEach(function(z){if(z.th&&!seen[z.th]&&z.part===part&&(z.g||auSlug(z.gn))===(gs.value||auSlug(gn.value))){seen[z.th]=1;var o=gel('option');o.value=z.th;dl0.appendChild(o)}})}thl();
+  function thl(){dl0.innerHTML='';var seen={},gv=gc.get();ALIB.forEach(function(z){if(z.th&&!seen[z.th]&&z.part===part&&(z.g||auSlug(z.gn))===(gv.g||auSlug(gv.gn))){seen[z.th]=1;var o=gel('option');o.value=z.th;dl0.appendChild(o)}})}thl();
   var ls=fld('Langue',gel('select'));ls.id='auL';[['ff','Pulaar'],['wo','Wolof'],['ar','Arabe'],['fr','Français']].forEach(function(o){var op=gel('option','',o[1]);op.value=o[0];ls.appendChild(op)});ls.value=x?x.lang:'ff';
   // paroles
   var lsec=[];var pc=gel('div','auly-adm');f.appendChild(pc);
@@ -4923,10 +4934,10 @@ function adminAudios(box){box.innerHTML='';var d=gel('div');box.appendChild(d);d
    var dn=gel('button','btn fill wide','✅ Terminé');dn.type='button';dn.id='auSyncOk';dn.onclick=function(){a.pause();ov.remove();f.classList.remove('hide');paro()};ov.appendChild(dn);
    f.classList.add('hide');d.appendChild(ov)}
   var er=gel('div','err');f.appendChild(er);var go=gel('button','btn fill wide','✅ '+(x?'Enregistrer les changements':'Publier l’audio'));go.id='auGo';go.type='button';f.appendChild(go);
-  go.onclick=function(){er.textContent='';var t=ti.value.trim();if(!blob&&!x){er.textContent='Enregistrez ou choisissez un audio.';return}if(!t){er.textContent='Écrivez le titre.';ti.focus();return}if(!gs.value&&!gn.value.trim()){er.textContent='Écrivez le nom du guide.';gn.focus();return}
+  go.onclick=function(){er.textContent='';var t=ti.value.trim();if(!blob&&!x){er.textContent='Enregistrez ou choisissez un audio.';return}if(!t){er.textContent='Écrivez le titre.';ti.focus();return}var gv=gc.get();if(!gv.g&&!gv.gn){er.textContent='Écrivez le nom du guide.';gn.focus();return}
    var id=x?x.id:'a'+Date.now().toString(36);go.disabled=true;var p0=go.textContent;
    var up=blob?auUp('lb_'+id,blob,function(p){go.textContent='⬆️ Envoi… '+p+' %'}):Promise.resolve();
-   up.then(function(){var pf=!gs.value&&gph.files&&gph.files[0];return pf?auPhotoSet(auSlug(gn.value.trim()),pf):null}).then(function(){go.textContent='⏳ …';return apiAu('libset',{x:{id:id,t:t,part:part,g:gs.value,gn:gs.value?'':gn.value.trim(),th:th.value.trim(),lang:ls.value,dur:Math.round(bdur||0),lines:lines,sync:sync.slice(0,lines.length)}})}).then(function(r){ALIB=ALIB.filter(function(z){return z.id!==id}).concat([r.x]);save('defteram_alib',ALIB);toast(x?'Audio modifié ✓':'Audio publié ✓');list()},
+   up.then(function(){var pf=(!gs.value||gs.value==='-')&&gph.files&&gph.files[0];return pf?auPhotoSet(auSlug(gv.gn),pf):null}).then(function(){go.textContent='⏳ …';return apiAu('libset',{x:{id:id,t:t,part:part,g:gv.g,gn:gv.gn,th:th.value.trim(),lang:ls.value,dur:Math.round(bdur||0),lines:lines,sync:sync.slice(0,lines.length)}})}).then(function(r){ALIB=ALIB.filter(function(z){return z.id!==id}).concat([r.x]);save('defteram_alib',ALIB);toast(x?'Audio modifié ✓':'Audio publié ✓');list()},
     function(e){go.disabled=false;go.textContent=p0;er.textContent=e.code==='big_format'?'Pour un fichier de plus de 14 Mo, utilisez MP3, M4A, AAC, OGG ou WAV.':e.code==='not_admin'?'Réservé à l’administrateur.':/client token|not_configured/i.test(e.code||e.message||'')?'Ce fichier fait plus de 14 Mo : le stockage des gros fichiers (Vercel Blob) n’est pas encore activé. Activez-le dans Vercel (Storage → Blob → relier au projet), ou réduisez l’audio en MP3 48 kb/s (moins de 14 Mo).':'Envoi interrompu ('+(e.code||e.message)+'). Vérifiez Internet et réessayez.'})}}}
 function vaLoad(){if(!/^https?:/.test(location.protocol)||!window.fetch)return;fetch('api/admin?a=va',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;var was=JSON.stringify(VA);VA=j.va||null;save('defteram_va',VA);if(JSON.stringify(VA)!==was)vaBanner()}).catch(function(){})}
 function vaWave(n,seed){var w=gel('span','vaw');for(var i=0;i<n;i++){var x=gel('i');x.style.height=(22+Math.abs(Math.sin(i*1.7+seed))*78)+'%';w.appendChild(x)}return w}
