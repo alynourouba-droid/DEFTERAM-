@@ -3672,6 +3672,16 @@ var WVLOGO='<img src="img/wave-logo.png" alt="Wave" width="38" height="38" decod
 +'.wvb:before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:wvShine 3.6s ease-in-out infinite}@keyframes wvShine{0%,55%{left:-60%}100%{left:130%}}'
 +'.wvb .wvl{flex:none;width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(0,0,0,.2)}.wvb .wvl img{display:block;width:100%;height:100%;border-radius:50%}.wvb .wvt{flex:1;min-width:0}.wvb b{display:block;font-size:.95rem;line-height:1.2;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wvb small{display:block;font-size:.72rem;line-height:1.2;opacity:.95}'
 +'.wvb .wvg{flex:none;background:#fff;color:#0a7fc0;font-weight:900;font-size:.82rem;border-radius:99px;padding:7px 14px;box-shadow:0 4px 10px rgba(0,0,0,.15)}@media (prefers-reduced-motion:reduce){.wvb:before{animation:none;display:none}}';document.head.appendChild(e)})();
+// Comptes et cours en ligne fermés pour le moment (décision de l'administrateur, 26/12/2026) : aucune donnée supprimée.
+// Pour rouvrir : ACC_CLOSED=false. L'administrateur garde l'accès (lien « Connexion administrateur »).
+var ACC_CLOSED=true,ANN_AUDIO='';   // ANN_AUDIO : adresse de l'annonce audio (voix off), ex. 'audio/annonce-soutien.mp3'
+function accClosed(){return ACC_CLOSED&&!AUTH.admin}
+function closedCard(g,courses){var c=document.createElement('div');c.className='card';c.style.textAlign='center';
+ var h=document.createElement('b');h.style.fontSize='1.15rem';h.textContent='🔒 '+(courses?X5('Les cours en ligne sont fermés pour le moment','Online courses are closed for now','الدروس عن بعد مغلقة حاليا'):X5('Les comptes sont fermés pour le moment','Accounts are closed for now','الحسابات مغلقة حاليا'));c.appendChild(h);
+ var p=document.createElement('p');p.className='note';p.textContent=X5('DEFTERAM a besoin de votre soutien pour retrouver les données. Vos données ne sont pas perdues : tout reviendra quand DEFTERAM rouvrira.','DEFTERAM needs your support to recover the data. Your data is not lost: everything will come back when DEFTERAM reopens.','يحتاج DEFTERAM إلى دعمكم لاستعادة البيانات. بياناتكم لم تضع وستعود عند إعادة الفتح.');c.appendChild(p);
+ if(ANN_AUDIO){var t=document.createElement('p');t.style.margin='12px 0 6px';t.style.fontWeight='800';t.textContent='🎙️ '+X5('Écoutez l’annonce','Listen to the announcement','استمع إلى الإعلان');c.appendChild(t);var au=document.createElement('audio');au.controls=true;au.preload='none';au.src=ANN_AUDIO;au.style.width='100%';c.appendChild(au)}
+ g.appendChild(c);supCard(g);
+ if(!courses){var ad=document.createElement('button');ad.type='button';ad.className='btn wide';ad.style.marginTop='6px';ad.textContent='🔑 '+X5('Connexion administrateur','Administrator sign-in','دخول المشرف');ad.onclick=function(){AUTH.adminLogin=1;account()};g.appendChild(ad)}}
 // Carte « Soutenez DEFTERAM » sur la page du compte (création, connexion, mon compte) : un appel au don, jamais obligatoire.
 function supCard(g){if(!CFG.waveLink)return;var c=document.createElement('div');c.className='wvc';c.style.marginBottom='14px';
  c.innerHTML='<div class="wvh"><span class="wvl">'+WVLOGO+'</span><div><b></b><small></small></div></div><p class="wvm"></p><p class="wvm wvg2"></p><a class="wvd" target="_blank" rel="noopener"></a>';
@@ -4196,7 +4206,7 @@ function applyData(d){if(!d)return;
  try{localStorage.setItem(KEY,JSON.stringify(custom));localStorage.setItem(FK,JSON.stringify(favs));localStorage.setItem('defteram_prof',JSON.stringify(prof))}catch(e){}HAY={}}
 function pushData(){if(!AUTH.s||!sbOn())return Promise.resolve();
  return apiAuth('data',{method:'POST',body:{data:localData()}}).then(function(){AUTH.sync=Date.now();save('defteram_synced',AUTH.sync);if(view==='pg'&&$('pg').dataset.k==='acc')account()})}
-function pullData(){if(!AUTH.s||!sbOn())return Promise.resolve();
+function pullData(){if(!AUTH.s||!sbOn()||(ACC_CLOSED&&!AUTH.admin&&!AUTH.adminLogin))return Promise.resolve();
  return apiAuth('data').then(function(j){if(j&&j.data)applyData(j.data);try{if(j&&j.data&&JSON.stringify(localData())===JSON.stringify(j.data)){AUTH.sync=Date.now();save('defteram_synced',AUTH.sync);return}}catch(e){}return pushData()})}
 function syncSoon(){if(!AUTH.s||!sbOn())return;clearTimeout(AUTH.tm);AUTH.tm=setTimeout(function(){pushData().catch(function(){})},1500)}
 window.addEventListener('online',function(){if(AUTH.s)syncSoon()});
@@ -4207,13 +4217,14 @@ function account(){
  if(!sbOn()&&AWEB&&!AUTH.fail){authPing();var cw=el('div','card');cw.appendChild(el('b','','⏳ '+T('Connexion au serveur…','Connecting to the server…','جارٍ الاتصال بالخادم…')));cw.appendChild(el('p','note',T('Un instant, la page de connexion arrive.','One moment, the sign-in page is coming.','لحظة، صفحة الدخول قادمة.')));g.appendChild(cw);return}
  if(!sbOn()){var c0=el('div','card');c0.appendChild(el('b','',T('Connexion pas encore activée','Sign-in not enabled yet','تسجيل الدخول غير مفعّل بعد')));
   c0.appendChild(el('p','note',T("Le serveur de comptes n'est pas encore relié, ou tu es hors connexion. Tes favoris et textes restent enregistrés sur ce téléphone.","The account server is not linked yet, or you are offline. Your favorites and texts stay saved on this phone.",'خادم الحسابات غير مربوط بعد أو أنت غير متصل. مفضلاتك ونصوصك محفوظة على هذا الهاتف.')));g.appendChild(c0);return}
- supCard(g);
+ if(accClosed()&&!(AUTH.adminLogin&&!AUTH.s)){closedCard(g);return}
+ if(!AUTH.adminLogin)supCard(g);
  if(AUTH.s){profileCard(g);
   var info=el('div','card');if(AUTH.sync)info.appendChild(el('p','note','🔄 '+T('Synchronisé le ','Synced on ','آخر مزامنة ')+new Date(AUTH.sync).toLocaleString(lang==='ar'?'ar':lang==='en'?'en-GB':'fr-FR',{dateStyle:'short',timeStyle:'short'})));info.appendChild(el('p','note',T('Tes favoris, tes textes ajoutés, ta page du Mushaf et tes préférences sont sauvegardés sur ton compte. Connecte-toi sur un autre appareil pour les retrouver.','Your favorites, added texts, Mushaf page and preferences are saved to your account. Sign in on another device to get them back.','مفضلاتك ونصوصك وصفحة المصحف وإعداداتك محفوظة في حسابك. سجّل الدخول من جهاز آخر لاستعادتها.')));g.appendChild(info);
   var sy=el('button','btn fill wide','🔄 '+T('Synchroniser maintenant','Sync now','مزامنة الآن'));sy.onclick=function(){sy.disabled=true;pullData().then(function(){toast(T('Synchronisé ✓','Synced ✓','تمت المزامنة ✓'))},function(e){toast(authErr(e))}).then(function(){sy.disabled=false})};g.appendChild(sy);
   var lo=el('button','btn wide danger','⎋ '+T('Se déconnecter','Sign out','تسجيل الخروج'));lo.style.marginTop='10px';lo.onclick=function(){lo.disabled=true;signOut().then(function(){toast(T('Tu es déconnecté.','You are signed out.','تم تسجيل الخروج.'));account()})};g.appendChild(lo);return}
- var mode=AUTH.mode||'in',tb=el('div','tabs2');tb.setAttribute('role','tablist');
- [['in',T('Se connecter','Sign in','دخول')],['up',T('Créer un compte','Create account','إنشاء حساب')]].forEach(function(x){var b=el('button',x[0]===mode?'on':'',x[1]);b.setAttribute('role','tab');b.setAttribute('aria-selected',x[0]===mode);b.onclick=function(){AUTH.mode=x[0];account()};tb.appendChild(b)});
+ var mode=accClosed()?'in':(AUTH.mode||'in'),tb=el('div','tabs2');tb.setAttribute('role','tablist');
+ [['in',T('Se connecter','Sign in','دخول')]].concat(accClosed()?[]:[['up',T('Créer un compte','Create account','إنشاء حساب')]]).forEach(function(x){var b=el('button',x[0]===mode?'on':'',x[1]);b.setAttribute('role','tab');b.setAttribute('aria-selected',x[0]===mode);b.onclick=function(){AUTH.mode=x[0];account()};tb.appendChild(b)});
  g.appendChild(tb);
  var f=el('form','card');f.noValidate=true;
  function field(id,lbl,type,ac){f.appendChild(el('label','fld',lbl));f.lastChild.htmlFor=id;var w=el('div','pw'),i=el('input');i.id=id;i.type=type;i.autocomplete=ac;i.required=true;i.autocapitalize='none';i.spellcheck=false;w.appendChild(i);
@@ -5208,7 +5219,7 @@ function eHead(g){var I=EC.info||{prof:{}},hd=gel('div','sch-head');hd.innerHTML
  hd.querySelector('b').textContent=T('École en ligne','Online school','المدرسة عن بعد');if(I.prof&&I.prof.sched)hd.querySelector('.sl').appendChild(gel('span','sh','🕗 '+I.prof.sched));g.appendChild(hd)}
 function eSubjChips(box,ids){var I=EC.info||{subjects:[]};[['coran','Coran'],['charia','Charia']].forEach(function(G){var L=I.subjects.filter(function(x){return x.g===G[0]&&(!ids||ids.indexOf(x.id)>-1)});if(!L.length)return;
  box.appendChild(gel('div','ec-g',G[1]));var c=gel('div','mk-ch');L.forEach(function(x){c.appendChild(gel('span','',x.icon+' '+x.fr))});box.appendChild(c)})}
-function coursesPage(){page('🏫 '+T('Cours en ligne','Online courses','دروس عن بعد'),'<div id="crs"></div>');$('pg').dataset.k='co';ecDraw();eLoad(ecDraw,true)}
+function coursesPage(){page('🏫 '+T('Cours en ligne','Online courses','دروس عن بعد'),'<div id="crs"></div>');$('pg').dataset.k='co';if(accClosed()){closedCard($('crs'),1);return}ecDraw();eLoad(ecDraw,true)}
 /* ===== Cours en ligne : apprendre le Coran mot par mot (texte Tanzil inchangé, récitations Islamic Network) ===== */
 var HZREC=['ar.husary','alijaber','ar.abdulbasitmurattal','ar.hudhaify','ar.husarymujawwad'];
 var HZAJ=['alijaber',64,'Ali Jaber','علي جابر'],HZAJX={'2:236':1,'112:1':1,'114:5':1,'114:6':1};
