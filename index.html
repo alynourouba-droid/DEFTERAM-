@@ -3674,23 +3674,18 @@ var WVLOGO='<img src="img/wave-logo.png" alt="Wave" width="38" height="38" decod
 +'.wvb .wvg{flex:none;background:#fff;color:#0a7fc0;font-weight:900;font-size:.82rem;border-radius:99px;padding:7px 14px;box-shadow:0 4px 10px rgba(0,0,0,.15)}@media (prefers-reduced-motion:reduce){.wvb:before{animation:none;display:none}}';document.head.appendChild(e)})();
 // Carte « Soutenez DEFTERAM » sur la page du compte (création, connexion, mon compte) : un appel au don, jamais obligatoire.
 function supCard(g){if(!CFG.waveLink)return;var c=document.createElement('div');c.className='wvc';c.style.marginBottom='14px';
- c.innerHTML='<div class="wvh"><span class="wvl">'+WVLOGO+'</span><div><b></b><small></small></div></div><p class="wvm"></p><p class="wvm wvg2"></p><div class="wvn"><span></span><button type="button">📋</button></div><a class="wvd" target="_blank" rel="noopener"></a>';
+ c.innerHTML='<div class="wvh"><span class="wvl">'+WVLOGO+'</span><div><b></b><small></small></div></div><p class="wvm"></p><p class="wvm wvg2"></p><a class="wvd" target="_blank" rel="noopener"></a>';
  c.querySelector('b').textContent=X5('DEFTERAM a besoin de votre soutien','DEFTERAM needs your support','DEFTERAM يحتاج إلى دعمكم');
  c.querySelector('small').textContent=X5('Ce n’est pas obligatoire','It is not mandatory','ليس إجباريا');
  c.querySelector('.wvm').textContent=X5('Vos comptes, vos commentaires et les audios sont gardés sur un serveur payant. Aidez DEFTERAM à garder et retrouver ces données.','Your accounts, comments and audios are kept on a paid server. Help DEFTERAM keep and recover this data.','حساباتكم وتعليقاتكم والصوتيات محفوظة على خادم مدفوع. ساعدوا DEFTERAM على حفظ هذه البيانات.');
  c.querySelector('.wvg2').innerHTML='🎯 <b style="display:inline;font-size:inherit"></b>';c.querySelector('.wvg2 b').textContent=X5('Objectif : 40 000 F. Donnez ce que vous voulez.','Goal: 40,000 F. Give what you want.','الهدف: 40000 فرنك. تبرعوا بما تريدون.');
- c.querySelector('.wvn span').textContent='Wave : '+CFG.wave.replace('+221 ','').replace(/(\d{2})(\d{3})(\d{2})(\d{2})/,'$1 $2 $3 $4');
- c.querySelector('.wvn button').onclick=function(){try{navigator.clipboard.writeText(CFG.wave.replace(/\s/g,''));toast(X5('Numéro copié ✓','Number copied ✓','تم نسخ الرقم ✓'))}catch(e){}};
  var a=c.querySelector('.wvd');a.href=CFG.waveLink;a.textContent='💙 '+X5('Donner avec Wave','Give with Wave','تبرّع عبر Wave');g.appendChild(c)}
 function wvBanner(){var w=$('wvB');if(!w)return;if(!CFG.waveLink){w.innerHTML='';return}if(w.dataset.l===lang&&w.firstChild)return;w.dataset.l=lang;w.innerHTML='';
  var c=document.createElement('div');c.className='wvc';
- c.innerHTML='<div class="wvh"><span class="wvl">'+WVLOGO+'</span><div><b></b><small></small></div></div><p class="wvm"></p><div class="wvn"><span></span><button type="button">📋</button></div><a class="wvd" target="_blank" rel="noopener"></a>';
+ c.innerHTML='<div class="wvh"><span class="wvl">'+WVLOGO+'</span><div><b></b><small></small></div></div><p class="wvm"></p><a class="wvd" target="_blank" rel="noopener"></a>';
  c.querySelector('b').textContent=X5('Soutenez DEFTERAM','Support DEFTERAM','ادعم DEFTERAM');
  c.querySelector('small').textContent=X5('Même 100 F nous aide','Even 100 F helps','ولو بمئة فرنك');
  c.querySelector('.wvm').textContent=X5('Aidez DEFTERAM à retrouver ses données : la connexion, les commentaires et l’administration. Votre don paie le serveur et la base de données.','Help DEFTERAM get its data back: sign-in, comments and administration. Your gift pays for the server and database.','ساعد DEFTERAM على استعادة بياناته: الدخول والتعليقات والإدارة. تبرعك يدفع تكاليف الخادم وقاعدة البيانات.');
- var n=c.querySelector('.wvn span');n.textContent='Wave : '+CFG.wave.replace('+221 ','').replace(/(\d{2})(\d{3})(\d{2})(\d{2})/,'$1 $2 $3 $4');
- c.querySelector('.wvn button').setAttribute('aria-label',X5('Copier le numéro','Copy the number','نسخ الرقم'));
- c.querySelector('.wvn button').onclick=function(){try{navigator.clipboard.writeText(CFG.wave.replace(/\s/g,''));toast(X5('Numéro copié ✓','Number copied ✓','تم نسخ الرقم ✓'))}catch(e){}};
  var a=c.querySelector('.wvd');a.href=CFG.waveLink;a.textContent='💙 '+X5('Donner avec Wave','Give with Wave','تبرّع عبر Wave');
  w.appendChild(c)}
 (function(){var e=document.createElement('style');e.textContent='.wvc{position:relative;margin:0 0 12px;padding:14px;border-radius:20px;color:#fff;overflow:hidden;background:linear-gradient(135deg,#0a8fd8,#1dc8ff 65%,#5fdcff);box-shadow:0 12px 26px rgba(10,143,216,.35),inset 0 0 0 1.5px rgba(255,255,255,.5)}'
