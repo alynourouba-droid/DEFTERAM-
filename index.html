@@ -3688,7 +3688,7 @@ function supCard(g){if(!CFG.waveLink)return;var c=document.createElement('div');
  c.querySelector('b').textContent=X5('DEFTERAM a besoin de votre soutien','DEFTERAM needs your support','DEFTERAM يحتاج إلى دعمكم');
  c.querySelector('small').textContent=X5('Ce n’est pas obligatoire','It is not mandatory','ليس إجباريا');
  c.querySelector('.wvm').textContent=X5('Vos comptes, vos commentaires et les audios sont gardés sur un serveur payant. Aidez DEFTERAM à garder et retrouver ces données.','Your accounts, comments and audios are kept on a paid server. Help DEFTERAM keep and recover this data.','حساباتكم وتعليقاتكم والصوتيات محفوظة على خادم مدفوع. ساعدوا DEFTERAM على حفظ هذه البيانات.');
- c.querySelector('.wvg2').innerHTML='🎯 <b style="display:inline;font-size:inherit"></b>';c.querySelector('.wvg2 b').textContent=X5('Objectif : 40 000 F. Donnez ce que vous voulez.','Goal: 40,000 F. Give what you want.','الهدف: 40000 فرنك. تبرعوا بما تريدون.');
+ c.querySelector('.wvg2').innerHTML='🎯 <b style="display:inline;font-size:inherit"></b>';c.querySelector('.wvg2 b').textContent=X5('Donnez ce que vous voulez.','Give what you want.','تبرعوا بما تريدون.');
  var a=c.querySelector('.wvd');a.href=CFG.waveLink;a.textContent='💙 '+X5('Donner avec Wave','Give with Wave','تبرّع عبر Wave');g.appendChild(c)}
 function wvBanner(){var w=$('wvB');if(!w)return;if(!CFG.waveLink){w.innerHTML='';return}if(w.dataset.l===lang&&w.firstChild)return;w.dataset.l=lang;w.innerHTML='';
  var c=document.createElement('div');c.className='wvc';
