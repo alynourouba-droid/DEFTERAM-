@@ -89,6 +89,7 @@ const ytId = u => {
 };
 const parse = x => { try { return x ? JSON.parse(x) : null; } catch (e) { return null; } };
 
+const CN = { at: 0, m: {} };   // compteurs des audios en mémoire
 module.exports = async (req, res) => {
   const send = (code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(obj)); };
   const c = cfg();
@@ -110,7 +111,11 @@ module.exports = async (req, res) => {
       const lib = (h || []).map(parse).filter(Boolean).sort((x, y) => (x.ord || x.at) - (y.ord || y.at));
       const ph = {}; for (let i = 0; hp && i < hp.length; i += 2) ph[hp[i]] = hp[i + 1];
       const po = {}; for (let i = 0; hq && i < hq.length; i += 2) po[hq[i]] = hq[i + 1];
-      if (lib.length) { const cn = await redis(c, lib.flatMap(x => [['SCARD', P + 'aulk:' + x.id], ['HLEN', P + 'aucm:' + x.id]])); lib.forEach((x, i) => { x.lk = +cn[2 * i] || 0; x.cn = +cn[2 * i + 1] || 0; }); }
+      // Compteurs j'aime / commentaires gardés en mémoire (6 h) : avant, chaque liste coûtait 2 commandes par audio.
+      if (Date.now() - CN.at > 6 * 3600000) { CN.m = {}; CN.at = Date.now(); }
+      const miss = lib.filter(x => !CN.m[x.id]);
+      if (miss.length) { const cn = await redis(c, miss.flatMap(x => [['SCARD', P + 'aulk:' + x.id], ['HLEN', P + 'aucm:' + x.id]])); miss.forEach((x, i) => { CN.m[x.id] = { lk: +cn[2 * i] || 0, cn: +cn[2 * i + 1] || 0 }; }); }
+      lib.forEach(x => { x.lk = CN.m[x.id].lk; x.cn = CN.m[x.id].cn; });
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
       return res.end(JSON.stringify({ lib, ph, po }));
@@ -205,6 +210,7 @@ module.exports = async (req, res) => {
       const [ex] = await redis(c, [['HEXISTS', P + 'lib', id]]);
       if (!+ex) return send(404, { error: 'not_found' });
       const [, n] = await redis(c, [[b.on ? 'SADD' : 'SREM', P + 'aulk:' + id, d], ['SCARD', P + 'aulk:' + id]]);
+      if (CN.m[id]) CN.m[id].lk = +n || 0;
       return send(200, { ok: true, lk: +n || 0, liked: !!b.on });
     }
     if (a === 'view' && req.method === 'POST') {   // une écoute ; un même téléphone compte au plus une fois toutes les 6 heures
@@ -228,6 +234,7 @@ module.exports = async (req, res) => {
       if (+hl >= 1000) return send(503, { error: 'full' });
       const x = { i: crypto.randomBytes(6).toString('hex'), n, t, at: Date.now() };
       await redis(c, [['HSET', P + 'aucm:' + id, x.i, JSON.stringify(x)], ['SADD', P + 'aucm:new', id + ':' + x.i]]);
+      if (CN.m[id]) CN.m[id].cn = +hl + 1;
       return send(200, { ok: true, cm: x });
     }
 
@@ -257,6 +264,7 @@ module.exports = async (req, res) => {
       const t = String(b.t || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f<>]/g, ' ').trim().slice(0, 800);
       if (t) x.r = { t, at: Date.now() }; else delete x.r;
       await redis(c, [['HSET', P + 'aucm:' + id, i, JSON.stringify(x)], ['SREM', P + 'aucm:new', id + ':' + i]]);
+      if (CN.m[id]) CN.m[id].cn = +hl + 1;
       return send(200, { ok: true, cm: x });
     }
     if (a === 'views') { const [h] = await redis(c, [['HGETALL', P + 'auvw']]); const v = {}; if (Array.isArray(h)) for (let i = 0; i < h.length; i += 2) v[h[i]] = +h[i + 1] || 0; else Object.assign(v, h || {}); return send(200, { v }); }
