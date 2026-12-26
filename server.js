@@ -3,6 +3,25 @@
 // Démarrage : node server.js  (le port vient de la variable PORT, 3000 par défaut)
 'use strict';
 const http = require('http');
+// Compteur des commandes envoyées à la base Upstash (pour trouver ce qui coûte cher). Seulement des nombres,
+// regroupés par commande et début de clé, sans aucune donnée. Lecture : /__rstat
+const RSTAT = { since: Date.now(), calls: 0, cmds: 0, by: {} };
+(function () {
+  const f0 = global.fetch; if (!f0) return;
+  global.fetch = function (u, o) {
+    try {
+      if (/upstash\.io/.test(String(u)) && o && typeof o.body === 'string') {
+        const b = JSON.parse(o.body), list = Array.isArray(b[0]) ? b : [b];
+        RSTAT.calls++; RSTAT.cmds += list.length;
+        for (const c of list) {
+          const k = String(c[0] || '').toUpperCase() + ' ' + String(c[1] || '').split(':').slice(0, 2).join(':').replace(/[0-9a-f]{12,}/gi, '*');
+          RSTAT.by[k] = (RSTAT.by[k] || 0) + 1;
+        }
+      }
+    } catch (e) {}
+    return f0.apply(this, arguments);
+  };
+})();
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -257,6 +276,11 @@ const server = http.createServer((req, res) => {
 
   // Liens courts de partage (mêmes règles que vercel.json).
   let m;
+  if (p === '/__rstat') {
+    const min = (Date.now() - RSTAT.since) / 60000, top = Object.entries(RSTAT.by).sort((x, y) => y[1] - x[1]).slice(0, 40);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store');
+    return res.end(JSON.stringify({ minutes: Math.round(min), calls: RSTAT.calls, cmds: RSTAT.cmds, perDay: Math.round(RSTAT.cmds / Math.max(min, 1) * 1440), top }, null, 1));
+  }
   if ((m = /^\/s\/a\/([^/]+)$/.exec(p))) return callApi('guides', req, res, Object.assign(query, { a: 'share', k: 'a', id: m[1] }));
   if ((m = /^\/s\/p\/([^/]+)$/.exec(p))) return callApi('guides', req, res, Object.assign(query, { a: 'share', k: 'p', id: m[1] }));
   if ((m = /^\/s\/c\/([^/]+)$/.exec(p))) return callApi('guides', req, res, Object.assign(query, { a: 'share', k: 'c', id: m[1] }));
