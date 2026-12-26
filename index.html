@@ -3674,7 +3674,7 @@ var WVLOGO='<img src="img/wave-logo.png" alt="Wave" width="38" height="38" decod
 +'.wvb .wvg{flex:none;background:#fff;color:#0a7fc0;font-weight:900;font-size:.82rem;border-radius:99px;padding:7px 14px;box-shadow:0 4px 10px rgba(0,0,0,.15)}@media (prefers-reduced-motion:reduce){.wvb:before{animation:none;display:none}}';document.head.appendChild(e)})();
 // Comptes et cours en ligne fermés pour le moment (décision de l'administrateur, 26/12/2026) : aucune donnée supprimée.
 // Pour rouvrir : ACC_CLOSED=false. L'administrateur garde l'accès (lien « Connexion administrateur »).
-var ACC_CLOSED=true,ANN_AUDIO='';   // ANN_AUDIO : adresse de l'annonce audio (voix off), ex. 'audio/annonce-soutien.mp3'
+var ACC_CLOSED=true,ANN_AUDIO='videos/annonce-soutien.mp3';   // ANN_AUDIO : adresse de l'annonce audio (voix off), ex. 'audio/annonce-soutien.mp3'
 function accClosed(){return ACC_CLOSED&&!AUTH.admin}
 function closedCard(g,courses){var c=document.createElement('div');c.className='card';c.style.textAlign='center';
  var h=document.createElement('b');h.style.fontSize='1.15rem';h.textContent='🔒 '+(courses?X5('Les cours en ligne sont fermés pour le moment','Online courses are closed for now','الدروس عن بعد مغلقة حاليا'):X5('Les comptes sont fermés pour le moment','Accounts are closed for now','الحسابات مغلقة حاليا'));c.appendChild(h);
