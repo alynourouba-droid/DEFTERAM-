@@ -306,6 +306,8 @@ const server = http.createServer((req, res) => {
   }
   // « Mes cours » sur l'écran d'accueil : la même application, ouverte directement sur les cours (voir cours.webmanifest)
   if (p === '/cours' || p === '/cours/') return sendFile(req, res, path.join(ROOT, 'index.html'), '/cours');
+  // Pages simples pour Google (sans application), une par sujet
+  if ((m = /^\/(tariqa|cheikh-tidiane)\/?$/.exec(p))) return sendFile(req, res, path.join(ROOT, 'pub', m[1] + '.html'), '/' + m[1]);
   const f = publicPath(p);
   if (!f) return notFound(req, res);
   sendFile(req, res, f, p === '/' ? '/' : p);
