@@ -22,7 +22,7 @@ srv.listen(0, async () => {
     const face = L => L ? (L.face || L.img.replace('.jpg', '-face.jpg')) : '';
     BOOKS.concat(SUR).forEach(b => {
       const k = libOf(b), L = k ? LIBS[k] : null, img = b.cover && /^img\//.test(b.cover) ? b.cover : L ? L.img : '';
-      out.t[b.id] = { t: cut(b.title, 90), ar: cut(b.ar, 90), a: cut(b.au || '', 80), g: cut(L ? L.name : '', 80), i: img, f: face(L), l: cut((b.lines || [])[0], 140), c: b.cat };
+      out.t[b.id] = { t: cut(b.title, 90), ar: cut(b.ar, 90), a: cut(b.au || '', 80), g: cut(L ? L.name : '', 80), i: img, f: face(L), l: cut((b.lines || [])[0] || (b.items && b.items[0] ? (b.items[0].rs || b.items[0].ff || b.items[0].wo || b.items[0].fr || '') : ''), 140), c: b.cat };
     });
     Object.keys(NAME).forEach(k => { const n = NAME[k]; if (!n) return; const L = LIBS[k]; out.c[k] = { t: cut(n.fr, 90), ar: cut(n.ar, 90), g: L && L.name ? cut(L.name, 80) : '', i: L && L.img ? L.img : '', f: L && L.img ? face(L) : '' }; });
     out.g = {}; GBUILT.forEach(g => { out.g[g.id] = { n: cut(g.name, 80), i: (APH[g.id] && !/^data:/.test(APH[g.id]) ? APH[g.id] : '') || (g.photos && g.photos[0]) || '' }; });  // guides intégrés : aperçu des audios (/s/a/…)
