@@ -463,6 +463,7 @@ html[data-home=defile] #groups .tile{flex:0 0 42%;scroll-snap-align:start}
 .plt em{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 .6em Nunito,sans-serif;font-style:normal;color:#062a1f;background:radial-gradient(circle at 35% 30%,#fff3c4,#d9a92e)}
 .plt span{font:800 .5em Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .plc p{margin:0;font:600 .66em/1.75 Nunito,sans-serif;color:var(--ink,inherit)}
+.pls{margin-top:12px;padding-top:8px;border-top:1px solid var(--line);text-align:end;font:700 .42em Cinzel,serif;letter-spacing:.18em;color:var(--sun)}
 .plf{margin:20px 0 6px;padding:14px;border-radius:16px;text-align:center;font:italic 700 .56em/1.5 Nunito,sans-serif;color:var(--accent);background:var(--surface);border:1px dashed #d9a92e}
 .ws{position:relative;margin:30px 0 0;padding:26px 14px 14px;border:1.5px solid var(--sun);border-radius:18px;background:linear-gradient(180deg,var(--surface),var(--bg));box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 5px var(--line),0 4px 12px rgba(0,0,0,.07);transition:opacity .3s}
 .ws.done{opacity:.62}
@@ -3082,7 +3083,7 @@ function openBook(b){
   var hd=document.createElement('div');hd.className='plh';hd.innerHTML='<small>Laawol Tijjaaniyya</small><b></b><i>23</i>';hd.querySelector('b').textContent=b.head;bx.appendChild(hd);
   b.items.forEach(function(it,i){var c=document.createElement('div');c.className='plc';c.lang='ff';
    var t=document.createElement('div');t.className='plt';t.innerHTML='<em></em><span></span>';t.querySelector('em').textContent=i+1;t.querySelector('span').textContent='Sarɗi '+(i+1)+(it.o?' · '+it.o:'');c.appendChild(t);
-   var p=document.createElement('p');p.textContent=it.ff;c.appendChild(p);bx.appendChild(c)});
+   var p=document.createElement('p');p.textContent=it.ff;c.appendChild(p);var sg=document.createElement('div');sg.className='pls';sg.textContent='❁ Defteram.com ❁';c.appendChild(sg);bx.appendChild(c)});
   var ft=document.createElement('div');ft.className='plf';ft.textContent=b.by;bx.appendChild(ft);
   var ft2=document.createElement('div');ft2.className='dft';ft2.innerHTML='<span>❁</span><b>Defteram.com</b><span>❁</span>';bx.appendChild(ft2);
   $('fav').textContent=favs.indexOf(b.id)>-1?'♥':'♡';show('reader');nav('');stopAudio();return}
