@@ -4251,7 +4251,27 @@ function shCardAu(o){var W=1080,H=1350,cv=document.createElement('canvas');cv.wi
   var lx=W/2-310;if(r[1]){c.save();shRR(c,lx,H-170,100,100,24);c.clip();c.drawImage(r[1],lx,H-170,100,100);c.restore()}
   c.textAlign='left';c.fillStyle='#f4d58d';c.font='900 52px Nunito, sans-serif';c.fillText('DEFTERAM',lx+128,H-118);c.fillStyle='#fff';c.font='700 28px Nunito, sans-serif';c.fillText(X5('Écoute l’audio en entier','Listen to the full audio','استمع إلى التسجيل كاملاً')+' : defteram.com',lx+128,H-78);
   return new Promise(function(ok){cv.toBlob(function(b){ok(b)},'image/jpeg',.9)})})}
-function shCard(o){if(o.au)return shCardAu(o);var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
+function shCardPl(o){var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
+ return Promise.all([shImg('icons/icon-192.png'),document.fonts&&document.fonts.load?Promise.all(['700 46px Amiri','900 30px Cinzel','700 30px Nunito'].map(function(f){return document.fonts.load(f).catch(function(){})})):0]).then(function(r){var ic=r[0];
+  c.fillStyle='#f6eedb';c.fillRect(0,0,W,H);c.strokeStyle='rgba(201,153,58,.22)';c.lineWidth=1.2;for(var y=0;y<H+90;y+=90)for(var x=0;x<W+90;x+=90){c.beginPath();c.moveTo(x+45,y+4);c.lineTo(x+86,y+45);c.lineTo(x+45,y+86);c.lineTo(x+4,y+45);c.closePath();c.stroke()}
+  var M=26,hh=430;c.save();c.beginPath();c.moveTo(M+30,M);c.arcTo(W-M,M,W-M,M+hh,30);c.lineTo(W-M,M+hh);c.lineTo(M,M+hh);c.arcTo(M,M,W-M,M,30);c.closePath();var g=c.createLinearGradient(0,M,W*.5,M+hh);g.addColorStop(0,'#0e5a44');g.addColorStop(1,'#062a1f');c.fillStyle=g;c.fill();c.restore();
+  c.textAlign='center';c.direction='ltr';c.font='900 28px Cinzel, serif';var lw=c.measureText('D E F T E R A M').width;if(ic){c.save();shRR(c,W/2-lw/2-64,70,50,50,12);c.clip();c.drawImage(ic,W/2-lw/2-64,70,50,50);c.restore()}c.fillStyle='#f6d77a';c.fillText('D E F T E R A M',W/2+(ic?-7:0)+0,106);
+  c.font='700 80px Nunito, sans-serif';c.fillStyle='#f6d77a';c.fillText('Sarɗiyeeji',W/2,215);c.fillText('laawol ngol',W/2,298);
+  c.direction='rtl';c.fillStyle='#fff';c.font='700 46px Amiri, serif';c.fillText('شُرُوطُ الطَّرِيقَةِ التِّجَانِيَّةِ',W/2,372);c.direction='ltr';
+  c.font='700 30px Nunito, sans-serif';var bt='23 SARƊIYEEJI · PULAAR',bw=c.measureText(bt).width+80;c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=16;c.shadowOffsetY=6;shRR(c,W/2-bw/2,398,bw,62,31);var bg=c.createLinearGradient(0,398,0,460);bg.addColorStop(0,'#fff3c4');bg.addColorStop(1,'#d9a92e');c.fillStyle=bg;c.fill();c.restore();c.fillStyle='#062a1f';c.fillText(bt,W/2,440);
+  var cy=490,lim=H-M-130-14;c.textAlign='left';
+  (o.pli||[]).some(function(it){c.font='700 29px Nunito, sans-serif';var ws=shWrap(c,it.t,W-140-150);if(ws.length>2){var l2=ws[1];while(c.measureText(l2+'…').width>W-140-150&&l2.length)l2=l2.slice(0,-1);ws=[ws[0],l2.replace(/\s+$/,'')+'…']}
+   var ch=60+ws.length*40+16;if(cy+ch>lim)return true;
+   c.save();c.shadowColor='rgba(0,0,0,.07)';c.shadowBlur=12;c.shadowOffsetY=4;shRR(c,70,cy,W-140,ch,22);c.fillStyle='#fffaf0';c.fill();c.restore();shRR(c,70,cy,W-140,ch,22);c.lineWidth=1.5;c.strokeStyle='#e1d3ac';c.stroke();
+   var dx=128,dy=cy+ch/2;c.save();c.translate(dx,dy);c.rotate(Math.PI/4);shRR(c,-29,-29,58,58,14);c.fillStyle='#0e5a44';c.fill();c.restore();c.fillStyle='#f6d77a';c.textAlign='center';c.font='700 28px Nunito, sans-serif';c.fillText(String(it.n),dx,dy+10);
+   c.textAlign='left';c.fillStyle='#b8892e';c.font='700 21px Nunito, sans-serif';var lb=('Sarɗi '+it.n+(it.o?' · '+it.o:'')).toUpperCase().split('').join(String.fromCharCode(8202));c.fillText(lb,188,cy+44);
+   c.fillStyle='#12332c';c.font='700 29px Nunito, sans-serif';ws.forEach(function(w,j){c.fillText(w,188,cy+86+j*40)});cy+=ch+16;return false});
+  var by=H-M-130;c.save();c.beginPath();c.moveTo(M,by);c.lineTo(W-M,by);c.lineTo(W-M,by+100);c.arcTo(W-M,by+130,W-M-30,by+130,30);c.lineTo(M+30,by+130);c.arcTo(M,by+130,M,by+100,30);c.closePath();c.fillStyle='#0e5a44';c.fill();c.restore();
+  c.font='700 23px Nunito, sans-serif';var ft='Jangou ko heddii koo e Nder Defteram',fw=Math.max(c.measureText(ft).width,220),fx=W/2-(fw+92)/2;if(ic){c.save();shRR(c,fx,by+28,74,74,18);c.clip();c.drawImage(ic,fx,by+28,74,74);c.restore();c.lineWidth=2;c.strokeStyle='#d9a92e';shRR(c,fx,by+28,74,74,18);c.stroke()}
+  c.fillStyle='#f6d77a';c.font='900 40px Cinzel, serif';c.fillText('DEFTERAM',fx+92,by+66);c.fillStyle='#fff';c.font='700 23px Nunito, sans-serif';c.fillText(ft,fx+92,by+100);
+  c.lineWidth=4;c.strokeStyle='#c9993a';shRR(c,M,M,W-2*M,H-2*M,30);c.stroke();c.lineWidth=1.5;shRR(c,M+8,M+8,W-2*M-16,H-2*M-16,24);c.stroke();
+  return new Promise(function(ok){cv.toBlob(function(b){ok(b)},'image/jpeg',.9)})})}
+function shCard(o){if(o.au)return shCardAu(o);if(o.pli)return shCardPl(o);var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
  var AR=function(s){return /[؀-ۿ]/.test(s||'')};
  return Promise.all([shImg(o.poster?'':o.face),shImg('icons/icon-192.png'),document.fonts&&document.fonts.load?Promise.all(['700 50px Amiri','400 40px Amiri','700 40px Nunito','400 30px Nunito'].map(function(f){return document.fonts.load(f).catch(function(){})})):0,shImg(o.poster||'')]).then(function(r){
   var g=c.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,'#0f6b57');g.addColorStop(.7,'#06352c');g.addColorStop(1,'#04261f');c.fillStyle=g;c.fillRect(0,0,W,H);
