@@ -3083,7 +3083,7 @@ function openBook(b){
   var hd=document.createElement('div');hd.className='plh';hd.innerHTML='<small>Laawol Tijjaaniyya</small><b></b><i>23</i>';hd.querySelector('b').textContent=b.head;bx.appendChild(hd);
   b.items.forEach(function(it,i){var c=document.createElement('div');c.className='plc';c.lang='ff';
    var t=document.createElement('div');t.className='plt';t.innerHTML='<em></em><span></span>';t.querySelector('em').textContent=i+1;t.querySelector('span').textContent='Sarɗi '+(i+1)+(it.o?' · '+it.o:'');c.appendChild(t);
-   var p=document.createElement('p');p.textContent=it.ff;c.appendChild(p);var sg=document.createElement('div');sg.className='pls';sg.textContent='❁ Defteram.com ❁';c.appendChild(sg);bx.appendChild(c)});
+   var p=document.createElement('p');p.textContent=it.ff;c.appendChild(p);var sg=document.createElement('div');sg.className='pls';sg.textContent='❁ Defteram ❁';c.appendChild(sg);bx.appendChild(c)});
   var ft=document.createElement('div');ft.className='plf';ft.textContent=b.by;bx.appendChild(ft);
   var ft2=document.createElement('div');ft2.className='dft';ft2.innerHTML='<span>❁</span><b>Defteram.com</b><span>❁</span>';bx.appendChild(ft2);
   $('fav').textContent=favs.indexOf(b.id)>-1?'♥':'♡';show('reader');nav('');stopAudio();return}
