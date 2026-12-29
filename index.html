@@ -467,6 +467,21 @@ html[data-home=defile] #groups .tile{flex:0 0 42%;scroll-snap-align:start}
 .pls{margin-top:12px;padding-top:8px;border-top:1px solid var(--line);text-align:end;font:700 .42em Cinzel,serif;letter-spacing:.18em;color:var(--sun)}
 .plf{margin:20px 0 6px;padding:14px;border-radius:16px;text-align:center;font:italic 700 .56em/1.5 Nunito,sans-serif;color:var(--accent);background:var(--surface);border:1px dashed #d9a92e}
 .aud-ph{flex:none;width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid var(--sun);box-shadow:0 4px 12px rgba(0,0,0,.18)}.audphb{display:flex;gap:8px;margin:0 0 10px}.audphb .btn{flex:1}
+.aud.mX{position:relative;overflow:hidden;border:2px solid #e9c46a;border-radius:22px;min-height:140px;padding:10px 12px 10px 46%;flex-wrap:wrap;align-content:center;gap:6px 8px;box-shadow:0 8px 20px rgba(14,90,68,.22)}
+.aud.mX::before{content:"";position:absolute;left:0;top:0;bottom:0;width:58%;background:var(--ph) center 18%/cover no-repeat;z-index:0;filter:contrast(1.1) brightness(1.05);-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent 98%);mask-image:linear-gradient(90deg,#000 60%,transparent 98%)}
+.aud.mX::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none}
+.aud.mX>*{position:relative;z-index:1}.aud.mX .aud-ph{display:none}
+.aud.mX .am{flex:1 1 100%;order:-1}
+.aud.mX .am::before{content:"🎧 DEFTERAM";display:inline-block;font-size:.56rem;font-weight:800;letter-spacing:.14em;color:#fff;background:linear-gradient(135deg,#d4a63c,#b0841f);padding:2px 8px;border-radius:20px;margin-bottom:3px}
+.aud.mX .at{font-weight:900;font-size:.9rem;line-height:1.2;white-space:normal}
+.aud.mX input[type=range]{margin-top:4px}
+.aud.mX button{width:44px;height:44px;border:2px solid #e9c46a;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.aud.mX button.lp{width:34px;height:34px;box-shadow:none}.aud.mX .tm{font-weight:700;min-width:0;font-size:.72rem}
+.aud.mI1{background:linear-gradient(135deg,rgba(227,245,234,.80),rgba(190,232,210,.86)),var(--ph) 70% 20%/cover}
+.aud.mI1::after{background:linear-gradient(90deg,rgba(120,200,160,.18),rgba(120,200,160,.10) 45%,transparent 60%)}
+.aud.mI1 .at,.aud.mI1 .tm{color:#0b4a37}.aud.mI1 input[type=range]{accent-color:#0e9f6e}
+.aud.mI1 button{background:linear-gradient(135deg,#0e5a44,#06382a);color:#fff}.aud.mI1 button.lp{background:#fff;color:#0e5a44;border:2px solid #0e5a44}
+
 .ws{position:relative;margin:30px 0 0;padding:26px 14px 14px;border:1.5px solid var(--sun);border-radius:18px;background:linear-gradient(180deg,var(--surface),var(--bg));box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 5px var(--line),0 4px 12px rgba(0,0,0,.07);transition:opacity .3s}
 .ws.done{opacity:.62}
 .ws .wn{position:absolute;top:-19px;left:50%;margin-left:-19px;width:38px;height:38px;display:grid;place-items:center;font:700 .95rem Amiri,serif;color:var(--accent);isolation:isolate}
@@ -3330,7 +3345,7 @@ function audioBar(b){
  var tm=document.createElement('div');tm.className='tm';tm.textContent='0:00';
  var lp=document.createElement('button');lp.className='lp';lp.textContent='🔁';lp.setAttribute('aria-label',T('Répéter','Repeat','تكرار'));
  d.appendChild(pb);d.appendChild(m);d.appendChild(tm);d.appendChild(lp);
- var phk='tx_'+b.id;if(typeof APH!=='undefined'&&APH&&APH[phk]){var ph=gel('img','aud-ph');ph.src=APH[phk];ph.alt='';d.insertBefore(ph,pb);d.classList.add('aud-wph')}
+ var phk='tx_'+b.id;if(typeof APH!=='undefined'&&APH&&APH[phk]){var ph=gel('img','aud-ph');ph.src=APH[phk];ph.alt='';d.insertBefore(ph,pb);d.classList.add('aud-wph','mX','mI1');d.style.setProperty('--ph','url("'+APH[phk]+'")')}
  var an=b._an||$('rText');an.parentNode.insertBefore(wrap,an);
  if(AUTH.admin)audAdmin(b,wrap,!!ov);
  if(!src){d.innerHTML='';d.className='aud aud-none';d.textContent='🎧 '+(AUTH.admin&&!b.aud?T('Pas encore d’audio pour ce texte','No audio for this text yet','لا يوجد صوت لهذا النص بعد'):T('Audio bientôt disponible','Audio coming soon','الصوت قريبًا'));return}
