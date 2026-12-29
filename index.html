@@ -3087,7 +3087,7 @@ function openBook(b){
    var p=document.createElement('p');p.textContent=PLM==='r'&&it.rs?it.rs:it.ff;c.appendChild(p);var sg=document.createElement('div');sg.className='pls';sg.textContent='❁ Defteram ❁';c.appendChild(sg);bx.appendChild(c)});
   var ft=document.createElement('div');ft.className='plf';ft.textContent=b.by;bx.appendChild(ft);
   var ft2=document.createElement('div');ft2.className='dft';ft2.innerHTML='<span>❁</span><b>Defteram.com</b><span>❁</span>';bx.appendChild(ft2);
-  $('fav').textContent=favs.indexOf(b.id)>-1?'♥':'♡';show('reader');nav('');stopAudio();return}
+  $('fav').textContent=favs.indexOf(b.id)>-1?'♥':'♡';show('reader');nav('');audioBar(b);return}
  if(b.items){cur=b;n=0;$('rTitle').textContent=nm(b);$('rSub').textContent=lang==='ar'?'':(b.ar||'');var bx=$('rText');bx.className='text';bx.innerHTML='';bx.style.fontSize=size+'rem';
   $('tk').classList.add('hide');$('cp').classList.add('hide');$('cnt').classList.add('hide');
   if(b.intro){var it0=document.createElement('p');it0.className='hctx';it0.style.cssText='font-size:.55em;text-align:start;direction:ltr;margin:0 0 12px';it0.textContent=b.intro;bx.appendChild(it0)}
