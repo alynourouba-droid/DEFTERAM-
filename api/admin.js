@@ -9,6 +9,7 @@
 //   GET /api/admin?a=va → { va: { id, t, at, until, dur, n } | null }  annonce vocale de l'accueil (public)
 //   POST /api/admin?a=va_play { id }  → +1 écoute (public)
 //   (admin) POST /api/admin?a=va_save { id, t, days, dur }  ·  POST /api/admin?a=va_del
+//   GET /api/admin?a=gj (calendrier des grands jours) · (admin) POST /api/admin?a=gj_save { ov:{ clé: AAAA-MM-JJ }, hide:{ clé: 1 }, x:[{ id, em, t, ar, d, lieu, cat }] }
 //   GET /api/admin?a=prs (pratiques recommandées) · (admin) POST /api/admin?a=prs_save { id, s, e, by, ti, it, img, items }
 //   POST /api/admin?a=ps_send { t, au, name, tx, pdf:{ size } } → { id, k, n }  « Ajoute un poème » (public)
 //   POST /api/admin?a=ps_chunk { id, k, i, data } · ?a=ps_done { id, k }   (PDF en morceaux de 512 Ko, 3 Mo max)
@@ -123,6 +124,13 @@ module.exports = async (req, res) => {
       let prs = null; try { prs = v ? JSON.parse(v) : null; } catch (e) {}
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
       return send(200, { prs });
+    }
+    // ---- calendrier des grands jours (public, lecture) : dates choisies par l'administrateur ----
+    if (a === 'gj' && req.method === 'GET') {
+      const [v] = await redis(c, [['GET', P + 'gj']]);
+      let gj = null; try { gj = v ? JSON.parse(v) : null; } catch (e) {}
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=120');
+      return send(200, { gj });
     }
     if (a === 'va_play' && req.method === 'POST') {
       if (await limited('vaplay', 30)) return send(429, { error: 'rate_limit' });
@@ -261,6 +269,22 @@ module.exports = async (req, res) => {
       const prs = { id, s: st, e: en, by: clean(b.by, 80), ti: tri(b.ti, 80), it: tri(b.it, 600), img: b.img ? 1 : 0, items, at: Date.now() };
       await redis(c, [['SET', P + 'prs', JSON.stringify(prs)]]);
       return send(200, { ok: true, prs });
+    }
+    if (a === 'gj_save' && req.method === 'POST') {
+      const b = await readBody(req, 30000) || {};
+      const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
+      const day = v => /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(String(v || '')) ? String(v) : '';
+      const KEYS = ['ramadan', 'qadr', 'korite', 'tabaski', 'hijra', 'achoura', 'gamou', 'miraj'];
+      const ov = {}, hide = {};
+      KEYS.forEach(k => { const d = day(b.ov && b.ov[k]); if (d) ov[k] = d; if (b.hide && b.hide[k]) hide[k] = 1; });
+      const x = (Array.isArray(b.x) ? b.x : []).slice(0, 40).map(e => ({
+        id: /^[a-z0-9]{2,20}$/.test(String(e && e.id || '')) ? String(e.id) : 'e' + Date.now().toString(36),
+        em: clean(e && e.em, 8) || '📅', t: clean(e && e.t, 80), ar: clean(e && e.ar, 60), d: day(e && e.d),
+        lieu: clean(e && e.lieu, 120), cat: ['islam', 'ziara', 'tarikha', 'autre'].includes(e && e.cat) ? e.cat : 'ziara'
+      })).filter(e => e.t && e.d);
+      const gj = { ov, hide, x, at: Date.now() };
+      await redis(c, [['SET', P + 'gj', JSON.stringify(gj)]]);
+      return send(200, { ok: true, gj });
     }
     if (a === 'ps_list' && req.method === 'GET') {
       const [h, pp] = await redis(c, [['HVALS', P + 'ps'], ['HVALS', P + 'pp']]);
