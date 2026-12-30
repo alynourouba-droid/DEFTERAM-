@@ -91,6 +91,74 @@ async function ptTick(c, now) {
   return { sent, removed: gone.length };
 }
 
+
+// ---- Rappels automatiques du calendrier des grands jours ----
+// Une seule vérification par jour (vers 9 h, heure du Sénégal) : 1 commande Upstash par jour, et l'envoi seulement
+// quand une fête ou une Ziara arrive dans 3 jours ou demain. Un verrou (SET NX) évite d'envoyer 2 fois.
+const GJ_DEF = [['ramadan', '🌙', 9, 1, 'Début du Ramadan'], ['qadr', '✨', 9, 27, 'Laylat al-Qadr (27ᵉ nuit)'], ['korite', '🕌', 10, 1, 'Korité'], ['tabaski', '🐑', 12, 10, 'Tabaski'], ['hijra', '📜', 1, 1, 'Nouvel an musulman'], ['achoura', '💧', 1, 10, 'Tamkharit (Achoura)'], ['gamou', '🌟', 3, 12, 'Gamou (Mawlid)'], ['miraj', '🌌', 7, 27, 'Laylat al-Miraj']];
+const GJT = { day: '' };
+const ymd = d => d.toISOString().slice(0, 10);
+function gjEvents(gj, today) {   // today = minuit UTC du jour (heure du Sénégal = UTC)
+  gj = gj || {}; const ov = gj.ov || {}, hide = gj.hide || {}, out = [], hm = {};
+  let f = null; try { f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric', timeZone: 'UTC' }); } catch (e) {}
+  if (f) for (let i = 0; i < 8; i++) {   // seulement les 8 prochains jours suffisent pour « dans 3 jours » et « demain »
+    const d = new Date(today.getTime() + i * 86400000 + 43200000), o = {};
+    f.formatToParts(d).forEach(p => { o[p.type] = p.value; });
+    const k = (+o.month) + '/' + (+o.day); if (!hm[k]) hm[k] = ymd(d);
+  }
+  for (const e of GJ_DEF) {
+    if (hide[e[0]]) continue;
+    const real = /^\d{4}-\d\d-\d\d$/.test(ov[e[0]] || '') && ov[e[0]] >= ymd(today) ? ov[e[0]] : '';
+    const d = real || hm[e[2] + '/' + e[3]]; if (d) out.push({ k: e[0], em: e[1], t: e[4], d, ap: !real });
+  }
+  for (const x of (gj.x || [])) if (x && x.t && /^\d{4}-\d\d-\d\d$/.test(x.d || '')) out.push({ k: x.id, em: x.em || '📅', t: x.t, d: x.d, ap: false, lieu: x.lieu || '' });
+  return out;
+}
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+function gjMsg(e, n) {
+  const d = new Date(e.d + 'T12:00:00Z'), ds = JOURS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()];
+  const title = n === 1 ? e.em + ' ' + e.t + ' : c’est demain' : e.em + ' ' + e.t + ' dans 3 jours';
+  const body = (e.ap ? 'Vers le ' + ds + ', selon l’apparition de la lune.' : 'Le ' + ds + (e.lieu ? ' · ' + e.lieu : '') + '.') + ' Ouvrez le calendrier des grands jours dans DEFTERAM.';
+  return { title: title.slice(0, 80), body: body.slice(0, 240) };
+}
+async function gjTick(c, now) {
+  now = now || new Date();
+  const day = ymd(now);
+  if (now.getUTCHours() < 9 || GJT.day === day) return { sent: 0 };
+  GJT.day = day;
+  const [v] = await redis(c, [['GET', P + 'gj']]);
+  let gj = null; try { gj = v ? JSON.parse(v) : null; } catch (e) {}
+  if (gj && gj.auto === 0) return { sent: 0 };
+  const today = new Date(day + 'T00:00:00Z');
+  const due = [];
+  for (const e of gjEvents(gj, today)) {
+    const n = Math.round((new Date(e.d + 'T00:00:00Z') - today) / 86400000);
+    if (n === 3 || n === 1) due.push({ e, n });
+  }
+  if (!due.length) return { sent: 0 };
+  const marks = await redis(c, due.map(x => ['SET', P + 'push:gj:sent:' + x.e.k + ':' + x.e.d + ':' + x.n, '1', 'NX', 'EX', 10 * 86400]));
+  const go = due.filter((x, i) => marks[i] === 'OK');
+  if (!go.length) return { sent: 0 };
+  const k = await keys(c);
+  webpush.setVapidDetails('https://defteram.com', k.publicKey, k.privateKey);
+  const [vals] = await redis(c, [['HVALS', HK]]);
+  const subs = (vals || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
+  let sent = 0; const gone = new Set(); const log = [];
+  for (const x of go) {
+    const m = gjMsg(x.e, x.n);
+    const payload = JSON.stringify({ title: m.title, body: m.body, url: '#/p/grands-jours', snd: 1, icon: 'icons/notif-256.png', tag: 'gj-' + x.e.k, t: Date.now() });
+    for (let i = 0; i < subs.length; i += 50) {
+      await Promise.all(subs.slice(i, i + 50).map(s => webpush.sendNotification(s, payload, { TTL: 86400 })
+        .then(() => { sent++; }, er => { if (er && (er.statusCode === 404 || er.statusCode === 410)) gone.add(sha(s.endpoint)); })));
+    }
+    log.push(['LPUSH', P + 'push:log', JSON.stringify({ title: m.title, body: m.body, url: '#/p/grands-jours', sent: subs.length, auto: 1, t: Date.now() })]);
+  }
+  const cmds = log.concat([['LTRIM', P + 'push:log', 0, 19]]);
+  if (gone.size) cmds.push(['HDEL', HK, ...gone]);
+  await redis(c, cmds);
+  return { sent };
+}
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const send = (code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(obj)); };
@@ -235,4 +303,6 @@ module.exports = async (req, res) => {
 };
 module.exports.config = { maxDuration: 60 };
 module.exports.keys = keys;
-module.exports.ptTick = ptTick;   // appelé par server.js toutes les 30 secondes   // aussi utilisé par api/ecole.js (notifications des messages des cours)
+module.exports.ptTick = ptTick;
+module.exports.gjTick = gjTick;   // rappels du calendrier (server.js, une fois par heure)
+module.exports.gjEvents = gjEvents;   // appelé par server.js toutes les 30 secondes   // aussi utilisé par api/ecole.js (notifications des messages des cours)

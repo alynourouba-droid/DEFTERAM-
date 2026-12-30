@@ -282,7 +282,7 @@ module.exports = async (req, res) => {
         em: clean(e && e.em, 8) || '📅', t: clean(e && e.t, 80), ar: clean(e && e.ar, 60), d: day(e && e.d),
         lieu: clean(e && e.lieu, 120), cat: ['islam', 'ziara', 'tarikha', 'autre'].includes(e && e.cat) ? e.cat : 'ziara'
       })).filter(e => e.t && e.d);
-      const gj = { ov, hide, x, at: Date.now() };
+      const gj = { ov, hide, x, auto: b.auto === 0 ? 0 : 1, at: Date.now() };
       await redis(c, [['SET', P + 'gj', JSON.stringify(gj)]]);
       return send(200, { ok: true, gj });
     }
