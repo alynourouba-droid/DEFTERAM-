@@ -319,3 +319,8 @@ if (process.env.PT_TICK) setTimeout(function tick() {
   try { const { cfg } = require('./api/_lib'), c = cfg(); if (c) require('./api/push.js').ptTick(c).catch(e => console.error('[pttick]', e && e.message)); } catch (e) { console.error('[pttick]', e && e.message); }
   setTimeout(tick, 30000).unref();
 }, 15000).unref();
+// Rappels automatiques du calendrier des grands jours : vérifie une fois par heure, n'agit qu'une fois par jour (vers 9 h UTC).
+setTimeout(function gjt() {
+  try { const { cfg } = require('./api/_lib'), c = cfg(); if (c) require('./api/push.js').gjTick(c).catch(e => console.error('[gjtick]', e && e.message)); } catch (e) { console.error('[gjtick]', e && e.message); }
+  setTimeout(gjt, 3600000).unref();
+}, 60000).unref();
