@@ -285,6 +285,7 @@ const server = http.createServer((req, res) => {
   if ((m = /^\/s\/a\/([^/]+)$/.exec(p))) return callApi('guides', req, res, Object.assign(query, { a: 'share', k: 'a', id: m[1] }));
   if ((m = /^\/s\/p\/([^/]+)$/.exec(p))) return callApi('guides', req, res, Object.assign(query, { a: 'share', k: 'p', id: m[1] }));
   if ((m = /^\/s\/c\/([^/]+)$/.exec(p))) return callApi('guides', req, res, Object.assign(query, { a: 'share', k: 'c', id: m[1] }));
+  if ((m = /^\/s\/k\/([^/]+)$/.exec(p))) return callApi('guides', req, res, Object.assign(query, { a: 'share', k: 'k', id: m[1] }));
   if ((m = /^\/s\/g\/([^/]+)$/.exec(p))) return callApi('guides', req, res, Object.assign(query, { a: 'share', k: 'g', id: m[1] }));
   if ((m = /^\/s\/([^/]+)$/.exec(p))) return callApi('guides', req, res, Object.assign(query, { a: 'share', k: 't', id: m[1] }));
 
