@@ -3,7 +3,7 @@
 // qu'une empreinte. Seul le prénom choisi par le lecteur est visible des autres membres.
 //   GET  /api/khatm?list=1            → khatms mis en avant par l'administrateur
 //   GET  /api/khatm?id=XXXX           → un khatm et l'état de ses juz (en-tête X-K : identifiant pour « mine »)
-//   POST /api/khatm {a:'new', t, n, h, nm, u, w}     → crée un khatm (lien à partager)
+//   POST /api/khatm {a:'new', t, n, h, nm, u, w} + Authorization admin → crée un khatm (visible de tous)
 //   POST /api/khatm {a:'res', id, j, nm, u}          → réserve le juz j (1..30)
 //   POST /api/khatm {a:'rel', id, j, r, u}           → libère sa réservation
 //   POST /api/khatm {a:'done', id, j, r, u}          → marque son juz comme lu
@@ -90,6 +90,9 @@ module.exports = async (req, res) => {
     const nm = clean(b.nm, 30);
 
     if (a === 'new') {
+      // Seul l'administrateur de DEFTERAM peut créer un khatm.
+      const hm2 = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
+      if (!(hm2 && await adminFromToken(c, hm2[1]))) return send(403, { error: 'not_admin' });
       const t = clean(b.t, 70), w = clean(b.w, 160), n = Math.max(1, Math.min(10, parseInt(b.n, 10) || 1)), h = Math.max(1, Math.min(168, parseInt(b.h, 10) || 4)), ph = Math.max(1, Math.min(3, parseInt(b.p, 10) || 1));
       if (t.length < 3 || nm.length < 2) return send(400, { error: 'missing' });
       const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || 'x').split(',')[0].trim();
@@ -97,7 +100,7 @@ module.exports = async (req, res) => {
       const [cnt] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 86400]]);
       if (cnt > 6) return send(429, { error: 'too_many' });
       const id = rid();
-      await redis(c, [['SET', K + id, JSON.stringify({ t, w, p: ph, n, h, by: nm, u: me, at: Date.now() }), 'EX', KEEP, 'NX']]);
+      await redis(c, [['SET', K + id, JSON.stringify({ t, w, p: ph, n, h, by: nm, u: me, at: Date.now(), feat: true }), 'EX', KEEP, 'NX'], ['SADD', K + 'feat', id]]);
       return send(200, { ok: true, id });
     }
 
