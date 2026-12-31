@@ -35,7 +35,7 @@ async function load(c, id, me) {
     }
     s.push(row);
   }
-  return { id, t: k.t, w: k.w || '', n: k.n, h: k.h, by: k.by, at: k.at, feat: !!k.feat, owner: me && k.u === me ? 1 : undefined, done, s };
+  return { id, t: k.t, w: k.w || '', p: k.p || 1, n: k.n, h: k.h, by: k.by, at: k.at, feat: !!k.feat, owner: me && k.u === me ? 1 : undefined, done, s };
 }
 
 module.exports = async (req, res) => {
@@ -52,7 +52,7 @@ module.exports = async (req, res) => {
         if (!ids || !ids.length) return send(200, { list: [] });
         const [ms] = await redis(c, [['MGET', ...ids.map(x => K + x)]]);
         const list = [];
-        ms.forEach((m, i) => { if (m) { const k = JSON.parse(m); list.push({ id: ids[i], t: k.t, n: k.n, by: k.by, at: k.at }); } });
+        ms.forEach((m, i) => { if (m) { const k = JSON.parse(m); list.push({ id: ids[i], t: k.t, p: k.p || 1, n: k.n, by: k.by, at: k.at }); } });
         list.sort((a, b) => b.at - a.at);
         return send(200, { list });
       }
@@ -90,14 +90,14 @@ module.exports = async (req, res) => {
     const nm = clean(b.nm, 30);
 
     if (a === 'new') {
-      const t = clean(b.t, 70), w = clean(b.w, 160), n = Math.max(1, Math.min(10, parseInt(b.n, 10) || 1)), h = Math.max(1, Math.min(168, parseInt(b.h, 10) || 24));
+      const t = clean(b.t, 70), w = clean(b.w, 160), n = Math.max(1, Math.min(10, parseInt(b.n, 10) || 1)), h = Math.max(1, Math.min(168, parseInt(b.h, 10) || 24)), ph = Math.max(1, Math.min(3, parseInt(b.p, 10) || 1));
       if (t.length < 3 || nm.length < 2) return send(400, { error: 'missing' });
       const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || 'x').split(',')[0].trim();
       const rk = K + 'rl:' + sha(ip).slice(0, 16);
       const [cnt] = await redis(c, [['INCR', rk], ['EXPIRE', rk, 86400]]);
       if (cnt > 6) return send(429, { error: 'too_many' });
       const id = rid();
-      await redis(c, [['SET', K + id, JSON.stringify({ t, w, n, h, by: nm, u: me, at: Date.now() }), 'EX', KEEP, 'NX']]);
+      await redis(c, [['SET', K + id, JSON.stringify({ t, w, p: ph, n, h, by: nm, u: me, at: Date.now() }), 'EX', KEEP, 'NX']]);
       return send(200, { ok: true, id });
     }
 
