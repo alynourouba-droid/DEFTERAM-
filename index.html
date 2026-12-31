@@ -529,7 +529,7 @@ html[dir=rtl] #prog{transform-origin:100% 50%}
 .btn.wide{display:block;width:100%;padding:13px;font-weight:700}
 .btn.danger{border-color:#b3261e;color:#b3261e}
 #reader,#pg,#form,#zikr{max-width:780px;margin-inline:auto}#mushaf{max-width:640px;margin-inline:auto}
-#mImg{aspect-ratio:440/633;background:#fbf6e6}
+#mImg{aspect-ratio:960/1580;background:#fffbf0}
 @media (min-width:760px){
  .wrap{max-width:900px;padding:0 24px 130px}
  .hero{border-radius:50% 50% 28px 28px/150px 150px 28px 28px}.hero::before{width:min(130%,820px);margin-left:max(-65%,-410px)}
@@ -1764,7 +1764,7 @@ body.aum .wrap{padding-bottom:200px}
 <div id="pg" class="hide"></div>
 <div id="mushaf" class="hide">
 <div class="bar"><button class="btn" id="back4"></button><span class="sp"></span><b id="mInfo"></b><span class="sp"></span><button class="btn" id="mz" aria-label="Zoom">🔍</button></div>
-<div id="mWrap" style="overflow:auto;border:1.5px solid var(--sun);border-radius:12px;background:#fbf6e6"><img id="mImg" alt="" width="440" height="633" decoding="async" style="width:100%;height:auto;display:block"></div>
+<div id="mWrap" style="overflow:auto;border:1.5px solid var(--sun);border-radius:12px;background:#fffbf0"><img id="mImg" alt="" width="960" height="1580" decoding="async" style="width:100%;height:auto;display:block"></div>
 <div class="bar" style="direction:ltr"><button class="btn fill" id="mNext" aria-label="Page suivante">←</button><input id="mGo" type="number" min="1" max="604" style="margin:0;text-align:center"><button class="btn fill" id="mPrev" aria-label="Page précédente">→</button></div>
 </div>
 <div id="form" class="hide">
@@ -7315,7 +7315,7 @@ document.addEventListener('DOMContentLoaded',function(){var h=location.hash,sp=l
 <script>
 // Mushaf : une image par page (m/p/001.webp … 604.webp), ~45 Ko chacune.
 var PGC={};
-function pageUrl(n){return 'm/p/'+('00'+(n+1)).slice(-3)+'.webp'}
+function pageUrl(n){return 'm/h/'+('00'+(n+1)).slice(-3)+'.webp'}
 function pageSrc(n,cb){var u=pageUrl(n);
  if(PGC[u])return cb(u);
  var im=new Image();im.decoding='async';
