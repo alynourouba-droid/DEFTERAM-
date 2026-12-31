@@ -18,6 +18,7 @@ const ID = /^[A-Za-z0-9]{8}$/, UID = /^[A-Za-z0-9_-]{16,64}$/;
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const uh = u => sha('khatm:' + u).slice(0, 20);
 const rid = () => { const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const b = require('crypto').randomBytes(8); for (const x of b) s += a[x % a.length]; return s; };
+const HOURS = 4;   // chaque lecteur a 4 h pour lire son juz, ensuite le juz redevient libre
 const slot = (id, j, r) => K + id + ':s:' + j + ':' + r;
 const telOk = t => /^\+?[0-9 ]{7,20}$/.test(t);
 async function isAdm(c, req) { const hm = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || ''); return hm ? !!(await adminFromToken(c, hm[1])) : false; }
@@ -41,7 +42,7 @@ async function load(c, id, me, adm) {
     }
     s.push(row);
   }
-  return { id, t: k.t, w: k.w || '', p: k.p || 1, n: k.n, h: k.h, by: k.by, at: k.at, feat: !!k.feat, owner: me && k.u === me ? 1 : undefined, dua: k.dua ? { nm: k.dua.nm, mine: me && k.dua.u === me ? 1 : undefined, who: adm ? k.dua.u : undefined } : null, done, s };
+  return { id, t: k.t, w: k.w || '', p: k.p || 1, n: k.n, h: HOURS, by: k.by, at: k.at, feat: !!k.feat, owner: me && k.u === me ? 1 : undefined, dua: k.dua ? { nm: k.dua.nm, mine: me && k.dua.u === me ? 1 : undefined, who: adm ? k.dua.u : undefined } : null, done, s };
 }
 
 module.exports = async (req, res) => {
@@ -112,7 +113,7 @@ module.exports = async (req, res) => {
       // Seul l'administrateur de DEFTERAM peut créer un khatm.
       const hm2 = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.authorization || '');
       if (!(hm2 && await adminFromToken(c, hm2[1]))) return send(403, { error: 'not_admin' });
-      const t = clean(b.t, 70), w = clean(b.w, 160), n = Math.max(1, Math.min(10, parseInt(b.n, 10) || 1)), h = Math.max(1, Math.min(168, parseInt(b.h, 10) || 4)), ph = Math.max(1, Math.min(3, parseInt(b.p, 10) || 1));
+      const t = clean(b.t, 70), w = clean(b.w, 160), n = Math.max(1, Math.min(10, parseInt(b.n, 10) || 1)), h = HOURS, ph = Math.max(1, Math.min(3, parseInt(b.p, 10) || 1));
       if (t.length < 3 || nm.length < 2) return send(400, { error: 'missing' });
       const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || 'x').split(',')[0].trim();
       const rk = K + 'rl:' + sha(ip).slice(0, 16);
@@ -148,7 +149,7 @@ module.exports = async (req, res) => {
       const cur = await load(c, b.id, me);
       // Un seul juz réservé à la fois par lecteur.
       if (cur.s.some(row => row.some(x => x && x.st === 1 && x.mine))) return send(409, { error: 'has_one' });
-      const until = Date.now() + k.h * 3600 * 1000;
+      const until = Date.now() + HOURS * 3600 * 1000;
       for (let r = 0; r < k.n; r++) {
         if (cur.s[j - 1][r]) continue;
         const v = JSON.stringify({ st: 1, nm, tel, u: me, until });
@@ -156,7 +157,7 @@ module.exports = async (req, res) => {
         // Une réservation expirée peut encore exister : on la remplace seulement si elle a bien expiré.
         const [old] = await redis(c, [['GET', key]]);
         if (old) { const o = JSON.parse(old); if (o.st === 2 || o.until >= Date.now()) continue; await redis(c, [['DEL', key]]); }
-        const [ok] = await redis(c, [['SET', key, v, 'NX', 'PX', k.h * 3600 * 1000]]);
+        const [ok] = await redis(c, [['SET', key, v, 'NX', 'PX', HOURS * 3600 * 1000]]);
         if (ok === 'OK') { await redis(c, [['EXPIRE', K + b.id, KEEP]]); await notify(c, { title: '📖 Juz ' + j + ' pris · ' + k.t, body: nm + ' · ' + tel }); return send(200, { ok: true, r, until }); }
       }
       return send(409, { error: 'full' });
