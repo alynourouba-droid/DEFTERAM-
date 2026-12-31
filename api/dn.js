@@ -559,3 +559,4 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.config = { maxDuration: 30 };
+module.exports.notifyAdmin = notifyAdmin;   // aussi utilisé par api/khatm.js
