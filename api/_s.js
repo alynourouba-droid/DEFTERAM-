@@ -5,6 +5,7 @@
 //   /s/g/<idGuide>   → aperçu de la page d'un guide, puis ouvre #/g/<id>
 //   /s/a/<idAudio>   → aperçu d'un audio (photo du guide), puis ouvre #/p/audios/i/<id> ; ?img=1 → la photo
 //   /s/p/pratiques   → aperçu des pratiques spirituelles recommandées, puis ouvre #/p/pratiques
+//   /s/k/<idKhatm>   → aperçu d'un khatm collectif (photo du Coran), puis ouvre #/p/khatm/<id>
 // Les robots des réseaux lisent les balises og:* ; une personne est renvoyée tout de suite vers l'application.
 const SHARE = require('./_share.json');
 const BASE = 'https://defteram.com';
@@ -45,6 +46,10 @@ module.exports = async (req, res) => {
         o = { title: '🎧 ' + (x.t || 'Audio'), ar: '', sub: [x.gn || (gd && gd.name) || '', PART[x.part] || ''].filter(Boolean).join(' · '), img, au: 1 }; hash = '#/p/audios/i/' + id;
       }
     }
+    else if (k === 'k' && /^[A-Za-z0-9]{8}$/.test(id)) {
+      let x = null; try { const { P, cfg, redis } = require('./_lib'); const c = cfg(); if (c) { const [v] = await redis(c, [['GET', P + 'khatm:' + id]]); x = v ? JSON.parse(v) : null; } } catch (e) { x = null; }
+      if (x) { o = { title: '🤝 ' + (x.t || 'Khatm collectif'), ar: 'خَتْمُ القُرْآنِ الكَرِيم', sub: x.w ? '🤲 ' + x.w : 'Khatm collectif', img: 'img/kt/notif.jpg', kt: 1 }; hash = '#/p/khatm/' + id; }
+    }
     else if (k === 'g') { const g = await guide(id); if (g) { o = { title: g.name, ar: '', sub: g.role || '', img: (g.photos && g.photos[0]) || '' }; hash = '#/g/' + id; } }
     else if (k === 't' && SHARE.t[id]) { const t = SHARE.t[id]; o = { title: t.t, ar: t.ar !== t.a ? t.ar : '', sub: t.g || t.a, img: t.i, line: t.l }; hash = '#/t/' + id; }
   }
@@ -52,7 +57,7 @@ module.exports = async (req, res) => {
   if (!o) { res.statusCode = 302; res.setHeader('Location', '/'); return res.end(); }
   const img = !o.img ? BASE + '/og.jpg' : /^https?:/.test(o.img) ? o.img : BASE + '/' + o.img.replace(/^\.?\//, '');
   const title = o.title + ' · DEFTERAM';
-  const desc = o.au ? o.sub + ' · Écoute l’audio en entier sur DEFTERAM.' : o.pr ? o.sub + ' : ' + o.line + '. Compteur, audio et rappel sur DEFTERAM.' : [o.ar, o.sub].filter(Boolean).join(' — ') + (o.line ? ' · « ' + o.line + ' »' : '') + ' · Texte et audio sur DEFTERAM, bibliothèque islamique.';
+  const desc = o.kt ? o.sub + ' · Lisons le Coran ensemble : prends un juz et lis-le sur DEFTERAM 🙋' : o.au ? o.sub + ' · Écoute l’audio en entier sur DEFTERAM.' : o.pr ? o.sub + ' : ' + o.line + '. Compteur, audio et rappel sur DEFTERAM.' : [o.ar, o.sub].filter(Boolean).join(' — ') + (o.line ? ' · « ' + o.line + ' »' : '') + ' · Texte et audio sur DEFTERAM, bibliothèque islamique.';
   const url = BASE + '/s/' + (k === 't' ? '' : k + '/') + id;
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
