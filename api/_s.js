@@ -48,7 +48,7 @@ module.exports = async (req, res) => {
     }
     else if (k === 'k' && /^[A-Za-z0-9]{8}$/.test(id)) {
       let x = null; try { const { P, cfg, redis } = require('./_lib'); const c = cfg(); if (c) { const [v] = await redis(c, [['GET', P + 'khatm:' + id]]); x = v ? JSON.parse(v) : null; } } catch (e) { x = null; }
-      if (x) { o = { title: '🤝 ' + (x.t || 'Khatm collectif'), ar: 'خَتْمُ القُرْآنِ الكَرِيم', sub: x.w ? '🤲 ' + x.w : 'Khatm collectif', img: 'img/kt/notif.jpg', kt: 1 }; hash = '#/p/khatm/' + id; }
+      if (x) { o = { title: '🤝 ' + (x.t || 'Khatm collectif'), ar: 'خَتْمُ القُرْآنِ الكَرِيم', sub: x.w ? '🤲 ' + x.w : 'Khatm collectif', img: 'img/kt/share.jpg', kt: 1 }; hash = '#/p/khatm/' + id; }
     }
     else if (k === 'g') { const g = await guide(id); if (g) { o = { title: g.name, ar: '', sub: g.role || '', img: (g.photos && g.photos[0]) || '' }; hash = '#/g/' + id; } }
     else if (k === 't' && SHARE.t[id]) { const t = SHARE.t[id]; o = { title: t.t, ar: t.ar !== t.a ? t.ar : '', sub: t.g || t.a, img: t.i, line: t.l }; hash = '#/t/' + id; }
