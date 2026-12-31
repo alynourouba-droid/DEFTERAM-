@@ -55,7 +55,7 @@ self.addEventListener('push',e=>{
  const t=d.title||'DEFTERAM',snd=[1,2,3,4].includes(d.snd)?d.snd:1;
  const VIB={1:[300,120,300],2:[200,100,200,100,400],3:[150,80,150,80,150,80,500],4:[100,60,100,60,100,60,100,60,600]};
  const o={body:d.body||'',icon:d.icon||'icons/notif-256.png',badge:'icons/badge-96.png',data:{url:d.url||'#/'},tag:'defteram-'+(d.t||Date.now()),renotify:true,silent:false,vibrate:VIB[snd],timestamp:d.t||Date.now(),lang:'fr',dir:'auto',
-  actions:[{action:'open',title:(d.url||'').indexOf('#/t/')===0?'📖 Lire':'Ouvrir'}]};
+  actions:[{action:'open',title:(d.url||'').indexOf('#/t/')===0?'📖 Lire':(d.url||'').indexOf('#/p/khatm/')===0?'🙋 Prendre un juz':'Ouvrir'}]};
  if(d.image)o.image=d.image;
  e.waitUntil(Promise.all([self.registration.showNotification(t,o),
   self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>L.forEach(c=>c.postMessage({type:'push',snd,title:t})))]));
