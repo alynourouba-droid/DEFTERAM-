@@ -90,7 +90,7 @@ module.exports = async (req, res) => {
     const nm = clean(b.nm, 30);
 
     if (a === 'new') {
-      const t = clean(b.t, 70), w = clean(b.w, 160), n = Math.max(1, Math.min(10, parseInt(b.n, 10) || 1)), h = Math.max(1, Math.min(168, parseInt(b.h, 10) || 24)), ph = Math.max(1, Math.min(3, parseInt(b.p, 10) || 1));
+      const t = clean(b.t, 70), w = clean(b.w, 160), n = Math.max(1, Math.min(10, parseInt(b.n, 10) || 1)), h = Math.max(1, Math.min(168, parseInt(b.h, 10) || 4)), ph = Math.max(1, Math.min(3, parseInt(b.p, 10) || 1));
       if (t.length < 3 || nm.length < 2) return send(400, { error: 'missing' });
       const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || 'x').split(',')[0].trim();
       const rk = K + 'rl:' + sha(ip).slice(0, 16);
