@@ -278,7 +278,7 @@ module.exports = async (req, res) => {
       const title = String(b.title || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80);
       const body = String(b.body || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 240);
       const url = /^#\/[A-Za-z0-9/_-]{0,80}$/.test(b.url || '') ? b.url : '#/';
-      const image = /^img\/[A-Za-z0-9._-]{1,80}$/.test(b.image || '') ? b.image : '';
+      const image = /^img\/([A-Za-z0-9_-]{1,20}\/)?[A-Za-z0-9._-]{1,80}$/.test(b.image || '') ? b.image : '';
       const snd = [1, 2, 3, 4].includes(b.snd) ? b.snd : 1;
       if (!title) return send(400, { error: 'empty' });
       const k = await keys(c);
